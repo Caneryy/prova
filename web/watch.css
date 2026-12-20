@@ -1,0 +1,5 @@
+@import "./weave.css";
+.app .sheet{border-radius:18px;margin-top:34px}.sheet h2.answer{font-size:clamp(30px,3.6vw,50px);margin:34px 0 10px}#answer>p:not(.note){font-size:18.5px;max-width:44em}
+#more{margin-top:22px}#more summary{cursor:pointer;font-weight:600}
+.keep{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:30px 60px;align-items:start;padding:64px 0 0;overflow:visible}.keep h2{font-size:clamp(32px,3.6vw,48px);margin:0 0 12px}.keep p{font-size:18.5px;max-width:36em}.keep pre{margin:0;background:var(--navy);color:var(--toile);border-radius:14px;padding:24px;font:500 14.5px/1.6 var(--mono);overflow:auto}.limits p{margin:6px 0 0}
+@media(max-width:800px){.keep{grid-template-columns:minmax(0,1fr)}.sheet .pick{flex-wrap:wrap}}

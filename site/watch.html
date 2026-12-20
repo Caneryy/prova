@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prova Watch: did someone else's upgrade break you?</title>
+<meta name="description" content="Paste your Stellar contract. Prova finds the contracts it depends on and tests their upgrades against yours.">
+<meta property="og:type" content="website"><meta property="og:title" content="Did someone else's upgrade break you?"><meta property="og:description" content="Prova finds what your contract depends on, and tests each upgrade against it."><meta property="og:url" content="https://prova-two-rho.vercel.app/watch.html"><meta property="og:image" content="https://prova-two-rho.vercel.app/share.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#b7dabb">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='14' rx='3' fill='%234a1414'/><rect y='19' width='32' height='13' rx='3' fill='%23f8fcac' stroke='%234a1414'/><path d='M8 8v17M16 8v17M24 8v17' stroke='%23c94e4e' stroke-width='3' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="watch.css"></head><body>
+<a class="skip" href="#answer">Skip to the answer</a>
+<nav><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="14" rx="3" fill="#4a1414"/><rect x=".75" y="18.75" width="30.5" height="12.5" rx="3" fill="#f8fcac" stroke="#4a1414" stroke-width="1.5"/><path d="M8 8v17M16 8v17M24 8v17" stroke="#c94e4e" stroke-width="3" stroke-linecap="round"/></svg>Prova</a>
+<div><a class="nav-app" href="demo.html">Watch the demo</a><a class="nav-app" href="gate.html">Plans and Gate</a><a class="nav-app" href="https://github.com/Caneryy/prova">GitHub</a></div><a class="btn small" href="index.html#bench">Rehearse an upgrade</a></nav>
+<main class="app">
+<h1>Did someone else's upgrade break you?</h1>
+<p class="lead">Your contract calls other contracts, and their owners can change them without asking you. Paste your address. Prova finds what you depend on and tests their upgrades against your contract.</p>
+<div class="sheet" id="sheet">
+<div class="pick" role="group" aria-label="Choose a contract"><button type="button" data-w="then">A mainnet token on 19 December</button><button type="button" data-w="now">The same token today</button><button type="button" data-w="waiting">A token with an upgrade waiting</button></div>
+<form id="form" class="bar2" autocomplete="off"><label style="flex:1"><span class="sr">Your contract</span><input spellcheck="false" id="id" placeholder="Your contract, C..."></label><select id="net" aria-label="Network"><option>mainnet</option><option>testnet</option></select><button class="btn">Check it now</button></form>
+<div id="answer" aria-live="polite"></div>
+<div id="web"></div>
+<div id="more"></div>
+</div>
+<section class="keep"><div><h2>Let it keep watch</h2><p>Put this file in your repository as <code>.github/workflows/prova-watch.yml</code>. It looks four times a day, and the run fails when an upgrade breaks you or is about to. GitHub can send you an email when that happens.</p><p>There is nothing to install, no key and no server of ours.</p><button type="button" class="btn" id="copy">Copy the file</button></div><pre id="yml" tabindex="0"></pre></section>
+<section class="keep limits"><h2>What it can miss</h2><p>It finds the contracts your calls reached and the ones whose address you store. An RPC remembers about a week of upgrades. It sees an upgrade in advance only when it waits in a Prova Gate. Otherwise it tells you after the fact, so you do not have to hear it from your users.</p></section>
+</main>
+<footer><span>Prova does not say an upgrade is safe. It shows what it found, and what it did not try.</span><a href="https://github.com/Caneryy/prova">Source on GitHub</a><a href="index.html">Back to the start</a></footer>
+<script type="module" src="watch.js"></script></body></html>

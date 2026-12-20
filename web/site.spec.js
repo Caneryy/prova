@@ -99,3 +99,13 @@ test("your own rule reaches the engine", async ({ page }) => {
   await page.fill("#addr", "CCM7UBNTZOWPTS2HTNFMQSPVBQHXL366F6FMP5D2QSO24Q4SCYJKYFR5"); await page.check("#last"); await page.fill("#keep", "total_supply, price=2%"); await page.click("#go");
   expect((await job).keep).toEqual(["total_supply", "price=2%"]);
 });
+
+test("the watch page shows who broke a mainnet token, then checks live", async ({ page }) => {
+  await page.goto("watch.html");
+  await expect(page.locator("#answer h2")).toHaveText("Somebody else's upgrade broke 2 calls of yours");
+  await expect(page.locator(".patch.cut mark")).toHaveCount(2);
+  await fits(page);
+  await page.click("[data-w=waiting]");
+  await expect(page.locator(".weave")).toContainText("An upgrade is waiting", { timeout: 80_000 });
+  await expect(page.locator("#yml")).toContainText("--network testnet");
+});
