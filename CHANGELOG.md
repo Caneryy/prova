@@ -7,7 +7,7 @@ Newest first. All dates are 2026.
 **Added**
 
 - Watch: finds the contracts yours depends on and tests their recent and waiting upgrades against yours. A page, a command, and a file for GitHub.
-- A Node package with the same engine: a command, a library and tools for AI assistants. No Rust needed.
+- A Node package with the same engine: a command, a library and tools for AI assistants. No Rust needed On npm as `prova-cli`.
 - Your own rules: `--keep total_supply`, or `--keep price=2%`. Also in the browser.
 - A check for functions that stop asking for a signature, tried on 78 mainnet upgrades without a false alarm.
 - A demo that plays by itself, a receipt of a real and a refused upgrade, and a comparison on the home page.

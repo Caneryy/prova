@@ -81,7 +81,7 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 24 }
       - run: >
-          npx -y https://prova-two-rho.vercel.app/prova-cli.tgz
+          npx -y prova-cli
           watch ${id}
           --network ${net}
 `;

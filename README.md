@@ -1,6 +1,6 @@
 # Prova
 
-[![CI](https://github.com/Caneryy/prova/actions/workflows/ci.yml/badge.svg)](https://github.com/Caneryy/prova/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/licence-MIT-4a1414)](LICENSE) [![Stellar testnet](https://img.shields.io/badge/Gate-Stellar_testnet-c94e4e)](https://stellar.expert/explorer/testnet/contract/CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH)
+[![CI](https://github.com/Caneryy/prova/actions/workflows/ci.yml/badge.svg)](https://github.com/Caneryy/prova/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/prova-cli?color=4a1414)](https://www.npmjs.com/package/prova-cli) [![MIT](https://img.shields.io/badge/licence-MIT-4a1414)](LICENSE) [![Stellar testnet](https://img.shields.io/badge/Gate-Stellar_testnet-c94e4e)](https://stellar.expert/explorer/testnet/contract/CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH)
 
 **Find out what a Stellar contract upgrade breaks, yours or somebody else's, before your users do.**
 
@@ -12,7 +12,7 @@ Code on Stellar can be replaced. The data it wrote stays, and so do the contract
 >
 > - **Touch nothing:** [the demo plays by itself](https://prova-two-rho.vercel.app/demo.html), in about two and a half minutes. Also as [a film](https://prova-two-rho.vercel.app/prova-demo.mp4).
 > - **See who broke a mainnet token:** [the Watch page](https://prova-two-rho.vercel.app/watch.html) opens with the answer.
-> - **Try it on any mainnet contract:** `npx https://prova-two-rho.vercel.app/prova-cli.tgz watch CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK`, or with another address
+> - **Try it on any mainnet contract:** `npx prova-cli watch CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK`, or with another address
 > - **Proof on testnet:** [the pool upgraded alone, and its token fails](https://stellar.expert/explorer/testnet/tx/37d3964631f75532fbef07f8ea9cc0a267594cca5727d2c4fe416c7e13469c1e). [The same upgrade with Prova](https://stellar.expert/explorer/testnet/tx/3338517b03fec868d7181124cb6ca0147797c801391c9860f5e242434ec10cef). [An outdated upgrade, refused](https://stellar.expert/explorer/testnet/tx/2e59f2162197c9f14fc0f42660fe6649bcf86f3921c752b7b9bbc23689d725ed).
 
 ## The problem
@@ -62,9 +62,8 @@ We broke the first pair on purpose. It shows what the mistake looks like on the 
 **On the command line,** with Node and nothing else:
 
 ```sh
-P=https://prova-two-rho.vercel.app/prova-cli.tgz
-npx $P check --id C... --wasm new.wasm     # would my upgrade break something?
-npx $P watch C...                          # did, or will, somebody else's upgrade break me?
+npx prova-cli check --id C... --wasm new.wasm     # would my upgrade break something?
+npx prova-cli watch C...                          # did, or will, somebody else's upgrade break me?
 ```
 
 It exits with 0 when no break was found, 1 when something breaks, and 2 when nothing could be concluded.
@@ -195,7 +194,6 @@ More in [the list of limits](docs/CATCHES.md#limits).
 1. An audit of the Gate, and then mainnet.
 2. Warnings for upgrades that wait in other multisig contracts, not only in a Gate.
 3. Reading every entry a contract has stored, not only those the calls touch.
-4. The package on npm. Until then it installs from our site.
 
 ## What was built when
 

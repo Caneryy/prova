@@ -183,7 +183,7 @@ $("swatch").addEventListener("click", e => {
   if (e.target.id !== "again") return; const u = week[chosen], day = `${+u.at.slice(8, 10)} December`; $("top").scrollIntoView();
   pick("week", { day, cloth: "Code of " + day, note: "", job: { id: u.id, network: "mainnet", baseline: u.old, hash: u.new, replay: 0, title: `The upgrade of ${u.at}` } });
 });
-$("copy").onclick = async () => { try { await navigator.clipboard.writeText("npx https://prova-two-rho.vercel.app/prova-cli.tgz --help"); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "npx https://prova-two-rho.vercel.app/prova-cli.tgz --help"; } };
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText("npx prova-cli --help"); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "npx prova-cli --help"; } };
 (document.fonts?.ready ?? Promise.resolve()).then(() => cloth && cloth.label(...cloth.words)); Promise.all(['600 60px "Funnel Display Variable"', '500 40px "Spline Sans Mono Variable"'].map(f => document.fonts.load(f))).then(() => cloth?.label(...cloth.words)).catch(() => {});
 // Left alone, the page goes on to the version that holds.
 let touched = false; for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => (touched = true), { once: true });

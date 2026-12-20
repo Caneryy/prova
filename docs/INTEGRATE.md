@@ -5,12 +5,11 @@ Five ways in. All of them run the same engine, and none of them needs a key to r
 ## 1. One command, Node only
 
 ```sh
-P=https://prova-two-rho.vercel.app/prova-cli.tgz
-npx $P last C...                                              # rehearse a contract's last upgrade again
-npx $P check --id C... --wasm new.wasm                        # your next one
-npx $P check --id C... --wasm new.wasm --call balance:G...    # with a call that needs an argument
-npx $P check --id C... --wasm new.wasm --keep total_supply --keep price=2%
-npx $P plan --step C1=pool.wasm --step C2=token.wasm          # upgrades that belong together
+npx prova-cli last C...                                              # rehearse a contract's last upgrade again
+npx prova-cli check --id C... --wasm new.wasm                        # your next one
+npx prova-cli check --id C... --wasm new.wasm --call balance:G...    # with a call that needs an argument
+npx prova-cli check --id C... --wasm new.wasm --keep total_supply --keep price=2%
+npx prova-cli plan --step C1=pool.wasm --step C2=token.wasm          # upgrades that belong together
 ```
 
 Add `--network testnet` for testnet. Exit code 0: no break found. 1: something breaks. 2: nothing could be concluded.
@@ -42,7 +41,7 @@ Any other CI can run the command above.
 ## 4. An AI assistant
 
 ```json
-{ "mcpServers": { "prova": { "command": "npx", "args": ["-y", "https://prova-two-rho.vercel.app/prova-cli.tgz", "mcp"] } } }
+{ "mcpServers": { "prova": { "command": "npx", "args": ["-y", "prova-cli", "mcp"] } } }
 ```
 
 Four tools: rehearse an upgrade, rehearse a contract's last upgrade, watch what a contract depends on, rehearse a proposal in a Gate. The assistant cannot approve, sign or apply.
@@ -64,7 +63,7 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 24 }
       - run: >
-          npx -y https://prova-two-rho.vercel.app/prova-cli.tgz
+          npx -y prova-cli
           watch C...
           --network mainnet
 ```
