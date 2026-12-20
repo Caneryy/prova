@@ -279,23 +279,20 @@ An AI assistant can rehearse too, with one settings entry. It cannot approve or 
 | Apply both upgrades | 0.005 |
 | For comparison: one upgrade without the Gate | 0.0004 |
 
-## Check it yourself
+## Verify it yourself
 
-None of this needs an account or money of yours.
+None of this needs an account, a key or money of yours.
 
-| Claim | Command |
-|---|---|
-| Every example gives the stated result, without a network | `./reproduce.sh` |
-| The same on live data | `./reproduce.sh --live` |
-| The Gate refuses early, thinly approved, repeated and outdated upgrades, and applies two at once | `./gate-proof.sh` |
-| The transactions above are on the ledger, with those results | `./txs.sh` |
-| The contracts on testnet are built from this source | `./verify.sh` |
-| The site works on a desktop and a phone, and a fingerprint can approve and apply | `cd web && npm ci && npm test` |
-| The engine and the Gate do what they say | `cargo test` and `cd gate && cargo test` |
+| Check | Command | What it proves | What it does not |
+|---|---|---|---|
+| 1. The examples | `./reproduce.sh` | Every example on this page gives the stated result, without a network. `--live` reads the networks instead | That the examples are typical |
+| 2. The transactions | `./txs.sh` | The seven transactions on this page ended as we say | Why each one ended so. Open it in the explorer for that |
+| 3. The code on testnet | `./verify.sh` | The Gate and the demo contracts are built from this source. Needs the Stellar CLI 26.0.0, and a Mac with Apple silicon for the same bytes | That the source is safe |
+| 4. The Gate says no | `./gate-proof.sh` | New keys on testnet: it refuses early, thinly approved, repeated and outdated upgrades, and applies two at once | That there is no other way in. It is not audited |
+| 5. The site | `cd web && npm ci && npm test` | Every page on a desktop and a phone, and a passkey that approves and applies on testnet | Real fingerprint hardware. The test uses a virtual reader |
+| 6. The engine, the Gate, the package | `cargo test`, `cd gate && cargo test`, `node --test npm/test.mjs` | The rules hold, each with a test [named in the architecture](ARCHITECTURE.md#what-each-finding-means) | Contracts unlike the ones we tried |
 
-CI runs all of these except the live ones in `reproduce.sh` and `gate-proof.sh`. `verify.sh` needs the Stellar CLI 26.0.0 and gives the same bytes on a Mac with Apple silicon.
-
-[SECURITY.md](SECURITY.md) lists what the Gate protects and what it does not. [CONTRIBUTING.md](CONTRIBUTING.md) explains the code.
+CI runs 1, 3, 5 and 6 on every push, and 2 every six hours together with the public command.
 
 ## Limits
 
