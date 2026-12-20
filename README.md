@@ -139,7 +139,7 @@ Calls come from functions without arguments, recent transactions with their real
 ## In CI
 
 ```yaml
-- uses: OWNER/prova@main
+- uses: Caneryy/prova@main
   with:
     id: C...
     wasm: target/wasm32v1-none/release/my_contract.wasm
