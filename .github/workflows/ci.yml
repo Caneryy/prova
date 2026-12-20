@@ -11,6 +11,7 @@ jobs:
       - run: cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings
         working-directory: gate
       - run: cargo test --locked
+      - run: ./reproduce.sh
       - run: cargo test --locked
         working-directory: gate
   # Builds the engine and the page, then opens every example in a browser. One test signs with a virtual fingerprint reader on testnet.
