@@ -1,5 +1,5 @@
 use clap::{Args, Parser, Subcommand};
-use prova::{calls, fork::Fork, gate, plan::*, rehearse::*};
+use prova::{calls, fork::Fork, gate, plan::*, rehearse::*, watch::WatchOptions};
 use std::{fs, path::PathBuf, process::exit, rc::Rc};
 
 /// Rehearse a Soroban contract upgrade against real ledger state before you ship it.
@@ -18,6 +18,8 @@ enum Command {
     Last(Last),
     /// Rehearse several upgrades that belong together, and every state on the way.
     Plan(Plan),
+    /// Find the contracts yours depends on, and test their recent and waiting upgrades against yours.
+    Watch(Watch),
     /// Rehearse a proposal waiting in a Prova Gate.
     Proposal(ProposalArgs),
 }
@@ -125,6 +127,43 @@ fn proposal(a: ProposalArgs) -> Result<i32, String> {
 }
 
 #[derive(Args)]
+struct Watch {
+    /// Your contract (C...).
+    id: String,
+    /// Also test this call, as NAME or NAME:ARG,ARG. Repeatable.
+    #[arg(long)]
+    call: Vec<String>,
+    /// Run a contract with other code, as ID=CODE, to look back at a past moment. Repeatable.
+    #[arg(long)]
+    assume: Vec<String>,
+    /// Test this upgrade instead of looking them up, as ID=OLDHASH..NEWHASH. Repeatable.
+    #[arg(long)]
+    changed: Vec<String>,
+    /// Recent transactions to replay.
+    #[arg(long, default_value_t = 15)]
+    replay: usize,
+    #[command(flatten)]
+    net: Net,
+}
+
+fn watch(w: Watch) -> Result<i32, String> {
+    let fork = w.net.fork()?;
+    let mut o = WatchOptions { id: w.id, call: w.call, replay: w.replay, ..Default::default() };
+    o.network = fork.saved.as_ref().map(|s| s.network.clone()).unwrap_or(w.net.network.clone());
+    for a in &w.assume {
+        let (i, c) = a.split_once('=').ok_or("--assume needs ID=CODE")?;
+        o.assume.push((i.to_string(), code(&fork, c)?));
+    }
+    o.changes = w.changed.iter().map(|c| prova::watch::parse_change(c)).collect::<Result<_, _>>()?;
+    let r = prova::watch::watch(&fork, &o, &|_| {})?;
+    print!("{}", r.text());
+    if let Some(p) = &w.net.json {
+        fs::write(p, serde_json::to_string_pretty(&r.json()).unwrap()).map_err(|e| format!("{}: {e}", p.display()))?;
+    }
+    Ok(r.exit_code())
+}
+
+#[derive(Args)]
 struct Last {
     /// Contract that was upgraded in the last 7 days or so (C...).
     id: String,
@@ -204,6 +243,7 @@ fn main() {
         Command::Last(l) => last(l),
         Command::Plan(p) => plan(p),
         Command::Proposal(p) => proposal(p),
+        Command::Watch(w) => watch(w),
     };
     match done {
         Ok(code) => exit(code),

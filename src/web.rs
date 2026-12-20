@@ -95,6 +95,17 @@ fn start(job: &[u8], wasm: Vec<u8>) -> Result<(), String> {
             say(json!({ "done": { "gate": g, "proposals": all, "now": fork.ledger.timestamp } }));
             return Ok(());
         }
+        Some("watch") => {
+            let mut w = crate::watch::WatchOptions { id: o.id, network: o.network, call: o.call, replay: o.replay, ..Default::default() };
+            for a in list("assume") {
+                let (id, hash) = a.split_once('=').ok_or("assume needs ID=HASH")?;
+                w.assume.push((id.into(), uploaded(&fork, hash)?));
+            }
+            w.changes = list("changed").iter().map(|c| crate::watch::parse_change(c)).collect::<Result<_, _>>()?;
+            let r = crate::watch::watch(&fork, &w, &stage)?;
+            say(json!({ "done": { "watch": r.json(), "text": r.text(), "exit": r.exit_code() } }));
+            return Ok(());
+        }
         Some("proposal") => {
             let p = gate::proposal(&fork, &s("gate"), j["number"].as_u64().unwrap_or(0) as u32)?;
             let (mut po, dry) = gate::plan(&fork, &p)?;

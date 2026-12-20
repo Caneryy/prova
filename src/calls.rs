@@ -152,36 +152,53 @@ pub fn parse(id: &ScAddress, text: &str) -> Result<Call, String> {
     Ok(Call { contract: id.clone(), function: f.into(), args })
 }
 
-/// The newest upgrade that changed this contract's code, as (old hash, new hash, time), from RPC history.
-pub fn last_upgrade(fork: &Fork, id: &ScAddress) -> Result<(String, String, String), String> {
+#[derive(serde::Serialize, Clone, Debug)]
+pub struct Change {
+    pub contract: String,
+    pub old: String,
+    pub new: String,
+    pub at: String,
+}
+
+/// Upgrades of these contracts that changed their code, newest first, as far back as the RPC remembers.
+pub fn upgrades(fork: &Fork, ids: &[ScAddress], first_only: bool) -> Result<Vec<Change>, String> {
+    let mut out = vec![];
+    if ids.is_empty() {
+        return Ok(out);
+    }
     let health = fork.rpc.call("getHealth", json!({}))?;
     let oldest = health["oldestLedger"].as_u64().unwrap_or(0) as u32 + 100;
     let mut end = fork.ledger.sequence_number;
+    // One filter holds five contracts, one request five filters.
+    let filters: Vec<_> = ids.iter().take(25).map(|a| a.to_string()).collect::<Vec<_>>().chunks(5).map(|c| json!({"type": "system", "contractIds": c})).collect();
     while end > oldest {
         let start = end.saturating_sub(9000).max(oldest);
-        let r = fork.rpc.call(
-            "getEvents",
-            json!({
-                "startLedger": start, "endLedger": end,
-                "filters": [{"type": "system", "contractIds": [id.to_string()]}],
-                "pagination": {"limit": 1000}
-            }),
-        )?;
+        let r = fork.rpc.call("getEvents", json!({ "startLedger": start, "endLedger": end, "filters": filters, "pagination": {"limit": 1000} }))?;
         for e in r["events"].as_array().into_iter().flatten().rev() {
             let topics: Vec<ScVal> = e["topic"].as_array().into_iter().flatten().filter_map(|t| ScVal::from_xdr_base64(t.as_str()?, Limits::none()).ok()).collect();
             let [ScVal::Symbol(name), a, b] = &topics[..] else { continue };
             if name.to_string() != "executable_update" {
                 continue;
             }
-            if let (Some(a), Some(b)) = (wasm_hash(a), wasm_hash(b)) {
-                if a != b {
-                    return Ok((a, b, e["ledgerClosedAt"].as_str().unwrap_or("").into()));
+            if let (Some(old), Some(new)) = (wasm_hash(a), wasm_hash(b)) {
+                if old != new {
+                    let text = |k: &str| e[k].as_str().unwrap_or("").to_string();
+                    out.push(Change { contract: text("contractId"), old, new, at: text("ledgerClosedAt") });
+                    if first_only {
+                        return Ok(out);
+                    }
                 }
             }
         }
         end = start;
     }
-    Err("no upgrade of this contract in the history this RPC keeps (about 7 days)".into())
+    Ok(out)
+}
+
+/// The newest upgrade that changed this contract's code, as (old hash, new hash, time), from RPC history.
+pub fn last_upgrade(fork: &Fork, id: &ScAddress) -> Result<(String, String, String), String> {
+    let c = upgrades(fork, std::slice::from_ref(id), true)?.pop().ok_or("no upgrade of this contract in the history this RPC keeps (about 7 days)")?;
+    Ok((c.old, c.new, c.at))
 }
 
 fn wasm_hash(v: &ScVal) -> Option<String> {
