@@ -6,6 +6,9 @@ Newest first. All dates are 2026.
 
 **Added**
 
+- A check for functions that stop asking for a signature, tried on 78 mainnet upgrades without a false alarm.
+- A demo that plays by itself, a receipt of a real and a refused upgrade, and a comparison on the home page.
+- Contracts that called yours in recent traffic are rehearsed without being named.
 - `prova plan` rehearses linked upgrades and every state on the way, and looks for an order that breaks nothing.
 - The Gate, a Soroban contract that applies an approved plan in one transaction or not at all, and `prova proposal`, which rehearses what waits in one.
 - A page for plans, proposals and new Gates. Reviewers sign in with a fingerprint through Passkey Kit, or with Freighter.

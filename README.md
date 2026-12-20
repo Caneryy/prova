@@ -20,6 +20,7 @@ Prova copies the live state it needs to your machine, runs real calls on the old
 
 <sub>Cut from one run on testnet. The waits are left out; the whole run took 78 seconds.</sub>
 
+- **Watch it:** [the demo plays by itself](https://prova-two-rho.vercel.app/demo.html), in about 80 seconds. What says Live is computed in your browser.
 - **Try it:** [prova-two-rho.vercel.app](https://prova-two-rho.vercel.app). No install, no wallet.
 - **Walk the whole path:** open [Plans and Gate](https://prova-two-rho.vercel.app/gate.html) and press "Try the whole path in a minute". You approve a real testnet upgrade with your fingerprint.
 - **Check it:** [every claim has a command](#check-it-yourself).
@@ -83,6 +84,15 @@ CHANGED CCULP...UFZP.collateral_value: 59106312977 is now 591063129770250000
 
 Prova runs Reflector's own contract and price data during the rehearsal, so a unit test with a made-up price is not enough to hide this.
 
+**A function that stops asking for a signature.** [`demo/v2-roles`](demo/v2-roles/src/lib.rs) gives upgrades their own role. Its tests pass, because a new contract has an upgrader. A contract created by v1 has none:
+
+```
+OPENS CA746...QYLI.upgrade
+      Today this needs the signature of GCGGQ...BSIJ. The new code does not ask for it, so anyone can call it.
+```
+
+Prova compares the signatures that real calls need. Functions nobody called lately are tried with made-up arguments, only to see who is asked to sign.
+
 **A contract that depends on yours.** On 19 December 2026 a lending protocol on mainnet upgraded its pool and removed a function that its ten token contracts still called. Two tokens were upgraded in the same ledger as the pool. The other eight followed 5 ledgers later, about 25 seconds. Prova shows that `total_supply` fails in all ten when the new pool meets their old code.
 
 We worked the timing out from public upgrade events and code. We did not look for failed transactions, and we do not claim anyone lost money.
@@ -129,9 +139,20 @@ For a struct that changed shape or a storage key that was removed, Prova writes 
 
 ## Why we think it is needed
 
-Between 14 and 20 December 2026, 78 mainnet contracts moved to different code. [SEP-49](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0049.md) recommends checking storage consistency before an upgrade. We looked for a tool that does this against live state and did not find one.
+Between 14 and 20 December 2026, 78 mainnet contracts moved to different code. [SEP-49](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0049.md) recommends checking storage consistency before an upgrade. The tools we found cover parts of it, see [the comparison](#next-to-other-tools).
 
-We rehearsed each of those 78 upgrades alone, with calls that need no arguments, 578 in all. None broke. The trouble we found sat between contracts, in the pool above. The stored-data examples are our own demo contract. The site lets you open and re-run every one of the 78.
+We rehearsed each of those 78 upgrades alone, with calls that need no arguments, 578 in all. None broke. The trouble we found sat between contracts, in the pool above. The stored-data examples are our own demo contract. The site lets you open and re-run every one of the 78. We could also compare 408 functions that ask for a signature, in 77 of these contracts. All of them still ask after the upgrade.
+
+## Next to other tools
+
+| Tool | What it does | What Prova adds |
+|---|---|---|
+| Unit tests | Check your own rules on data the test writes | Data that is already stored |
+| Fork tests you write | Run the calls you write on a snapshot of real state | Finds calls for you, and compares both versions |
+| [soroban-upgrades](https://github.com/bielcarpi/soroban-upgrades), [soroban-upgrade-safeguard](https://github.com/ShippedLabs/soroban-upgrade-safeguard) | Compare two WASM files and their types. The second can also check stored entries you sample | Runs the calls, on live state |
+| `upgradelab-runner` | Runs scenarios and invariants you write, with state you set up | Live state, linked contracts, every state on the way |
+
+Prova does not know your business rules. Keep your tests.
 
 ## How it works
 
@@ -188,7 +209,7 @@ CI runs all of these except the live ones in `reproduce.sh` and `gate-proof.sh`.
 
 - Prova never says an upgrade is safe. Every report lists the functions it did not exercise.
 - It checks the entries those calls read, not everything a contract has stored.
-- Replays run on today's state, with signatures assumed valid. Old transactions can fail for reasons of their own and are then marked inconclusive.
+- Replays run on today's state, with signatures assumed valid. Prova compares who is asked to sign, not whether that is the right person. Old transactions can fail for reasons of their own and are then marked inconclusive.
 - Recent transactions are found through contract events, so a contract that emits none needs `--call` or `--dependent`.
 - The Gate has not been audited. Whoever controls enough reviewer keys controls your contracts.
 - A plan's states on the way are made by swapping code. The end state of a Gate proposal is made by running its real calls.

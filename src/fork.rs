@@ -7,7 +7,12 @@ use soroban_env_host::{
     xdr::*,
     DiagnosticLevel, Host, HostError, InvocationResourceLimits, LedgerInfo,
 };
-use std::{cell::RefCell, collections::HashMap, panic, rc::Rc};
+use std::{
+    cell::RefCell,
+    collections::{BTreeSet, HashMap},
+    panic,
+    rc::Rc,
+};
 
 pub struct Fork {
     pub rpc: Rpc,
@@ -56,6 +61,10 @@ pub struct Outcome {
     pub events: Vec<ContractEvent>,
     /// Every ledger key the call loaded from the fork.
     pub reads: Vec<LedgerKey>,
+    /// Addresses that would have to sign for the last call.
+    pub signers: BTreeSet<String>,
+    /// Processor instructions the last call used.
+    pub instructions: i64,
 }
 
 pub fn instance_key(id: &ScAddress) -> LedgerKey {
@@ -149,6 +158,11 @@ impl Fork {
         Ok(v)
     }
 
+    /// How many entries were loaded so far.
+    pub fn loaded(&self) -> usize {
+        self.cache.borrow().len()
+    }
+
     pub fn keys(&self) -> Vec<LedgerKey> {
         self.cache.borrow().keys().cloned().collect()
     }
@@ -231,6 +245,7 @@ impl Fork {
         let ledger = self.ledger.clone();
         let mut events = vec![];
         let mut last = Err("nothing to run".to_string());
+        let (mut signers, mut instructions) = (BTreeSet::new(), 0);
         let ran = panic::catch_unwind(panic::AssertUnwindSafe(|| {
             let budget = Budget::default();
             let host = Host::with_storage_and_budget(Storage::with_recording_footprint(Rc::new(source)), budget.clone());
@@ -259,6 +274,10 @@ impl Fork {
                     break;
                 }
             }
+            if last.is_ok() {
+                signers = host.get_recorded_auth_payloads().unwrap_or_default().into_iter().filter_map(|p| p.address).map(|a| a.to_string()).collect();
+            }
+            instructions = host.get_last_invocation_resources().map_or(0, |r| r.instructions);
             events = host.get_diagnostic_events().map(|e| e.0.into_iter().map(|e| e.event).collect()).unwrap_or_default();
         }));
         if let Some(f) = self.failure.borrow_mut().take() {
@@ -268,7 +287,7 @@ impl Fork {
             last = Err("host panicked".into());
         }
         let reads = reads.borrow().clone();
-        Ok(Outcome { result: last, events, reads })
+        Ok(Outcome { result: last, events, reads, signers, instructions })
     }
 }
 

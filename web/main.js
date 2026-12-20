@@ -3,6 +3,8 @@ import { Fitting, TONES } from "./cloth.js";
 import week from "../site/data/week.json";
 import pool from "../site/data/pool.json";
 import { start, t } from "./i18n.js";
+import { mount } from "./player.js";
+import { receipt } from "./receipt.js";
 
 start();
 
@@ -19,6 +21,8 @@ const examples = {
     note: "The new version gives each saver a tier. Its unit test passes. Savers already stored on testnet have none." },
   rename: { job: { ...demo, title: "Renaming a storage key" }, wasm: "savings_v2_renamed", report: "renamed-key", cloth: "Saver is now Member",
     note: "The storage key is now Member instead of Saver. Nothing fails, and every balance reads as zero." },
+  door: { job: { ...demo, title: "Giving upgrades their own role" }, wasm: "savings_v2_roles", report: "open-door", cloth: "Adds an upgrader role",
+    note: "The new version lets a separate upgrader sign. Contracts already on the ledger have no upgrader, so it asks nobody." },
   safe: { job: { ...demo, title: "The same change, with old savers converted" }, wasm: "savings_v2_fixed", report: "new-field-fixed", cloth: "Converts old savers",
     note: "Same new field, but savers stored by the old version are converted when they are first read." },
   price: { job: { id: "CCULPXUJ74ULOOM6WCKQCDHY5DPYOCGGMIWOXMK2ALE2PKYNL5A2UFZP", network: "testnet", state: "vault", replay: 0, title: "Reading a Reflector price with the wrong decimals" }, wasm: "vault_v2", report: "price", cloth: "Adds a loan limit",
@@ -29,7 +33,7 @@ const examples = {
 };
 
 let now = "field", worker, calls = [], groups = [], code = null, page = null, cloth;
-const words = { broken: "breaks", lost: "loses data", changed: "answers differently", same: "holds", fixed: "works again", inconclusive: "already fails today" };
+const words = { broken: "breaks", lost: "loses data", opened: "loses its signature check", changed: "answers differently", same: "holds", fixed: "works again", inconclusive: "already fails today" };
 
 try { cloth = new Fitting($("scene"), $("stage"), { calm, pick: i => show(i) }); window.prova = cloth; } catch (e) { console.error("No WebGL, so the cloth is not drawn.", e); }
 
@@ -49,13 +53,13 @@ function show(i) {
   all("#ticks button").forEach((b, n) => b.classList.toggle("on", n === i));
   if (!c) return void ($("call").innerHTML = "");
   const args = c.args.length ? "(" + c.args.map(a => cut(short(a), 40)).join(", ") + ")" : "", token = pool.tokens.find(t => t.id === c.contract);
-  const tone = c.status === "broken" ? "" : c.status === "lost" || c.status === "changed" ? "amber" : "ok";
+  const tone = c.status === "broken" ? "" : ["lost", "changed", "opened"].includes(c.status) ? "amber" : "ok";
   const after = c.status === "broken" ? "fails" : cut(short(c.after), 70), before = cut(short(c.before), 70);
   $("call").innerHTML = `<h3>${token ? esc(token.symbol) + "." : ""}${esc(c.function + args)}</h3><div class="vs ${tone}"><s>${esc(before)}</s>${c.status === "same" ? "<b>holds</b>" : c.status === "inconclusive" ? "<b>already fails today</b>" : `<span>becomes</span><b>${esc(after)}</b>`}</div>${c.why ? `<p>${esc(cut(short(c.why), 190))}</p>` : ""}${c.n > 1 ? `<p>One of ${c.n} calls to this contract that ${c.status === "same" ? "hold" : c.status === "inconclusive" ? "already fail today" : "break"}.</p>` : ""}`;
 }
 function say(text, tone = "", note = "", save = "") { $("verdict").innerHTML = text ? `<span>${esc(text)}</span>` : ""; $("verdict").className = tone; $("note").textContent = note; $("save").innerHTML = save; }
 function finish(v, how, href) {
-  const b = groups.findIndex(c => c.status === "broken"), l = groups.findIndex(c => c.status === "lost" || (c.status === "changed" && c.why?.startsWith("The answer has")));
+  const b = groups.findIndex(c => c.status === "broken"), l = groups.findIndex(c => c.status === "lost" || c.status === "opened" || (c.status === "changed" && c.why?.startsWith("The answer has")));
   say(v.verdict, v.failed ? (b < 0 && l >= 0 ? "warn" : "bad") : "", [examples[now]?.note, how].filter(Boolean).join(" "), `<a href="${href}" ${href.startsWith("blob:") ? 'target="_blank"' : ""}>Open the full report</a>`);
   ticks(); show(Math.max(b, l, 0)); cloth?.release();
 }
@@ -127,6 +131,7 @@ $("drop").ondragover = e => { e.preventDefault(); if (now === "own") $("drop").c
 $("drop").ondrop = e => { e.preventDefault(); $("drop").classList.remove("over"); if (now === "own") load(e.dataTransfer.files[0]); };
 const at = e => { const b = e.target.closest?.("#ticks button"); if (b) show(+b.dataset.i); }; for (const n of ["click", "focusin", "mouseover"]) $("ticks").addEventListener(n, at);
 for (const a of all('a[href="#bench"]')) a.addEventListener("click", e => { e.preventDefault(); $("top").scrollIntoView(); pick("own"); $("addr").focus({ preventScroll: true }); });
+$("receipt").innerHTML = receipt(true); window.demo = mount($("demo"));
 const bar = () => document.querySelector("nav").classList.toggle("on", scrollY > 40); addEventListener("scroll", bar, { passive: true }); bar();
 
 // The struct that people edit, against one that is already stored.
@@ -164,7 +169,7 @@ if (!calm) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disc
 const kind = u => (u.broken || u.lost ? "broken" : u.changed ? "changed" : u.calls && u.calls > u.inconclusive ? "" : "none");
 const days = Map.groupBy ? Map.groupBy(week, u => u.at.slice(0, 10)) : week.reduce((m, u) => m.set(u.at.slice(0, 10), [...(m.get(u.at.slice(0, 10)) ?? []), u]), new Map());
 const total = week.reduce((n, u) => n + (u.calls || 0), 0), broke = week.filter(u => kind(u) === "broken").length;
-$("weeksay").innerHTML = `${week.length} contracts moved to different code between 14 and 20 December 2026. We rehearsed each one alone, ${total} calls in all, and ${broke || "none"} broke. The trouble on the 19th sat between contracts. It only showed once we rehearsed the pool together with its tokens.<br><span class="aside">These runs used calls without arguments, on the data of 20 December.</span>`;
+$("weeksay").innerHTML = `<p>${week.length} contracts moved to different code between 14 and 20 December 2026. We rehearsed each one alone, ${total} calls in all, and ${broke || "none"} broke. The trouble on the 19th sat between contracts. It only showed once we rehearsed the pool together with its tokens.</p><p>We also compared who has to sign. We could compare 408 functions that ask for a signature, in 77 of these contracts. All of them still ask after the upgrade.<br><span class="aside">These runs used calls without arguments, on the data of 20 December.</span></p>`;
 $("days").innerHTML = [...days].map(([d, us]) => `<div class="day"><div>${us.map(u => `<button type="button" class="${kind(u)}" data-u="${week.indexOf(u)}" aria-label="Contract ${esc(short(u.id))}, upgraded ${d}"></button>`).join("")}</div><span>${+d.slice(8)} December</span></div>`).join("");
 let chosen;
 function swatch(i) {
@@ -178,4 +183,6 @@ $("swatch").addEventListener("click", e => {
 });
 $("copy").onclick = async () => { try { await navigator.clipboard.writeText("cargo install --path ."); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "cargo install --path ."; } };
 (document.fonts?.ready ?? Promise.resolve()).then(() => cloth && cloth.label(...cloth.words)); Promise.all(['600 60px "Funnel Display Variable"', '500 40px "Spline Sans Mono Variable"'].map(f => document.fonts.load(f))).then(() => cloth?.label(...cloth.words)).catch(() => {});
-pick("field");
+// Left alone, the page goes on to the version that holds.
+let touched = false; for (const e of ["pointerdown", "keydown"]) addEventListener(e, () => (touched = true), { once: true });
+pick("field").then(() => setTimeout(() => { if (!touched && !worker && now === "field" && scrollY < 200) pick("safe"); }, 7000));

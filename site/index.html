@@ -1,24 +1,24 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prova: try a Soroban upgrade on before you ship it</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prova: see what a Soroban upgrade breaks before you ship it</title>
 <meta name="description" content="Run your new Soroban contract code against the data already on the ledger, in your browser, before you upgrade.">
-<meta property="og:type" content="website"><meta property="og:title" content="Try a Soroban upgrade on before you ship it"><meta property="og:description" content="Run your new contract code against the data already on the ledger, in your browser."><meta property="og:url" content="https://prova-two-rho.vercel.app/"><meta property="og:image" content="https://prova-two-rho.vercel.app/share.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="See what a Soroban upgrade breaks before you ship it"><meta property="og:description" content="Run your new contract code against the data already on the ledger, in your browser."><meta property="og:url" content="https://prova-two-rho.vercel.app/"><meta property="og:image" content="https://prova-two-rho.vercel.app/share.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#b7dabb">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='14' rx='3' fill='%234a1414'/><rect y='19' width='32' height='13' rx='3' fill='%23f8fcac' stroke='%234a1414'/><path d='M8 8v17M16 8v17M24 8v17' stroke='%23c94e4e' stroke-width='3' stroke-linecap='round'/></svg>">
 <link rel="stylesheet" href="main.css"></head><body>
 <a class="skip" href="#bench">Skip to the rehearsal</a>
 <nav><a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="14" rx="3" fill="#4a1414"/><rect x=".75" y="18.75" width="30.5" height="12.5" rx="3" fill="#f8fcac" stroke="#4a1414" stroke-width="1.5"/><path d="M8 8v17M16 8v17M24 8v17" stroke="#c94e4e" stroke-width="3" stroke-linecap="round"/></svg>Prova</a>
-<div><a href="#why">Why upgrades break</a><a href="#mainnet">On mainnet</a><a href="gate.html">Plans and Gate</a><a href="#ci">Command line</a></div><a class="btn small" href="#bench">Rehearse yours</a></nav>
+<div><a href="demo.html">Watch the demo</a><a href="#mainnet">On mainnet</a><a href="gate.html">Plans and Gate</a><a href="#ci">Command line</a><a href="https://github.com/Caneryy/prova">GitHub</a></div><a class="btn small" href="#bench">Rehearse yours</a></nav>
 
 <header id="top">
  <canvas id="scene" aria-hidden="true"></canvas>
  <div id="stage"></div>
  <div class="say">
-  <h1>Try the new code on before you ship it</h1>
-  <p class="lead">An upgrade swaps a Soroban contract's code and keeps its stored data. Prova runs real calls on both versions and shows which threads snap. Then it ships several contracts in one transaction, exactly as rehearsed.</p>
+  <h1>See what an upgrade breaks before you ship it</h1>
+  <p class="lead">On Stellar, an upgrade changes a contract's code and leaves its stored data alone. Prova runs real calls on both versions and shows which ones fail. Each thread is a call.</p>
   <div id="result" aria-live="polite"><h2 id="verdict"></h2><p id="note"></p><div id="ticks" role="group" aria-label="Rehearsed calls"></div><div id="call"></div><p id="save"></p></div>
  </div>
  <form id="bench" autocomplete="off">
-  <div class="pick" role="group" aria-label="Choose what to rehearse"><button type="button" data-x="field">Add a field</button><button type="button" data-x="rename">Rename a key</button><button type="button" data-x="price">Misread a price</button><button type="button" data-x="safe">Add it safely</button><button type="button" data-x="pool">A mainnet pool</button><button type="button" data-x="own">Your contract</button></div>
+  <div class="pick" role="group" aria-label="Choose what to rehearse"><button type="button" data-x="field">Add a field</button><button type="button" data-x="rename">Rename a key</button><button type="button" data-x="price">Misread a price</button><button type="button" data-x="door">Leave a door open</button><button type="button" data-x="safe">Add it safely</button><button type="button" data-x="pool">A mainnet pool</button><button type="button" data-x="own">Your contract</button></div>
   <div class="fields">
    <label class="addr"><span id="oldname">Code running now</span><input id="addr" spellcheck="false" placeholder="Contract address, C..."></label>
    <label class="net"><span>Network</span><select id="net"><option>mainnet</option><option>testnet</option></select></label>
@@ -29,6 +29,12 @@
 </header>
 
 <main>
+<section id="watch">
+ <div class="words wide"><h2>The whole thing in about a minute</h2><p>It plays by itself. What says Live is computed in your browser as you watch. What says Recorded links to the transaction.</p></div>
+ <div id="demo"></div>
+ <p><a class="more flat" href="demo.html">Open the demo on its own page</a></p>
+</section>
+
 <section id="why" class="field">
  <div class="words"><h2>Your tests never meet last month's data</h2>
  <p>A unit test writes the new shape, then reads the new shape. It passes. People who saved last month are stored in the old one.</p>
@@ -67,13 +73,17 @@
 <section id="gate">
  <div class="words wide"><h2>So upgrade them together, or not at all</h2><p>Prova tries every state your plan passes through. If calls break on the way, it tells you to ship the steps in one transaction. The Gate is a Soroban contract that does exactly that.</p></div>
  <ol class="path"><li><h3>Rehearse the plan</h3><p>All contracts at once, on live data. You see which calls break after each step.</p></li><li><h3>Let reviewers repeat it</h3><p>The proposal lives on the ledger and names exact code. Each reviewer runs it in their own browser before approving.</p></li><li><h3>Apply it in one go</h3><p>After the waiting time, every step runs in one transaction. If a contract's code has moved since, the Gate refuses.</p></li></ol>
- <p><a class="btn" href="gate.html#plan">Try a plan</a> <a class="more" href="gate.html?gate=CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH&proposal=2">Open a live proposal</a> <a class="more" href="https://stellar.expert/explorer/testnet/tx/7aa99f116f5f7a6a500f48d3431e2e4fa5b78c8edeff6a26263c2a3ef2f90e9a">See two upgrades in one testnet transaction</a></p>
+ <div class="proofs"><div id="receipt"></div>
+ <div class="words"><h3>Two contracts, one transaction</h3><p>A reviewer rehearsed this proposal in a browser and approved it with a fingerprint through Passkey Kit. Both contracts changed together.</p>
+ <h3>And one that was refused</h3><p>This upgrade had its approval. Then the contract moved to other code, so the Gate would not apply it.</p><p class="aside">Both are on testnet. A virtual fingerprint reader signed the recorded run.</p></div></div>
+ <p><a class="btn" href="gate.html#plan">Try a plan</a> <a class="more" href="gate.html?gate=CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH&proposal=2">Open a live proposal</a></p>
 </section>
 
 <section id="week">
- <div class="words wide"><h2>We tried on a whole week of mainnet upgrades</h2><p id="weeksay"></p></div>
+ <div class="words wide"><h2>One at a time, a week of mainnet upgrades looked fine</h2><div id="weeksay"></div></div>
+ <p class="keyline"><span><i></i>same answers</span> <span><i class="changed"></i>some answers changed</span> <span><i class="none"></i>nothing to compare</span></p>
  <div id="days"></div>
- <p id="swatch" aria-live="polite">Pick a swatch to see the upgrade.</p>
+ <p id="swatch" aria-live="polite">Each patch is one upgraded contract. Pick one to see it.</p>
 </section>
 
 <section id="ci">
@@ -95,8 +105,28 @@ CA746...QYLI on testnet
  <div class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8 8l8 8M16 8l-8 8"/></svg><span><b>Upgrade rehearsal</b> Exit code 1, merge blocked</span></div></div>
 </section>
 
+<section id="stellar">
+ <div class="words wide"><h2>What it uses on Stellar</h2></div>
+ <dl><div><dt>The Soroban host</dt><dd>The network's own engine, running in your browser as WebAssembly. Old and new code meet the same data.</dd></div>
+ <div><dt>Passkey Kit</dt><dd>Reviewers approve with a fingerprint or face, from a smart wallet.</dd></div>
+ <div><dt>Reflector</dt><dd>Its price feed runs inside the rehearsal, which is how a wrong decimal gets caught.</dd></div>
+ <div><dt>Our Gate contract</dt><dd>Holds the approvals and the waiting time, and applies up to ten steps in one transaction.</dd></div>
+ <div><dt>Stellar RPC</dt><dd>Code, stored data, events and recent transactions, read straight from the network.</dd></div>
+ <div><dt>SEP-48 and SEP-49</dt><dd>Contract specs name the field that no longer fits. The upgrade standard asks for this check.</dd></div></dl>
+</section>
+
+<section id="compare">
+ <div class="words wide"><h2>Where it fits next to what you already do</h2><p>Keep your tests and your testnet run. This covers the part they do not.</p></div>
+ <div class="scroll"><table class="versus"><thead><tr><td></td><th scope="col">Unit tests</th><th scope="col">Fork tests you write</th><th scope="col">Comparing two WASM files</th><th scope="col">Prova</th></tr></thead><tbody>
+ <tr><th scope="row">Meets data that is already stored</th><td>No</td><td>Yes</td><td>Some tools sample it</td><td>Yes</td></tr>
+ <tr><th scope="row">Finds the calls for you</th><td>No</td><td>No</td><td>Does not run calls</td><td>Yes, those it can find</td></tr>
+ <tr><th scope="row">Tries every moment between linked upgrades</th><td>No</td><td>If you write each one</td><td>No</td><td>Yes</td></tr>
+ <tr><th scope="row">Checks your own business rules</th><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+ <tr><th scope="row">Ships the version that was reviewed</th><td>No</td><td>No</td><td>No</td><td>Yes, testnet only for now</td></tr></tbody></table></div>
+</section>
+
 <section class="honest"><h2>Prova will never tell you an upgrade is safe</h2>
- <div><p>It tests the calls it can find, on today's data, with signatures assumed valid. Every report lists the functions it did not reach.</p><a class="btn" href="#bench">Rehearse your contract</a></div></section>
+ <div><p>It runs the calls it can find, on today's data. It does not know your business rules, and it can miss a bug in a function nobody called. Every report lists what it did not reach.</p><p>The Gate has not been audited, so it runs on testnet only.</p><a class="btn" href="#bench">Rehearse your contract</a></div></section>
 </main>
-<footer><span>Prova is Turkish for a fitting, and for a rehearsal.</span><span>Built for Build Your Bridge on Stellar. MIT licensed.</span></footer>
+<footer><span><a href="https://github.com/Caneryy/prova">Source on GitHub</a></span><span>Prova is Turkish for a fitting, and for a rehearsal.</span><span>Built for Build Your Bridge on Stellar. MIT licensed.</span></footer>
 <script type="module" src="main.js"></script></body></html>

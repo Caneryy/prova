@@ -1,5 +1,6 @@
 import "./style.css";
 import "./gate.css";
+import { bad, esc, h8, isC, name, names, seam, short } from "./seam.js";
 import pool from "../site/data/pool.json";
 import demo from "../site/data/gate.json";
 import { start } from "./i18n.js";
@@ -7,10 +8,6 @@ import { start } from "./i18n.js";
 start();
 
 const $ = id => document.getElementById(id), all = (s, r = document) => [...r.querySelectorAll(s)];
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-const short = s => String(s).replace(/\b([CG][A-Z2-7]{4})[A-Z2-7]{47}([A-Z2-7]{4})\b/g, "$1...$2"), h8 = h => (h ? h.slice(0, 8) : "none");
-const names = new Map([[pool.id, "Pool"], ...pool.tokens.map(t => [t.id, t.symbol.replace("variableDebt", "debt ")]), ...Object.entries(demo.names)]);
-const name = id => names.get(id) ?? short(id), isC = s => /^C[A-Z2-7]{55}$/.test(s), bad = f => f.bad ?? (f.status === "broken" || f.status === "lost");
 const hex = async b => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].map(x => x.toString(16).padStart(2, "0")).join("");
 const span = s => (s < 120 ? `${Math.round(s)} seconds` : s < 7200 ? `${Math.round(s / 60)} minutes` : s < 172800 ? `${Math.round(s / 3600)} hours` : `${Math.round(s / 86400)} days`);
 
@@ -29,22 +26,11 @@ function engine(job, code, on = {}) {
   return p;
 }
 
-// Rows are moments, columns are calls. A cut thread is a call that breaks at that moment.
-function seam(p) {
-  const id = f => f.contract + f.function + f.args.join(), calls = p.findings.filter(f => f.status !== "inconclusive"), many = calls.length > 24;
-  const cols = many ? [...new Set(calls.map(f => f.contract))].map(c => ({ label: name(c), title: c, has: calls.filter(f => f.contract === c).map(id) })) : calls.map(f => ({ label: f.function, sub: name(f.contract), title: f.contract, has: [id(f)] }));
-  const n = p.upgrades.length, rows = [{ label: "Today", broken: [] }];
-  if (n > 1) p.stages.forEach((s, i) => rows.push({ label: i ? `Then ${name(s.contract)}` : `${name(s.contract)} alone`, broken: s.broken }));
-  rows.push({ label: n > 1 ? "All together" : "Upgraded", broken: p.findings.filter(bad), end: true });
-  const why = new Map(); rows.forEach(r => r.broken.forEach(f => why.set(id(f), f.why)));
-  const cell = (r, c) => { const cut = new Set(r.broken.map(id)), k = c.has.filter(x => cut.has(x)); return `<td class="${k.length ? "cut" : "on"}" ${k.length ? `tabindex="0" data-why="${esc(`${r.label}: ${many ? k.length + " calls to " : ""}${c.label}${k.length > 1 ? " break" : " breaks"}. ${short(why.get(k[0]) ?? "")}`)}"` : ""}><span class="sr">${k.length ? "breaks" : "holds"}</span></td>`; };
-  return `<div class="scroll"><table class="seamtable ${cols.length > 6 ? "dense" : ""}"><thead><tr><td></td>${cols.map(c => `<th scope="col" title="${esc(c.title)}"><span>${c.sub ? `<small>${esc(c.sub)}</small>` : ""}${esc(c.label)}</span></th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr class="${r.end ? "end" : ""}"><th scope="row">${esc(r.label)}</th>${cols.map(c => cell(r, c)).join("")}</tr>`).join("")}</tbody></table></div><p class="why" aria-live="polite"></p>`;
-}
 const answers = {
   breaks: ["It breaks even when everything is upgraded", "The new code itself needs a fix before any of this ships."],
   any_step: ["No break found", "These upgrades can go one at a time, in this order."],
   other_order: ["Wrong order", "Upgraded in this order, calls break on the way. Another order holds:"],
-  one_transaction: ["Ship them in one transaction", "Together they hold. One at a time, calls break in between."],
+  one_transaction: ["Ship them in one transaction", ""],
   nothing: ["Nothing could be compared", "Prova found no call that works today. Add contracts that use these."],
 };
 function result(p, how) {
@@ -53,7 +39,8 @@ function result(p, how) {
   if (p.answer === "other_order" && !p.atomic) text += " " + p.order.map(name).join(", then ") + ".";
   if (p.answer === "one_transaction" && !p.searched_all) text += " Not every order was tried.";
   const n = p.findings.length;
-  return `<h3 class="answer ${fail ? "bad" : ""}"><span>${head}</span></h3><p>${esc(text)}</p>${seam(p)}<p class="aside">${n} ${n === 1 ? "call" : "calls"} run on ${esc(p.network)} data from ledger ${p.ledger}. ${esc(how)} Functions that need arguments were ${p.replayed ? "replayed from recent transactions where found" : "not tried"}.</p>`;
+  const split = p.answer === "one_transaction" && !p.atomic, first = Math.max(0, ...p.stages.map(s => s.broken.length));
+  return `<h3 class="answer ${fail && !split ? "bad" : ""}"><span class="${split ? "holds" : ""}">${head}</span></h3>${split ? `<p class="verdicts"><b class="no">One at a time: ${first} ${first === 1 ? "call breaks" : "calls break"} on the way</b><b class="yes">Together: every call holds</b></p>` : ""}<p>${esc(text)}</p>${seam(p)}<p class="aside">${n} ${n === 1 ? "call" : "calls"} run on ${esc(p.network)} data from ledger ${p.ledger}. ${esc(how)} Functions that need arguments were ${p.replayed ? "replayed from recent transactions where found" : "not tried"}.</p>`;
 }
 document.addEventListener("mouseover", e => explain(e.target)); document.addEventListener("focusin", e => explain(e.target));
 function explain(t) { const c = t.closest?.("[data-why]"); if (c) { all(".pin").forEach(x => x.classList.remove("pin")); c.classList.add("pin"); c.closest(".scroll").nextElementSibling.textContent = c.dataset.why; } }
@@ -84,7 +71,7 @@ async function sample(k) {
   try { const p = await (await fetch(`reports/${s.saved}.json`)).json(); if (mine === job) showPlan(p, "This is a saved result. Run the rehearsal to repeat it live."); } catch { note("planout", "The saved result did not load. Run the rehearsal to see it live."); }
 }
 function showPlan(p, how) { plan = p; $("planout").innerHTML = result(p, how); $("propose").hidden = p.network !== "testnet" || !["any_step", "one_transaction", "other_order"].includes(p.answer) || rows.some(r => r.old); }
-all("[data-sample]").forEach(b => (b.onclick = () => (b.dataset.sample === "own" ? (stale(), (rows = [row(), row()]), drawRows(), all("[data-sample]").forEach(x => x.setAttribute("aria-pressed", x === b)), ($("planabout").textContent = "List the contracts in the order you would upgrade them. Files stay in your browser.")) : sample(b.dataset.sample))));
+all("[data-sample]").forEach(b => (b.onclick = () => (b.dataset.sample === "own" ? (($("edit").open = true), stale(), (rows = [row(), row()]), drawRows(), all("[data-sample]").forEach(x => x.setAttribute("aria-pressed", x === b)), ($("planabout").textContent = "List the contracts in the order you would upgrade them. Files stay in your browser.")) : sample(b.dataset.sample))));
 $("planform").onsubmit = async e => {
   e.preventDefault();
   if (!rows.every(r => isC(r.id))) return note("planout", "Every step needs a contract address. It starts with C and has 56 characters.");

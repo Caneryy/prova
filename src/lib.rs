@@ -3,6 +3,7 @@ pub mod explain;
 pub mod fix;
 pub mod fork;
 pub mod gate;
+pub mod permit;
 pub mod plan;
 pub mod rehearse;
 pub mod report;

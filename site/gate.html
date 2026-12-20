@@ -7,21 +7,23 @@
 <link rel="stylesheet" href="gate.css"></head><body>
 <a class="skip" href="#sheet">Skip to the plan</a>
 <nav><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="14" rx="3" fill="#4a1414"/><rect x=".75" y="18.75" width="30.5" height="12.5" rx="3" fill="#f8fcac" stroke="#4a1414" stroke-width="1.5"/><path d="M8 8v17M16 8v17M24 8v17" stroke="#c94e4e" stroke-width="3" stroke-linecap="round"/></svg>Prova</a>
-<div><a class="nav-app" href="index.html#why">Why upgrades break</a><a class="nav-app" href="index.html#ci">Command line</a></div><button type="button" class="btn small" id="wallet" aria-controls="ways">Sign in to approve</button></nav>
+<div><a class="nav-app" href="demo.html">Watch the demo</a><a class="nav-app" href="index.html#mainnet">On mainnet</a><a class="nav-app" href="https://github.com/Caneryy/prova">GitHub</a></div><button type="button" class="btn small" id="wallet" aria-controls="ways">Sign in to approve</button></nav>
 <div id="ways" hidden><button type="button" data-connect="passkey"><b>Fingerprint or face</b><span>Makes a smart wallet with Passkey Kit. Nothing to install.</span></button><button type="button" data-connect="freighter"><b>Freighter</b><span>Use the wallet you already have, set to Testnet.</span></button></div>
 <p id="walletsay" role="status"></p>
 <main class="app">
 <h1>Rehearse it, approve it, apply it all at once</h1>
 <p class="lead">Contracts that call each other have to change together. Try the plan on live data, let your reviewers repeat it in their own browser, then let the Gate apply exactly that code in one transaction.</p>
-<p class="try"><button type="button" class="btn" id="practise">Try the whole path in a minute</button><span id="practisesay" role="status">You get a Gate, two contracts and a proposal waiting for your approval. Free, on testnet.</span></p>
+<p class="try"><button type="button" class="btn" id="practise">Try the whole path in a minute</button><a class="btn small" href="demo.html">Watch it instead</a><span id="practisesay" role="status">You get a Gate, two contracts and a proposal waiting for your approval. Free, on testnet.</span></p>
 <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="plan" aria-controls="tab-plan">Plan an upgrade</button><button type="button" role="tab" data-tab="gate" aria-controls="tab-gate">Proposals</button><button type="button" role="tab" data-tab="new" aria-controls="tab-new">New Gate</button></div>
 <div class="sheet" id="sheet">
 <section id="tab-plan" role="tabpanel">
  <div class="pick" role="group" aria-label="Choose a plan"><button type="button" data-sample="demo">Demo pool and token</button><button type="button" data-sample="mainnet">Mainnet pool and ten tokens</button><button type="button" data-sample="own">Your contracts</button></div>
  <p id="planabout"></p>
+ <div id="planout" aria-live="polite"></div>
+ <details id="edit"><summary>The contracts and the new code</summary>
  <form id="planform" autocomplete="off"><ol id="rows"></ol>
  <div class="bar2"><button type="button" id="addrow">Add a contract</button><select id="pnet" aria-label="Network"><option>testnet</option><option>mainnet</option></select><label><input type="checkbox" id="replay">Replay recent transactions too</label><button class="btn">Run the rehearsal</button></div></form>
- <div id="planout" aria-live="polite"></div>
+ </details>
  <div id="propose" class="form" hidden><p>These contracts must have the Gate as their admin. Your wallet signs the proposal, and you get the report as a file.</p><label><span>Gate address</span><input spellcheck="false" id="togate"></label><button type="button" class="btn" data-go>Propose this plan</button><p id="proposesay" class="aside" role="status"></p></div>
 </section>
 <section id="tab-gate" role="tabpanel" hidden>
@@ -36,5 +38,5 @@
  <div><h2>What the Gate checks</h2><p>The rules cannot change later. To leave, propose a step that hands the admin role to someone else, and wait like any other proposal.</p><p>It refuses to apply when a contract no longer runs the code you rehearsed, or when a step brings different code than was approved. If one step fails, none of them happen.</p><p><b>The Gate has not been audited, so this page only creates it on testnet.</b></p></div></form>
 </section>
 </div></main>
-<footer><span>Prova does not say an upgrade is safe. It shows what it found, and what it did not try.</span><a href="index.html">Back to the start</a></footer>
+<footer><span>Prova does not say an upgrade is safe. It shows what it found, and what it did not try.</span><a href="https://github.com/Caneryy/prova">Source on GitHub</a><a href="index.html">Back to the start</a></footer>
 <script type="module" src="gate.js"></script></body></html>

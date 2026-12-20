@@ -12,6 +12,10 @@
       "before": "3900000000",
       "cause": null,
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "cost": [
+        356363,
+        356531
+      ],
       "function": "total",
       "source": "argument-free function",
       "status": "same",
@@ -31,6 +35,10 @@
         "kind": "lost_entry"
       },
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "cost": [
+        374157,
+        358647
+      ],
       "function": "balance",
       "source": "named by hand",
       "status": "lost",
@@ -50,6 +58,10 @@
         "kind": "lost_entry"
       },
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "cost": [
+        374157,
+        358647
+      ],
       "function": "balance",
       "source": "named by hand",
       "status": "lost",
@@ -69,6 +81,10 @@
         "kind": "lost_entry"
       },
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "cost": [
+        374157,
+        358647
+      ],
       "function": "balance",
       "source": "named by hand",
       "status": "lost",
@@ -89,6 +105,10 @@
         "kind": "lost_entry"
       },
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "cost": [
+        1260147,
+        1241959
+      ],
       "function": "save",
       "source": "transaction 0945a00886693738b9fcdb425e7bec2c3b722c5f2cf3d65a6f45cb087987719d",
       "status": "lost",
@@ -109,6 +129,10 @@
         "kind": "lost_entry"
       },
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "cost": [
+        1260147,
+        1241959
+      ],
       "function": "save",
       "source": "transaction 6d401f87b84eeebe607b1d8ee70c53622f11e0ae1b3ab821144129c2c48c80a6",
       "status": "lost",
@@ -129,6 +153,10 @@
         "kind": "lost_entry"
       },
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "cost": [
+        1260147,
+        1241959
+      ],
       "function": "save",
       "source": "transaction 741b6ff5e0d16c7326c0bfde0d3e00bb22243281f95838920e7512088aa7fb0d",
       "status": "lost",
@@ -139,6 +167,10 @@
     "// Keep the case in Key, so the old entries can still be found:\n//     Saver(...),\n// Then read the new key first and fall back to the old one.\nfn load<V: TryFromVal<Env, Val>>(env: &Env, new_key: &Key, old_key: &Key) -> Option<V> {\n    let s = env.storage().persistent();\n    s.get(new_key).or_else(|| s.get(old_key))\n}\n"
   ],
   "functions_total": 4,
+  "guarded": [
+    "save",
+    "upgrade"
+  ],
   "ledger": 6347341,
   "network": "testnet",
   "new_hash": "27f6ed8abf11988b8836103977488cf3e832d37b984cb47102f78fbf642d14a3",
@@ -177,7 +209,7 @@
     "not_covered": [
       "1 of 4 functions were not exercised: upgrade.",
       "Only entries these calls read were checked, not everything the contract has stored.",
-      "Replays run on today's state with signatures assumed valid. Who may call what is not tested."
+      "Replays run on today's state with signatures assumed valid. Whether the new code still asks for a signature was compared for 2 functions: save, upgrade."
     ],
     "verdict": "6 calls would lose data"
   },

@@ -125,3 +125,19 @@ fn a_misread_reflector_price_fails_though_no_call_does() {
     assert_eq!((r.count(Status::Broken), r.count(Status::Changed), r.exit_code()), (0, 1, 1));
     assert!(r.verdict().contains("power of ten"));
 }
+
+#[test]
+fn an_upgrade_that_stops_asking_for_a_signature_fails() {
+    let r = savings(include_bytes!("../fixtures/savings_v2_roles.wasm"));
+    let opened: Vec<_> = r.findings.iter().filter(|f| f.status == Status::Opened).collect();
+    assert_eq!((opened.len(), opened[0].function.as_str(), r.exit_code()), (1, "upgrade", 1));
+    assert!(opened[0].cause.as_ref().unwrap().text().contains("anyone can call it"));
+    assert_eq!((r.count(Status::Broken), r.count(Status::Lost)), (0, 0), "nothing else gives it away");
+}
+
+#[test]
+fn a_version_that_keeps_its_signatures_is_not_accused() {
+    let r = savings(include_bytes!("../fixtures/savings_v2_fixed.wasm"));
+    assert_eq!(r.count(Status::Opened), 0);
+    assert!(r.guarded.contains(&"upgrade".to_string()) && r.guarded.contains(&"save".to_string()));
+}

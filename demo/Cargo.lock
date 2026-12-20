@@ -1403,6 +1403,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "savings-v2-roles"
+version = "0.0.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
 name = "savings-v2-suggested"
 version = "0.0.0"
 dependencies = [

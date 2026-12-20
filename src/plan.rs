@@ -202,7 +202,7 @@ pub fn rehearse_plan(fork: &Rc<Fork>, o: &PlanOptions, say: &dyn Fn(&str), step:
         None => (state(&|_| true), &o.then),
     };
     for (call, source) in &plan {
-        let (f, reads) = compare(fork, &before, &end, setup, call.clone(), source.clone(), &types)?;
+        let (f, reads, _) = compare(fork, &before, &end, setup, call.clone(), source.clone(), &types)?;
         touched.push(reads.iter().filter_map(|k| if let LedgerKey::ContractData(d) = k { ids.iter().position(|i| *i == d.contract) } else { None }).collect());
         step(findings.len() + 1, plan.len(), &f);
         findings.push(f);

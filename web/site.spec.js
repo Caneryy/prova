@@ -8,7 +8,7 @@ test.beforeEach(({ page }) => { errors = []; page.on("pageerror", e => errors.pu
 test.afterEach(() => expect(errors).toEqual([]));
 const fits = async page => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
-for (const [example, says] of [["field", "6 calls would break"], ["rename", "would lose data"], ["price", "power of ten"], ["safe", "No break found"], ["pool", "20 calls would break"]])
+for (const [example, says] of [["field", "6 calls would break"], ["rename", "would lose data"], ["price", "power of ten"], ["door", "lose its signature check"], ["safe", "No break found"], ["pool", "20 calls would break"]])
   test(`the example "${example}"`, async ({ page }) => {
     await page.goto("index.html");
     await page.click(`.pick [data-x=${example}]`);
@@ -28,7 +28,7 @@ test("the saved plans, and why a call breaks", async ({ page }) => {
 
 test("wrong input says what to do", async ({ page }) => {
   await page.goto("gate.html");
-  await page.click("[data-sample=own]");
+  await page.click("[data-sample=own]"); // opens the form
   await page.click("#planform .bar2 .btn");
   await expect(page.locator("#planout")).toContainText("needs a contract address");
   await page.click("[data-tab=new]");
@@ -67,4 +67,28 @@ test("a full report opens", async ({ page }) => {
   const script = await page.evaluate(() => [...document.scripts].find(s => s.type !== "application/json").textContent);
   const hash = createHash("sha256").update(script).digest("base64");
   expect(readFileSync("../site/vercel.json", "utf8")).toContain(hash);
+});
+
+test("the demo plays to the end by itself, on saved data", async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.goto("demo.html");
+  await fits(page);
+  for (const [name, says] of [["Rehearse", "20 calls break"], ["Silent errors", "$59,106,312,977.03"], ["Plan", "Together, everything holds"], ["Gate", "Both change in one transaction"]]) {
+    await expect(page.locator(".parts [aria-current]")).toContainText(name, { timeout: 40_000 });
+    await expect(page.locator(".screen")).toContainText(says, { timeout: 25_000 });
+    if (name !== "Gate") await expect(page.locator(".kind")).toHaveText("Live");
+    await fits(page);
+  }
+  await expect(page.locator(".toggle")).toHaveText("Watch again", { timeout: 60_000 });
+});
+
+test("the demo waits on the home page until it is seen, then can be paused", async ({ page }) => {
+  await page.goto("index.html");
+  expect(await page.evaluate(() => window.demo.playing)).toBe(false);
+  await page.locator("#demo").scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.getElementById("demo").scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect.poll(() => page.evaluate(() => window.demo.playing)).toBe(true);
+  await page.click(".toggle");
+  expect(await page.evaluate(() => window.demo.playing)).toBe(false);
+  await fits(page);
 });

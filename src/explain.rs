@@ -43,6 +43,11 @@ pub enum Cause {
         zeros: u32,
         larger: bool,
     },
+    /// The new code no longer asks for a signature that the old code asked for.
+    Unguarded {
+        was: Vec<String>,
+        anyone: bool,
+    },
     Other {
         message: String,
     },

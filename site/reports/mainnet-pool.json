@@ -14,7 +14,7 @@
     "CC3OKG4VDLGFBS7V6UTSJVP3YL3A4OLV63EMTNUU3MQ2AOAU4M65H7QG=b4f4256cea989f83831193b1a59a713542f76fe0216061ad31fd36e62094790a"
   ],
   "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
-  "data_entries": 37,
+  "data_entries": 38,
   "dependents": [
     "CA7ELGRS4FNCYJPRZSNLF7NDD6VVOFZKFKMY56VVSG3RMNYTFQNNFUTD",
     "CADGKVZKBNLPKFIWDWTRSQAPBWH77H2OPJIF3WGVL7VADVLCXDZ5CSNH",
@@ -34,6 +34,10 @@
       "before": "3",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        825159,
+        866164
+      ],
       "function": "version",
       "source": "argument-free function",
       "status": "same",
@@ -45,6 +49,10 @@
       "before": "CC4UQND4XSP5MBHYOKGGJZQRONSTSJ3OF2EPEGA5QMCDCCZFLAE43BWJ",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        870178,
+        911183
+      ],
       "function": "get_admin",
       "source": "argument-free function",
       "status": "same",
@@ -56,6 +64,10 @@
       "before": "false",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        847662,
+        888667
+      ],
       "function": "is_paused",
       "source": "argument-free function",
       "status": "same",
@@ -67,6 +79,10 @@
       "before": "CCQ4J5VLQHM2ORP4K7GBVAJJPK5SGG23DH4RD7QEHAZDHTN7JNESNXKZ",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        850405,
+        891410
+      ],
       "function": "get_treasury",
       "source": "argument-free function",
       "status": "same",
@@ -78,6 +94,10 @@
       "before": "CAG5LRYQ5JVEUI5TEID72EYOVX44TTUJT5BQR2J6J77FH65PCCFAJDDH",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        850405,
+        891410
+      ],
       "function": "get_dex_router",
       "source": "argument-free function",
       "status": "same",
@@ -89,6 +109,10 @@
       "before": "CA4HEQTL2WPEUYKYKCDOHCDNIV4QHNJ7EL4J4NQ6VADP7SYHVRYZ7AW2",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        850405,
+        891410
+      ],
       "function": "get_dex_factory",
       "source": "argument-free function",
       "status": "same",
@@ -100,6 +124,7 @@
       "before": "Error(Contract, #51)",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": null,
       "function": "get_pending_admin",
       "source": "argument-free function",
       "status": "inconclusive",
@@ -111,6 +136,10 @@
       "before": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75, CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA, CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2, CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN, CBSJZEIO5C7KC2SF3MKSNXXJSW5G3VTNBX4ATMKUI3B2MR4JKM4R26YF",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        858018,
+        899023
+      ],
       "function": "get_reserves_list",
       "source": "argument-free function",
       "status": "same",
@@ -122,6 +151,10 @@
       "before": "CAYS7DTBBBG6TDT326KYTE72L6Q7NSEI2U2CA7TKCQIWPXB2GNJWU7M4",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        850410,
+        891415
+      ],
       "function": "get_pool_configurator",
       "source": "argument-free function",
       "status": "same",
@@ -133,6 +166,10 @@
       "before": "30",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        849722,
+        890727
+      ],
       "function": "get_flash_loan_premium",
       "source": "argument-free function",
       "status": "same",
@@ -144,6 +181,7 @@
       "before": "Error(Contract, #51)",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": null,
       "function": "get_pending_pool_admin",
       "source": "argument-free function",
       "status": "inconclusive",
@@ -155,6 +193,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        850410,
+        891415
+      ],
       "function": "get_incentives_contract",
       "source": "argument-free function",
       "status": "same",
@@ -166,6 +208,10 @@
       "before": "9700",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        851495,
+        892500
+      ],
       "function": "get_min_swap_output_bps",
       "source": "argument-free function",
       "status": "same",
@@ -177,6 +223,10 @@
       "before": "none",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        1392919,
+        1433880
+      ],
       "function": "flush_oracle_config_cache",
       "source": "argument-free function",
       "status": "same",
@@ -188,6 +238,10 @@
       "before": "",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        836600,
+        877605
+      ],
       "function": "get_liquidation_blacklist",
       "source": "argument-free function",
       "status": "same",
@@ -199,6 +253,10 @@
       "before": "",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        836600,
+        877605
+      ],
       "function": "get_liquidation_whitelist",
       "source": "argument-free function",
       "status": "same",
@@ -210,6 +268,10 @@
       "before": "none",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        1836506,
+        1756740
+      ],
       "function": "sync_access_control_flags",
       "source": "argument-free function",
       "status": "same",
@@ -221,6 +283,10 @@
       "before": "100",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        851500,
+        892505
+      ],
       "function": "get_flash_loan_premium_max",
       "source": "argument-free function",
       "status": "same",
@@ -232,6 +298,10 @@
       "before": "CBJBQMSBXYBOSRK6WLBAEVGF2GXQVPTYVVMVDGZF7ZBJHHFT2IGJNDMN, CDL35ZAOYVDBMSTIKOF4HJKXA7MWHF5ZJNZKES6EAZAOOHLXURSGSYAJ, CB3EHO42TDWT5EG6X62QTMPQPWIETVFLM7Q7DT62Z6MT5J4HP33XKXWE",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        854067,
+        895072
+      ],
       "function": "get_swap_handler_whitelist",
       "source": "argument-free function",
       "status": "same",
@@ -243,6 +313,7 @@
       "before": "Error(Contract, #51)",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": null,
       "function": "get_pending_emergency_admin",
       "source": "argument-free function",
       "status": "inconclusive",
@@ -254,6 +325,10 @@
       "before": "none",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        848775,
+        889780
+      ],
       "function": "get_flash_liquidation_helper",
       "source": "argument-free function",
       "status": "same",
@@ -265,6 +340,10 @@
       "before": "1000000000000000000",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        854357,
+        895130
+      ],
       "function": "get_hf_liquidation_threshold",
       "source": "argument-free function",
       "status": "same",
@@ -276,6 +355,10 @@
       "before": "3000",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        851500,
+        892505
+      ],
       "function": "get_liquidation_protocol_fee",
       "source": "argument-free function",
       "status": "same",
@@ -287,6 +370,10 @@
       "before": "950000000000000000",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        854357,
+        895362
+      ],
       "function": "get_partial_liq_hf_threshold",
       "source": "argument-free function",
       "status": "same",
@@ -298,6 +385,10 @@
       "before": "0",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        849051,
+        890732
+      ],
       "function": "get_flash_liquidation_premium",
       "source": "argument-free function",
       "status": "same",
@@ -309,6 +400,10 @@
       "before": "3600",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        849259,
+        890264
+      ],
       "function": "get_price_staleness_threshold",
       "source": "argument-free function",
       "status": "same",
@@ -320,6 +415,10 @@
       "before": "50",
       "cause": null,
       "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "cost": [
+        851505,
+        892510
+      ],
       "function": "get_swap_collateral_protocol_fee",
       "source": "argument-free function",
       "status": "same",
@@ -331,6 +430,10 @@
       "before": "\"K2 Interest Bearing USDC\"",
       "cause": null,
       "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+      "cost": [
+        517617,
+        517617
+      ],
       "function": "name",
       "source": "dependent contract",
       "status": "same",
@@ -342,6 +445,10 @@
       "before": "\"kUSDC\"",
       "cause": null,
       "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+      "cost": [
+        517611,
+        517611
+      ],
       "function": "symbol",
       "source": "dependent contract",
       "status": "same",
@@ -353,6 +460,10 @@
       "before": "2",
       "cause": null,
       "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+      "cost": [
+        468444,
+        468444
+      ],
       "function": "version",
       "source": "dependent contract",
       "status": "same",
@@ -364,6 +475,10 @@
       "before": "7",
       "cause": null,
       "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+      "cost": [
+        517082,
+        517082
+      ],
       "function": "decimals",
       "source": "dependent contract",
       "status": "same",
@@ -375,6 +490,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+      "cost": [
+        502180,
+        502180
+      ],
       "function": "get_admin",
       "source": "dependent contract",
       "status": "same",
@@ -390,6 +509,7 @@
         "kind": "missing_function"
       },
       "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+      "cost": null,
       "function": "total_supply",
       "source": "dependent contract",
       "status": "broken",
@@ -401,6 +521,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+      "cost": [
+        518599,
+        518599
+      ],
       "function": "get_pool_address",
       "source": "dependent contract",
       "status": "same",
@@ -412,6 +536,7 @@
       "before": "Error(Contract, #7)",
       "cause": null,
       "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+      "cost": null,
       "function": "get_pending_admin",
       "source": "dependent contract",
       "status": "inconclusive",
@@ -427,6 +552,7 @@
         "kind": "missing_function"
       },
       "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+      "cost": null,
       "function": "get_liquidity_index",
       "source": "dependent contract",
       "status": "broken",
@@ -438,6 +564,10 @@
       "before": "439937567",
       "cause": null,
       "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+      "cost": [
+        519275,
+        519275
+      ],
       "function": "scaled_total_supply",
       "source": "dependent contract",
       "status": "same",
@@ -449,6 +579,10 @@
       "before": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
       "cause": null,
       "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+      "cost": [
+        518599,
+        518599
+      ],
       "function": "get_underlying_asset",
       "source": "dependent contract",
       "status": "same",
@@ -460,6 +594,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX, 1",
       "cause": null,
       "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+      "cost": [
+        543003,
+        543003
+      ],
       "function": "get_incentives_history",
       "source": "dependent contract",
       "status": "same",
@@ -471,6 +609,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX",
       "cause": null,
       "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+      "cost": [
+        513535,
+        513535
+      ],
       "function": "get_incentives_contract",
       "source": "dependent contract",
       "status": "same",
@@ -482,6 +624,10 @@
       "before": "\"K2 Variable Debt USDC\"",
       "cause": null,
       "contract": "CBN4GDHRJN7AIARTSTUD3OK7IOCU5V6HTSOTVARFUA5KVE7XSNBZUQG6",
+      "cost": [
+        489756,
+        489756
+      ],
       "function": "name",
       "source": "dependent contract",
       "status": "same",
@@ -493,6 +639,10 @@
       "before": "\"variableDebtUSDC\"",
       "cause": null,
       "contract": "CBN4GDHRJN7AIARTSTUD3OK7IOCU5V6HTSOTVARFUA5KVE7XSNBZUQG6",
+      "cost": [
+        489756,
+        489756
+      ],
       "function": "symbol",
       "source": "dependent contract",
       "status": "same",
@@ -504,6 +654,10 @@
       "before": "2",
       "cause": null,
       "contract": "CBN4GDHRJN7AIARTSTUD3OK7IOCU5V6HTSOTVARFUA5KVE7XSNBZUQG6",
+      "cost": [
+        442628,
+        442628
+      ],
       "function": "version",
       "source": "dependent contract",
       "status": "same",
@@ -515,6 +669,10 @@
       "before": "7",
       "cause": null,
       "contract": "CBN4GDHRJN7AIARTSTUD3OK7IOCU5V6HTSOTVARFUA5KVE7XSNBZUQG6",
+      "cost": [
+        489223,
+        489223
+      ],
       "function": "decimals",
       "source": "dependent contract",
       "status": "same",
@@ -526,6 +684,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CBN4GDHRJN7AIARTSTUD3OK7IOCU5V6HTSOTVARFUA5KVE7XSNBZUQG6",
+      "cost": [
+        476243,
+        476243
+      ],
       "function": "get_admin",
       "source": "dependent contract",
       "status": "same",
@@ -541,6 +703,7 @@
         "kind": "missing_function"
       },
       "contract": "CBN4GDHRJN7AIARTSTUD3OK7IOCU5V6HTSOTVARFUA5KVE7XSNBZUQG6",
+      "cost": null,
       "function": "total_supply",
       "source": "dependent contract",
       "status": "broken",
@@ -556,6 +719,7 @@
         "kind": "missing_function"
       },
       "contract": "CBN4GDHRJN7AIARTSTUD3OK7IOCU5V6HTSOTVARFUA5KVE7XSNBZUQG6",
+      "cost": null,
       "function": "get_borrow_index",
       "source": "dependent contract",
       "status": "broken",
@@ -567,6 +731,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CBN4GDHRJN7AIARTSTUD3OK7IOCU5V6HTSOTVARFUA5KVE7XSNBZUQG6",
+      "cost": [
+        490740,
+        490740
+      ],
       "function": "get_pool_address",
       "source": "dependent contract",
       "status": "same",
@@ -578,6 +746,7 @@
       "before": "Error(Contract, #7)",
       "cause": null,
       "contract": "CBN4GDHRJN7AIARTSTUD3OK7IOCU5V6HTSOTVARFUA5KVE7XSNBZUQG6",
+      "cost": null,
       "function": "get_pending_admin",
       "source": "dependent contract",
       "status": "inconclusive",
@@ -589,6 +758,10 @@
       "before": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
       "cause": null,
       "contract": "CBN4GDHRJN7AIARTSTUD3OK7IOCU5V6HTSOTVARFUA5KVE7XSNBZUQG6",
+      "cost": [
+        490740,
+        490740
+      ],
       "function": "get_borrowed_asset",
       "source": "dependent contract",
       "status": "same",
@@ -600,6 +773,10 @@
       "before": "99952632",
       "cause": null,
       "contract": "CBN4GDHRJN7AIARTSTUD3OK7IOCU5V6HTSOTVARFUA5KVE7XSNBZUQG6",
+      "cost": [
+        491416,
+        491416
+      ],
       "function": "scaled_total_supply",
       "source": "dependent contract",
       "status": "same",
@@ -611,6 +788,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX, 1",
       "cause": null,
       "contract": "CBN4GDHRJN7AIARTSTUD3OK7IOCU5V6HTSOTVARFUA5KVE7XSNBZUQG6",
+      "cost": [
+        513930,
+        513930
+      ],
       "function": "get_incentives_history",
       "source": "dependent contract",
       "status": "same",
@@ -622,6 +803,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX",
       "cause": null,
       "contract": "CBN4GDHRJN7AIARTSTUD3OK7IOCU5V6HTSOTVARFUA5KVE7XSNBZUQG6",
+      "cost": [
+        486030,
+        486030
+      ],
       "function": "get_incentives_contract",
       "source": "dependent contract",
       "status": "same",
@@ -633,6 +818,10 @@
       "before": "\"K2 Interest Bearing PYUSD\"",
       "cause": null,
       "contract": "CA7ELGRS4FNCYJPRZSNLF7NDD6VVOFZKFKMY56VVSG3RMNYTFQNNFUTD",
+      "cost": [
+        517754,
+        517754
+      ],
       "function": "name",
       "source": "dependent contract",
       "status": "same",
@@ -644,6 +833,10 @@
       "before": "\"kPYUSD\"",
       "cause": null,
       "contract": "CA7ELGRS4FNCYJPRZSNLF7NDD6VVOFZKFKMY56VVSG3RMNYTFQNNFUTD",
+      "cost": [
+        517748,
+        517748
+      ],
       "function": "symbol",
       "source": "dependent contract",
       "status": "same",
@@ -655,6 +848,10 @@
       "before": "2",
       "cause": null,
       "contract": "CA7ELGRS4FNCYJPRZSNLF7NDD6VVOFZKFKMY56VVSG3RMNYTFQNNFUTD",
+      "cost": [
+        468581,
+        468581
+      ],
       "function": "version",
       "source": "dependent contract",
       "status": "same",
@@ -666,6 +863,10 @@
       "before": "7",
       "cause": null,
       "contract": "CA7ELGRS4FNCYJPRZSNLF7NDD6VVOFZKFKMY56VVSG3RMNYTFQNNFUTD",
+      "cost": [
+        517219,
+        517219
+      ],
       "function": "decimals",
       "source": "dependent contract",
       "status": "same",
@@ -677,6 +878,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CA7ELGRS4FNCYJPRZSNLF7NDD6VVOFZKFKMY56VVSG3RMNYTFQNNFUTD",
+      "cost": [
+        502317,
+        502317
+      ],
       "function": "get_admin",
       "source": "dependent contract",
       "status": "same",
@@ -692,6 +897,7 @@
         "kind": "missing_function"
       },
       "contract": "CA7ELGRS4FNCYJPRZSNLF7NDD6VVOFZKFKMY56VVSG3RMNYTFQNNFUTD",
+      "cost": null,
       "function": "total_supply",
       "source": "dependent contract",
       "status": "broken",
@@ -703,6 +909,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CA7ELGRS4FNCYJPRZSNLF7NDD6VVOFZKFKMY56VVSG3RMNYTFQNNFUTD",
+      "cost": [
+        518736,
+        518736
+      ],
       "function": "get_pool_address",
       "source": "dependent contract",
       "status": "same",
@@ -714,6 +924,7 @@
       "before": "Error(Contract, #7)",
       "cause": null,
       "contract": "CA7ELGRS4FNCYJPRZSNLF7NDD6VVOFZKFKMY56VVSG3RMNYTFQNNFUTD",
+      "cost": null,
       "function": "get_pending_admin",
       "source": "dependent contract",
       "status": "inconclusive",
@@ -729,6 +940,7 @@
         "kind": "missing_function"
       },
       "contract": "CA7ELGRS4FNCYJPRZSNLF7NDD6VVOFZKFKMY56VVSG3RMNYTFQNNFUTD",
+      "cost": null,
       "function": "get_liquidity_index",
       "source": "dependent contract",
       "status": "broken",
@@ -740,6 +952,10 @@
       "before": "39990427",
       "cause": null,
       "contract": "CA7ELGRS4FNCYJPRZSNLF7NDD6VVOFZKFKMY56VVSG3RMNYTFQNNFUTD",
+      "cost": [
+        519412,
+        519412
+      ],
       "function": "scaled_total_supply",
       "source": "dependent contract",
       "status": "same",
@@ -751,6 +967,10 @@
       "before": "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2",
       "cause": null,
       "contract": "CA7ELGRS4FNCYJPRZSNLF7NDD6VVOFZKFKMY56VVSG3RMNYTFQNNFUTD",
+      "cost": [
+        518736,
+        518736
+      ],
       "function": "get_underlying_asset",
       "source": "dependent contract",
       "status": "same",
@@ -762,6 +982,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX, 1",
       "cause": null,
       "contract": "CA7ELGRS4FNCYJPRZSNLF7NDD6VVOFZKFKMY56VVSG3RMNYTFQNNFUTD",
+      "cost": [
+        543140,
+        543140
+      ],
       "function": "get_incentives_history",
       "source": "dependent contract",
       "status": "same",
@@ -773,6 +997,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX",
       "cause": null,
       "contract": "CA7ELGRS4FNCYJPRZSNLF7NDD6VVOFZKFKMY56VVSG3RMNYTFQNNFUTD",
+      "cost": [
+        513672,
+        513672
+      ],
       "function": "get_incentives_contract",
       "source": "dependent contract",
       "status": "same",
@@ -784,6 +1012,10 @@
       "before": "\"K2 Variable Debt PYUSD\"",
       "cause": null,
       "contract": "CAVFE34MWBIXT4AOFXPTI7U7JTLPHKG4YWDDMRXVJOIZKG6HFJW3IHXV",
+      "cost": [
+        489893,
+        489893
+      ],
       "function": "name",
       "source": "dependent contract",
       "status": "same",
@@ -795,6 +1027,10 @@
       "before": "\"variableDebtPYUSD\"",
       "cause": null,
       "contract": "CAVFE34MWBIXT4AOFXPTI7U7JTLPHKG4YWDDMRXVJOIZKG6HFJW3IHXV",
+      "cost": [
+        489893,
+        489893
+      ],
       "function": "symbol",
       "source": "dependent contract",
       "status": "same",
@@ -806,6 +1042,10 @@
       "before": "2",
       "cause": null,
       "contract": "CAVFE34MWBIXT4AOFXPTI7U7JTLPHKG4YWDDMRXVJOIZKG6HFJW3IHXV",
+      "cost": [
+        442765,
+        442765
+      ],
       "function": "version",
       "source": "dependent contract",
       "status": "same",
@@ -817,6 +1057,10 @@
       "before": "7",
       "cause": null,
       "contract": "CAVFE34MWBIXT4AOFXPTI7U7JTLPHKG4YWDDMRXVJOIZKG6HFJW3IHXV",
+      "cost": [
+        489360,
+        489360
+      ],
       "function": "decimals",
       "source": "dependent contract",
       "status": "same",
@@ -828,6 +1072,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CAVFE34MWBIXT4AOFXPTI7U7JTLPHKG4YWDDMRXVJOIZKG6HFJW3IHXV",
+      "cost": [
+        476380,
+        476380
+      ],
       "function": "get_admin",
       "source": "dependent contract",
       "status": "same",
@@ -843,6 +1091,7 @@
         "kind": "missing_function"
       },
       "contract": "CAVFE34MWBIXT4AOFXPTI7U7JTLPHKG4YWDDMRXVJOIZKG6HFJW3IHXV",
+      "cost": null,
       "function": "total_supply",
       "source": "dependent contract",
       "status": "broken",
@@ -858,6 +1107,7 @@
         "kind": "missing_function"
       },
       "contract": "CAVFE34MWBIXT4AOFXPTI7U7JTLPHKG4YWDDMRXVJOIZKG6HFJW3IHXV",
+      "cost": null,
       "function": "get_borrow_index",
       "source": "dependent contract",
       "status": "broken",
@@ -869,6 +1119,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CAVFE34MWBIXT4AOFXPTI7U7JTLPHKG4YWDDMRXVJOIZKG6HFJW3IHXV",
+      "cost": [
+        490877,
+        490877
+      ],
       "function": "get_pool_address",
       "source": "dependent contract",
       "status": "same",
@@ -880,6 +1134,7 @@
       "before": "Error(Contract, #7)",
       "cause": null,
       "contract": "CAVFE34MWBIXT4AOFXPTI7U7JTLPHKG4YWDDMRXVJOIZKG6HFJW3IHXV",
+      "cost": null,
       "function": "get_pending_admin",
       "source": "dependent contract",
       "status": "inconclusive",
@@ -891,6 +1146,10 @@
       "before": "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2",
       "cause": null,
       "contract": "CAVFE34MWBIXT4AOFXPTI7U7JTLPHKG4YWDDMRXVJOIZKG6HFJW3IHXV",
+      "cost": [
+        490877,
+        490877
+      ],
       "function": "get_borrowed_asset",
       "source": "dependent contract",
       "status": "same",
@@ -902,6 +1161,10 @@
       "before": "39915981",
       "cause": null,
       "contract": "CAVFE34MWBIXT4AOFXPTI7U7JTLPHKG4YWDDMRXVJOIZKG6HFJW3IHXV",
+      "cost": [
+        491553,
+        491553
+      ],
       "function": "scaled_total_supply",
       "source": "dependent contract",
       "status": "same",
@@ -913,6 +1176,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX, 1",
       "cause": null,
       "contract": "CAVFE34MWBIXT4AOFXPTI7U7JTLPHKG4YWDDMRXVJOIZKG6HFJW3IHXV",
+      "cost": [
+        514067,
+        514067
+      ],
       "function": "get_incentives_history",
       "source": "dependent contract",
       "status": "same",
@@ -924,6 +1191,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX",
       "cause": null,
       "contract": "CAVFE34MWBIXT4AOFXPTI7U7JTLPHKG4YWDDMRXVJOIZKG6HFJW3IHXV",
+      "cost": [
+        486167,
+        486167
+      ],
       "function": "get_incentives_contract",
       "source": "dependent contract",
       "status": "same",
@@ -935,6 +1206,10 @@
       "before": "\"K2 Interest Bearing SolvBTC\"",
       "cause": null,
       "contract": "CDDTJ7OZU2WZAEZNTUZWIRAE4EMP5CF63M3INFQWTLX4ENMYUFK6RCTX",
+      "cost": [
+        517760,
+        517760
+      ],
       "function": "name",
       "source": "dependent contract",
       "status": "same",
@@ -946,6 +1221,10 @@
       "before": "\"kSolvBTC\"",
       "cause": null,
       "contract": "CDDTJ7OZU2WZAEZNTUZWIRAE4EMP5CF63M3INFQWTLX4ENMYUFK6RCTX",
+      "cost": [
+        517756,
+        517756
+      ],
       "function": "symbol",
       "source": "dependent contract",
       "status": "same",
@@ -957,6 +1236,10 @@
       "before": "2",
       "cause": null,
       "contract": "CDDTJ7OZU2WZAEZNTUZWIRAE4EMP5CF63M3INFQWTLX4ENMYUFK6RCTX",
+      "cost": [
+        468583,
+        468583
+      ],
       "function": "version",
       "source": "dependent contract",
       "status": "same",
@@ -968,6 +1251,10 @@
       "before": "8",
       "cause": null,
       "contract": "CDDTJ7OZU2WZAEZNTUZWIRAE4EMP5CF63M3INFQWTLX4ENMYUFK6RCTX",
+      "cost": [
+        517225,
+        517225
+      ],
       "function": "decimals",
       "source": "dependent contract",
       "status": "same",
@@ -979,6 +1266,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CDDTJ7OZU2WZAEZNTUZWIRAE4EMP5CF63M3INFQWTLX4ENMYUFK6RCTX",
+      "cost": [
+        502323,
+        502323
+      ],
       "function": "get_admin",
       "source": "dependent contract",
       "status": "same",
@@ -994,6 +1285,7 @@
         "kind": "missing_function"
       },
       "contract": "CDDTJ7OZU2WZAEZNTUZWIRAE4EMP5CF63M3INFQWTLX4ENMYUFK6RCTX",
+      "cost": null,
       "function": "total_supply",
       "source": "dependent contract",
       "status": "broken",
@@ -1005,6 +1297,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CDDTJ7OZU2WZAEZNTUZWIRAE4EMP5CF63M3INFQWTLX4ENMYUFK6RCTX",
+      "cost": [
+        518742,
+        518742
+      ],
       "function": "get_pool_address",
       "source": "dependent contract",
       "status": "same",
@@ -1016,6 +1312,7 @@
       "before": "Error(Contract, #7)",
       "cause": null,
       "contract": "CDDTJ7OZU2WZAEZNTUZWIRAE4EMP5CF63M3INFQWTLX4ENMYUFK6RCTX",
+      "cost": null,
       "function": "get_pending_admin",
       "source": "dependent contract",
       "status": "inconclusive",
@@ -1031,6 +1328,7 @@
         "kind": "missing_function"
       },
       "contract": "CDDTJ7OZU2WZAEZNTUZWIRAE4EMP5CF63M3INFQWTLX4ENMYUFK6RCTX",
+      "cost": null,
       "function": "get_liquidity_index",
       "source": "dependent contract",
       "status": "broken",
@@ -1042,6 +1340,10 @@
       "before": "54987",
       "cause": null,
       "contract": "CDDTJ7OZU2WZAEZNTUZWIRAE4EMP5CF63M3INFQWTLX4ENMYUFK6RCTX",
+      "cost": [
+        519418,
+        519418
+      ],
       "function": "scaled_total_supply",
       "source": "dependent contract",
       "status": "same",
@@ -1053,6 +1355,10 @@
       "before": "CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN",
       "cause": null,
       "contract": "CDDTJ7OZU2WZAEZNTUZWIRAE4EMP5CF63M3INFQWTLX4ENMYUFK6RCTX",
+      "cost": [
+        518742,
+        518742
+      ],
       "function": "get_underlying_asset",
       "source": "dependent contract",
       "status": "same",
@@ -1064,6 +1370,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX, 1",
       "cause": null,
       "contract": "CDDTJ7OZU2WZAEZNTUZWIRAE4EMP5CF63M3INFQWTLX4ENMYUFK6RCTX",
+      "cost": [
+        543148,
+        543148
+      ],
       "function": "get_incentives_history",
       "source": "dependent contract",
       "status": "same",
@@ -1075,6 +1385,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX",
       "cause": null,
       "contract": "CDDTJ7OZU2WZAEZNTUZWIRAE4EMP5CF63M3INFQWTLX4ENMYUFK6RCTX",
+      "cost": [
+        513678,
+        513678
+      ],
       "function": "get_incentives_contract",
       "source": "dependent contract",
       "status": "same",
@@ -1086,6 +1400,10 @@
       "before": "\"K2 Variable Debt SolvBTC\"",
       "cause": null,
       "contract": "CADGKVZKBNLPKFIWDWTRSQAPBWH77H2OPJIF3WGVL7VADVLCXDZ5CSNH",
+      "cost": [
+        489901,
+        489901
+      ],
       "function": "name",
       "source": "dependent contract",
       "status": "same",
@@ -1097,6 +1415,10 @@
       "before": "\"variableDebtSolvBTC\"",
       "cause": null,
       "contract": "CADGKVZKBNLPKFIWDWTRSQAPBWH77H2OPJIF3WGVL7VADVLCXDZ5CSNH",
+      "cost": [
+        489899,
+        489899
+      ],
       "function": "symbol",
       "source": "dependent contract",
       "status": "same",
@@ -1108,6 +1430,10 @@
       "before": "2",
       "cause": null,
       "contract": "CADGKVZKBNLPKFIWDWTRSQAPBWH77H2OPJIF3WGVL7VADVLCXDZ5CSNH",
+      "cost": [
+        442767,
+        442767
+      ],
       "function": "version",
       "source": "dependent contract",
       "status": "same",
@@ -1119,6 +1445,10 @@
       "before": "8",
       "cause": null,
       "contract": "CADGKVZKBNLPKFIWDWTRSQAPBWH77H2OPJIF3WGVL7VADVLCXDZ5CSNH",
+      "cost": [
+        489366,
+        489366
+      ],
       "function": "decimals",
       "source": "dependent contract",
       "status": "same",
@@ -1130,6 +1460,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CADGKVZKBNLPKFIWDWTRSQAPBWH77H2OPJIF3WGVL7VADVLCXDZ5CSNH",
+      "cost": [
+        476386,
+        476386
+      ],
       "function": "get_admin",
       "source": "dependent contract",
       "status": "same",
@@ -1145,6 +1479,7 @@
         "kind": "missing_function"
       },
       "contract": "CADGKVZKBNLPKFIWDWTRSQAPBWH77H2OPJIF3WGVL7VADVLCXDZ5CSNH",
+      "cost": null,
       "function": "total_supply",
       "source": "dependent contract",
       "status": "broken",
@@ -1160,6 +1495,7 @@
         "kind": "missing_function"
       },
       "contract": "CADGKVZKBNLPKFIWDWTRSQAPBWH77H2OPJIF3WGVL7VADVLCXDZ5CSNH",
+      "cost": null,
       "function": "get_borrow_index",
       "source": "dependent contract",
       "status": "broken",
@@ -1171,6 +1507,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CADGKVZKBNLPKFIWDWTRSQAPBWH77H2OPJIF3WGVL7VADVLCXDZ5CSNH",
+      "cost": [
+        490883,
+        490883
+      ],
       "function": "get_pool_address",
       "source": "dependent contract",
       "status": "same",
@@ -1182,6 +1522,7 @@
       "before": "Error(Contract, #7)",
       "cause": null,
       "contract": "CADGKVZKBNLPKFIWDWTRSQAPBWH77H2OPJIF3WGVL7VADVLCXDZ5CSNH",
+      "cost": null,
       "function": "get_pending_admin",
       "source": "dependent contract",
       "status": "inconclusive",
@@ -1193,6 +1534,10 @@
       "before": "CBIJBDNZNF4X35BJ4FFZWCDBSCKOP5NB4PLG4SNENRMLAPYG4P5FM6VN",
       "cause": null,
       "contract": "CADGKVZKBNLPKFIWDWTRSQAPBWH77H2OPJIF3WGVL7VADVLCXDZ5CSNH",
+      "cost": [
+        490883,
+        490883
+      ],
       "function": "get_borrowed_asset",
       "source": "dependent contract",
       "status": "same",
@@ -1204,6 +1549,10 @@
       "before": "30219",
       "cause": null,
       "contract": "CADGKVZKBNLPKFIWDWTRSQAPBWH77H2OPJIF3WGVL7VADVLCXDZ5CSNH",
+      "cost": [
+        491559,
+        491559
+      ],
       "function": "scaled_total_supply",
       "source": "dependent contract",
       "status": "same",
@@ -1215,6 +1564,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX, 1",
       "cause": null,
       "contract": "CADGKVZKBNLPKFIWDWTRSQAPBWH77H2OPJIF3WGVL7VADVLCXDZ5CSNH",
+      "cost": [
+        514075,
+        514075
+      ],
       "function": "get_incentives_history",
       "source": "dependent contract",
       "status": "same",
@@ -1226,6 +1579,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX",
       "cause": null,
       "contract": "CADGKVZKBNLPKFIWDWTRSQAPBWH77H2OPJIF3WGVL7VADVLCXDZ5CSNH",
+      "cost": [
+        486173,
+        486173
+      ],
       "function": "get_incentives_contract",
       "source": "dependent contract",
       "status": "same",
@@ -1237,6 +1594,10 @@
       "before": "\"K2 Interest Bearing USDT0\"",
       "cause": null,
       "contract": "CBWRGYZSXQXQICUJPOFI3BXYEZAC6B4WQWMKKZ2MST3OQY5FLZLJGR73",
+      "cost": [
+        517754,
+        517754
+      ],
       "function": "name",
       "source": "dependent contract",
       "status": "same",
@@ -1248,6 +1609,10 @@
       "before": "\"kUSDT0\"",
       "cause": null,
       "contract": "CBWRGYZSXQXQICUJPOFI3BXYEZAC6B4WQWMKKZ2MST3OQY5FLZLJGR73",
+      "cost": [
+        517748,
+        517748
+      ],
       "function": "symbol",
       "source": "dependent contract",
       "status": "same",
@@ -1259,6 +1624,10 @@
       "before": "2",
       "cause": null,
       "contract": "CBWRGYZSXQXQICUJPOFI3BXYEZAC6B4WQWMKKZ2MST3OQY5FLZLJGR73",
+      "cost": [
+        468581,
+        468581
+      ],
       "function": "version",
       "source": "dependent contract",
       "status": "same",
@@ -1270,6 +1639,10 @@
       "before": "7",
       "cause": null,
       "contract": "CBWRGYZSXQXQICUJPOFI3BXYEZAC6B4WQWMKKZ2MST3OQY5FLZLJGR73",
+      "cost": [
+        517219,
+        517219
+      ],
       "function": "decimals",
       "source": "dependent contract",
       "status": "same",
@@ -1281,6 +1654,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CBWRGYZSXQXQICUJPOFI3BXYEZAC6B4WQWMKKZ2MST3OQY5FLZLJGR73",
+      "cost": [
+        502317,
+        502317
+      ],
       "function": "get_admin",
       "source": "dependent contract",
       "status": "same",
@@ -1296,6 +1673,7 @@
         "kind": "missing_function"
       },
       "contract": "CBWRGYZSXQXQICUJPOFI3BXYEZAC6B4WQWMKKZ2MST3OQY5FLZLJGR73",
+      "cost": null,
       "function": "total_supply",
       "source": "dependent contract",
       "status": "broken",
@@ -1307,6 +1685,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CBWRGYZSXQXQICUJPOFI3BXYEZAC6B4WQWMKKZ2MST3OQY5FLZLJGR73",
+      "cost": [
+        518736,
+        518736
+      ],
       "function": "get_pool_address",
       "source": "dependent contract",
       "status": "same",
@@ -1318,6 +1700,7 @@
       "before": "Error(Contract, #7)",
       "cause": null,
       "contract": "CBWRGYZSXQXQICUJPOFI3BXYEZAC6B4WQWMKKZ2MST3OQY5FLZLJGR73",
+      "cost": null,
       "function": "get_pending_admin",
       "source": "dependent contract",
       "status": "inconclusive",
@@ -1333,6 +1716,7 @@
         "kind": "missing_function"
       },
       "contract": "CBWRGYZSXQXQICUJPOFI3BXYEZAC6B4WQWMKKZ2MST3OQY5FLZLJGR73",
+      "cost": null,
       "function": "get_liquidity_index",
       "source": "dependent contract",
       "status": "broken",
@@ -1344,6 +1728,10 @@
       "before": "70000000",
       "cause": null,
       "contract": "CBWRGYZSXQXQICUJPOFI3BXYEZAC6B4WQWMKKZ2MST3OQY5FLZLJGR73",
+      "cost": [
+        519412,
+        519412
+      ],
       "function": "scaled_total_supply",
       "source": "dependent contract",
       "status": "same",
@@ -1355,6 +1743,10 @@
       "before": "CBSJZEIO5C7KC2SF3MKSNXXJSW5G3VTNBX4ATMKUI3B2MR4JKM4R26YF",
       "cause": null,
       "contract": "CBWRGYZSXQXQICUJPOFI3BXYEZAC6B4WQWMKKZ2MST3OQY5FLZLJGR73",
+      "cost": [
+        518736,
+        518736
+      ],
       "function": "get_underlying_asset",
       "source": "dependent contract",
       "status": "same",
@@ -1366,6 +1758,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX, 1",
       "cause": null,
       "contract": "CBWRGYZSXQXQICUJPOFI3BXYEZAC6B4WQWMKKZ2MST3OQY5FLZLJGR73",
+      "cost": [
+        543140,
+        543140
+      ],
       "function": "get_incentives_history",
       "source": "dependent contract",
       "status": "same",
@@ -1377,6 +1773,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX",
       "cause": null,
       "contract": "CBWRGYZSXQXQICUJPOFI3BXYEZAC6B4WQWMKKZ2MST3OQY5FLZLJGR73",
+      "cost": [
+        513672,
+        513672
+      ],
       "function": "get_incentives_contract",
       "source": "dependent contract",
       "status": "same",
@@ -1388,6 +1788,10 @@
       "before": "\"K2 Variable Debt USDT0\"",
       "cause": null,
       "contract": "CDXC537SKWWUTOFOPP53IF6K55AEEJQYXWSVJLK222BDO2YDNKILJ66X",
+      "cost": [
+        489893,
+        489893
+      ],
       "function": "name",
       "source": "dependent contract",
       "status": "same",
@@ -1399,6 +1803,10 @@
       "before": "\"variableDebtUSDT0\"",
       "cause": null,
       "contract": "CDXC537SKWWUTOFOPP53IF6K55AEEJQYXWSVJLK222BDO2YDNKILJ66X",
+      "cost": [
+        489893,
+        489893
+      ],
       "function": "symbol",
       "source": "dependent contract",
       "status": "same",
@@ -1410,6 +1818,10 @@
       "before": "2",
       "cause": null,
       "contract": "CDXC537SKWWUTOFOPP53IF6K55AEEJQYXWSVJLK222BDO2YDNKILJ66X",
+      "cost": [
+        442765,
+        442765
+      ],
       "function": "version",
       "source": "dependent contract",
       "status": "same",
@@ -1421,6 +1833,10 @@
       "before": "7",
       "cause": null,
       "contract": "CDXC537SKWWUTOFOPP53IF6K55AEEJQYXWSVJLK222BDO2YDNKILJ66X",
+      "cost": [
+        489360,
+        489360
+      ],
       "function": "decimals",
       "source": "dependent contract",
       "status": "same",
@@ -1432,6 +1848,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CDXC537SKWWUTOFOPP53IF6K55AEEJQYXWSVJLK222BDO2YDNKILJ66X",
+      "cost": [
+        476380,
+        476380
+      ],
       "function": "get_admin",
       "source": "dependent contract",
       "status": "same",
@@ -1447,6 +1867,7 @@
         "kind": "missing_function"
       },
       "contract": "CDXC537SKWWUTOFOPP53IF6K55AEEJQYXWSVJLK222BDO2YDNKILJ66X",
+      "cost": null,
       "function": "total_supply",
       "source": "dependent contract",
       "status": "broken",
@@ -1462,6 +1883,7 @@
         "kind": "missing_function"
       },
       "contract": "CDXC537SKWWUTOFOPP53IF6K55AEEJQYXWSVJLK222BDO2YDNKILJ66X",
+      "cost": null,
       "function": "get_borrow_index",
       "source": "dependent contract",
       "status": "broken",
@@ -1473,6 +1895,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CDXC537SKWWUTOFOPP53IF6K55AEEJQYXWSVJLK222BDO2YDNKILJ66X",
+      "cost": [
+        490877,
+        490877
+      ],
       "function": "get_pool_address",
       "source": "dependent contract",
       "status": "same",
@@ -1484,6 +1910,7 @@
       "before": "Error(Contract, #7)",
       "cause": null,
       "contract": "CDXC537SKWWUTOFOPP53IF6K55AEEJQYXWSVJLK222BDO2YDNKILJ66X",
+      "cost": null,
       "function": "get_pending_admin",
       "source": "dependent contract",
       "status": "inconclusive",
@@ -1495,6 +1922,10 @@
       "before": "CBSJZEIO5C7KC2SF3MKSNXXJSW5G3VTNBX4ATMKUI3B2MR4JKM4R26YF",
       "cause": null,
       "contract": "CDXC537SKWWUTOFOPP53IF6K55AEEJQYXWSVJLK222BDO2YDNKILJ66X",
+      "cost": [
+        490877,
+        490877
+      ],
       "function": "get_borrowed_asset",
       "source": "dependent contract",
       "status": "same",
@@ -1506,6 +1937,10 @@
       "before": "0",
       "cause": null,
       "contract": "CDXC537SKWWUTOFOPP53IF6K55AEEJQYXWSVJLK222BDO2YDNKILJ66X",
+      "cost": [
+        491553,
+        491553
+      ],
       "function": "scaled_total_supply",
       "source": "dependent contract",
       "status": "same",
@@ -1517,6 +1952,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX, 1",
       "cause": null,
       "contract": "CDXC537SKWWUTOFOPP53IF6K55AEEJQYXWSVJLK222BDO2YDNKILJ66X",
+      "cost": [
+        514067,
+        514067
+      ],
       "function": "get_incentives_history",
       "source": "dependent contract",
       "status": "same",
@@ -1528,6 +1967,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX",
       "cause": null,
       "contract": "CDXC537SKWWUTOFOPP53IF6K55AEEJQYXWSVJLK222BDO2YDNKILJ66X",
+      "cost": [
+        486167,
+        486167
+      ],
       "function": "get_incentives_contract",
       "source": "dependent contract",
       "status": "same",
@@ -1539,6 +1982,10 @@
       "before": "\"K2 Interest Bearing XLM\"",
       "cause": null,
       "contract": "CDTHJR27QWKAPCFTZWKP7GTX3RZO7HACVAC2KLCW2RENCMOCI35ORU5K",
+      "cost": [
+        517473,
+        517473
+      ],
       "function": "name",
       "source": "dependent contract",
       "status": "same",
@@ -1550,6 +1997,10 @@
       "before": "\"kXLM\"",
       "cause": null,
       "contract": "CDTHJR27QWKAPCFTZWKP7GTX3RZO7HACVAC2KLCW2RENCMOCI35ORU5K",
+      "cost": [
+        517469,
+        517469
+      ],
       "function": "symbol",
       "source": "dependent contract",
       "status": "same",
@@ -1561,6 +2012,10 @@
       "before": "2",
       "cause": null,
       "contract": "CDTHJR27QWKAPCFTZWKP7GTX3RZO7HACVAC2KLCW2RENCMOCI35ORU5K",
+      "cost": [
+        468306,
+        468306
+      ],
       "function": "version",
       "source": "dependent contract",
       "status": "same",
@@ -1572,6 +2027,10 @@
       "before": "7",
       "cause": null,
       "contract": "CDTHJR27QWKAPCFTZWKP7GTX3RZO7HACVAC2KLCW2RENCMOCI35ORU5K",
+      "cost": [
+        516940,
+        516940
+      ],
       "function": "decimals",
       "source": "dependent contract",
       "status": "same",
@@ -1583,6 +2042,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CDTHJR27QWKAPCFTZWKP7GTX3RZO7HACVAC2KLCW2RENCMOCI35ORU5K",
+      "cost": [
+        502038,
+        502038
+      ],
       "function": "get_admin",
       "source": "dependent contract",
       "status": "same",
@@ -1598,6 +2061,7 @@
         "kind": "missing_function"
       },
       "contract": "CDTHJR27QWKAPCFTZWKP7GTX3RZO7HACVAC2KLCW2RENCMOCI35ORU5K",
+      "cost": null,
       "function": "total_supply",
       "source": "dependent contract",
       "status": "broken",
@@ -1609,6 +2073,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CDTHJR27QWKAPCFTZWKP7GTX3RZO7HACVAC2KLCW2RENCMOCI35ORU5K",
+      "cost": [
+        518457,
+        518457
+      ],
       "function": "get_pool_address",
       "source": "dependent contract",
       "status": "same",
@@ -1620,6 +2088,7 @@
       "before": "Error(Contract, #7)",
       "cause": null,
       "contract": "CDTHJR27QWKAPCFTZWKP7GTX3RZO7HACVAC2KLCW2RENCMOCI35ORU5K",
+      "cost": null,
       "function": "get_pending_admin",
       "source": "dependent contract",
       "status": "inconclusive",
@@ -1635,6 +2104,7 @@
         "kind": "missing_function"
       },
       "contract": "CDTHJR27QWKAPCFTZWKP7GTX3RZO7HACVAC2KLCW2RENCMOCI35ORU5K",
+      "cost": null,
       "function": "get_liquidity_index",
       "source": "dependent contract",
       "status": "broken",
@@ -1646,6 +2116,10 @@
       "before": "584201863483",
       "cause": null,
       "contract": "CDTHJR27QWKAPCFTZWKP7GTX3RZO7HACVAC2KLCW2RENCMOCI35ORU5K",
+      "cost": [
+        519133,
+        519133
+      ],
       "function": "scaled_total_supply",
       "source": "dependent contract",
       "status": "same",
@@ -1657,6 +2131,10 @@
       "before": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
       "cause": null,
       "contract": "CDTHJR27QWKAPCFTZWKP7GTX3RZO7HACVAC2KLCW2RENCMOCI35ORU5K",
+      "cost": [
+        518457,
+        518457
+      ],
       "function": "get_underlying_asset",
       "source": "dependent contract",
       "status": "same",
@@ -1668,6 +2146,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX, 1",
       "cause": null,
       "contract": "CDTHJR27QWKAPCFTZWKP7GTX3RZO7HACVAC2KLCW2RENCMOCI35ORU5K",
+      "cost": [
+        542859,
+        542859
+      ],
       "function": "get_incentives_history",
       "source": "dependent contract",
       "status": "same",
@@ -1679,6 +2161,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX",
       "cause": null,
       "contract": "CDTHJR27QWKAPCFTZWKP7GTX3RZO7HACVAC2KLCW2RENCMOCI35ORU5K",
+      "cost": [
+        513393,
+        513393
+      ],
       "function": "get_incentives_contract",
       "source": "dependent contract",
       "status": "same",
@@ -1690,6 +2176,10 @@
       "before": "\"K2 Variable Debt XLM\"",
       "cause": null,
       "contract": "CC3OKG4VDLGFBS7V6UTSJVP3YL3A4OLV63EMTNUU3MQ2AOAU4M65H7QG",
+      "cost": [
+        489614,
+        489614
+      ],
       "function": "name",
       "source": "dependent contract",
       "status": "same",
@@ -1701,6 +2191,10 @@
       "before": "\"variableDebtXLM\"",
       "cause": null,
       "contract": "CC3OKG4VDLGFBS7V6UTSJVP3YL3A4OLV63EMTNUU3MQ2AOAU4M65H7QG",
+      "cost": [
+        489612,
+        489612
+      ],
       "function": "symbol",
       "source": "dependent contract",
       "status": "same",
@@ -1712,6 +2206,10 @@
       "before": "2",
       "cause": null,
       "contract": "CC3OKG4VDLGFBS7V6UTSJVP3YL3A4OLV63EMTNUU3MQ2AOAU4M65H7QG",
+      "cost": [
+        442490,
+        442490
+      ],
       "function": "version",
       "source": "dependent contract",
       "status": "same",
@@ -1723,6 +2221,10 @@
       "before": "7",
       "cause": null,
       "contract": "CC3OKG4VDLGFBS7V6UTSJVP3YL3A4OLV63EMTNUU3MQ2AOAU4M65H7QG",
+      "cost": [
+        489081,
+        489081
+      ],
       "function": "decimals",
       "source": "dependent contract",
       "status": "same",
@@ -1734,6 +2236,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CC3OKG4VDLGFBS7V6UTSJVP3YL3A4OLV63EMTNUU3MQ2AOAU4M65H7QG",
+      "cost": [
+        476101,
+        476101
+      ],
       "function": "get_admin",
       "source": "dependent contract",
       "status": "same",
@@ -1749,6 +2255,7 @@
         "kind": "missing_function"
       },
       "contract": "CC3OKG4VDLGFBS7V6UTSJVP3YL3A4OLV63EMTNUU3MQ2AOAU4M65H7QG",
+      "cost": null,
       "function": "total_supply",
       "source": "dependent contract",
       "status": "broken",
@@ -1764,6 +2271,7 @@
         "kind": "missing_function"
       },
       "contract": "CC3OKG4VDLGFBS7V6UTSJVP3YL3A4OLV63EMTNUU3MQ2AOAU4M65H7QG",
+      "cost": null,
       "function": "get_borrow_index",
       "source": "dependent contract",
       "status": "broken",
@@ -1775,6 +2283,10 @@
       "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
       "cause": null,
       "contract": "CC3OKG4VDLGFBS7V6UTSJVP3YL3A4OLV63EMTNUU3MQ2AOAU4M65H7QG",
+      "cost": [
+        490598,
+        490598
+      ],
       "function": "get_pool_address",
       "source": "dependent contract",
       "status": "same",
@@ -1786,6 +2298,7 @@
       "before": "Error(Contract, #7)",
       "cause": null,
       "contract": "CC3OKG4VDLGFBS7V6UTSJVP3YL3A4OLV63EMTNUU3MQ2AOAU4M65H7QG",
+      "cost": null,
       "function": "get_pending_admin",
       "source": "dependent contract",
       "status": "inconclusive",
@@ -1797,6 +2310,10 @@
       "before": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
       "cause": null,
       "contract": "CC3OKG4VDLGFBS7V6UTSJVP3YL3A4OLV63EMTNUU3MQ2AOAU4M65H7QG",
+      "cost": [
+        490598,
+        490598
+      ],
       "function": "get_borrowed_asset",
       "source": "dependent contract",
       "status": "same",
@@ -1808,6 +2325,10 @@
       "before": "413810217",
       "cause": null,
       "contract": "CC3OKG4VDLGFBS7V6UTSJVP3YL3A4OLV63EMTNUU3MQ2AOAU4M65H7QG",
+      "cost": [
+        491274,
+        491274
+      ],
       "function": "scaled_total_supply",
       "source": "dependent contract",
       "status": "same",
@@ -1819,6 +2340,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX, 1",
       "cause": null,
       "contract": "CC3OKG4VDLGFBS7V6UTSJVP3YL3A4OLV63EMTNUU3MQ2AOAU4M65H7QG",
+      "cost": [
+        513786,
+        513786
+      ],
       "function": "get_incentives_history",
       "source": "dependent contract",
       "status": "same",
@@ -1830,6 +2355,10 @@
       "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX",
       "cause": null,
       "contract": "CC3OKG4VDLGFBS7V6UTSJVP3YL3A4OLV63EMTNUU3MQ2AOAU4M65H7QG",
+      "cost": [
+        485888,
+        485888
+      ],
       "function": "get_incentives_contract",
       "source": "dependent contract",
       "status": "same",
@@ -1838,6 +2367,32 @@
   ],
   "fixes": [],
   "functions_total": 104,
+  "guarded": [
+    "flush_oracle_config_cache",
+    "pause",
+    "propose_admin",
+    "propose_emergency_admin",
+    "propose_pool_admin",
+    "set_dex_factory",
+    "set_dex_router",
+    "set_flash_liquidation_helper",
+    "set_flash_liquidation_premium",
+    "set_flash_loan_premium",
+    "set_liquidation_blacklist",
+    "set_liquidation_price_tolerance",
+    "set_liquidation_protocol_fee",
+    "set_liquidation_whitelist",
+    "set_partial_liq_hf_threshold",
+    "set_pool_configurator",
+    "set_reserve_blacklist",
+    "set_reserve_whitelist",
+    "set_swap_collateral_protocol_fee",
+    "set_swap_handler_whitelist",
+    "set_treasury",
+    "sync_access_control_flags",
+    "unpause",
+    "upgrade"
+  ],
   "ledger": 66094141,
   "network": "mainnet",
   "new_hash": "bbf1419542af6c6fb7c46ac02520966e78be5ff8b9ed796d3a3748bf31b35c30",
@@ -1859,7 +2414,7 @@
       "13 calls already fail on the current code, so they show nothing about the new code.",
       "No real transactions were replayed.",
       "Only entries these calls read were checked, not everything the contract has stored.",
-      "Replays run on today's state with signatures assumed valid. Who may call what is not tested."
+      "Replays run on today's state with signatures assumed valid. Whether the new code still asks for a signature was compared for 24 functions: flush_oracle_config_cache, pause, propose_admin, propose_emergency_admin, propose_pool_admin, set_dex_factory, set_dex_router, set_flash_liquidation_helper, set_flash_liquidation_premium, set_flash_loan_premium, set_liquidation_blacklist, set_liquidation_price_tolerance, set_liquidation_protocol_fee, set_liquidation_whitelist, set_partial_liq_hf_threshold, set_pool_configurator, set_reserve_blacklist, set_reserve_whitelist, set_swap_collateral_protocol_fee, set_swap_handler_whitelist, set_treasury, sync_access_control_flags, unpause, upgrade."
     ],
     "verdict": "20 calls would break"
   },

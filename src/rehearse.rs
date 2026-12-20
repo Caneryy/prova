@@ -97,6 +97,18 @@ pub fn rehearse(fork: &Rc<Fork>, c: &Options, say: &dyn Fn(&str), step: &dyn Fn(
         plan.push((r.call.clone(), format!("transaction {}", r.tx)));
     }
 
+    // Contracts that reached this one in recent traffic depend on it, whether or not anyone named them.
+    if fork.saved.is_none() {
+        let callers: BTreeSet<ScAddress> = found.replays.iter().map(|r| r.call.contract.clone()).filter(|d| *d != id && !c.dependent.contains(&d.to_string())).collect();
+        let callers: Vec<_> = callers.into_iter().take(6).collect();
+        fork.prefetch_code(&callers)?;
+        for d in &callers {
+            if let Some(w) = fork.live_wasm(d)? {
+                plan.extend(calls::argument_free(d, &w).into_iter().take(12).map(|c| (c, "contract that called yours".into())));
+            }
+        }
+    }
+
     plan.extend(calls::by_address(&id, &old, &found.replays).into_iter().map(|c| (c, "address from recent traffic".into())));
 
     // Dropping a function on purpose is listed in the report. It is a break only if someone really calls it.
@@ -120,11 +132,27 @@ pub fn rehearse(fork: &Rc<Fork>, c: &Options, say: &dyn Fn(&str), step: &dyn Fn(
         }
     }
     let total = plan.len();
+    let mut signed = vec![];
     for (call, source) in plan {
-        let (finding, read) = compare(fork, &before, &after, &setup, call, source, &types)?;
+        let (finding, read, asks) = compare(fork, &before, &after, &setup, call, source, &types)?;
         reads.extend(read);
+        if asks && finding.contract == c.id {
+            signed.push(finding.function.clone());
+        }
         findings.push(finding);
         step(findings.len(), total, findings.last().unwrap());
+    }
+
+    let compared = |f: &&Finding| f.contract == c.id && !matches!(f.status, Status::Inconclusive | Status::Broken);
+    let mut guarded: BTreeSet<String> = signed.into_iter().collect();
+    let skip: BTreeSet<String> = findings.iter().filter(compared).map(|f| f.function.clone()).filter(|f| guarded.contains(f)).collect();
+    say("Checking who has to sign");
+    let asked = crate::permit::check(fork, &id, &old, &Sha256::digest(fork.live_wasm(&id)?.unwrap_or_default()).into(), &skip, [&before, &after], &setup);
+    guarded.extend(asked.functions);
+    let total = findings.len() + asked.opened.len();
+    for f in asked.opened {
+        step(findings.len() + 1, total, &f);
+        findings.push(f);
     }
 
     reads.extend(found.touched.iter().cloned());
@@ -174,12 +202,13 @@ pub fn rehearse(fork: &Rc<Fork>, c: &Options, say: &dyn Fn(&str), step: &dyn Fn(
                 v
             },
         ),
+        guarded: guarded.into_iter().collect(),
         findings,
     };
     Ok((report, found))
 }
 
-/// Runs one call on both sides and says what became of it. `types` lists the contracts whose code changes.
+/// Runs one call on both sides and says what became of it, what it read, and whether it needs a signature. `types` lists the contracts whose code changes.
 pub fn compare(
     fork: &Rc<Fork>,
     before: &Rc<Overrides>,
@@ -188,12 +217,18 @@ pub fn compare(
     call: Call,
     source: String,
     types: &[(ScAddress, Types, Types)],
-) -> Result<(Finding, Vec<LedgerKey>), String> {
+) -> Result<(Finding, Vec<LedgerKey>, bool), String> {
     let a = fork.run(before, std::slice::from_ref(&call))?;
     let mut steps = setup.to_vec();
     steps.push(call.clone());
     let b = fork.run(after, &steps)?;
     let stale = |keys: &[LedgerKey]| types.iter().flat_map(|(id, so, sn)| explain::stale_entries(fork, id, keys, so, sn)).collect::<Vec<_>>();
+    // Both versions answered, and the new one wanted fewer signatures.
+    let both = a.result.is_ok() && b.result.is_ok();
+    if both && crate::permit::opened(&a.signers, &b.signers) {
+        let f = crate::permit::finding(&call, source, &a.signers, &b.signers);
+        return Ok((f, a.reads.into_iter().chain(b.reads).collect(), true));
+    }
     let (status, cause) = match (&a.result, &b.result) {
         (Ok(x), Ok(y)) if x == y => (Status::Same, None),
         (Ok(x), Ok(y)) => {
@@ -235,6 +270,7 @@ pub fn compare(
         before: text(&a.result),
         after: text(&b.result),
         cause,
+        cost: both.then_some((a.instructions, b.instructions)),
     };
-    Ok((finding, a.reads.into_iter().chain(b.reads).collect()))
+    Ok((finding, a.reads.into_iter().chain(b.reads).collect(), both && !a.signers.is_empty()))
 }

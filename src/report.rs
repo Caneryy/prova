@@ -7,6 +7,8 @@ pub enum Status {
     Broken,
     /// The call still works but answers differently, because the new code no longer finds an entry.
     Lost,
+    /// The new code no longer asks for a signature the old code asked for.
+    Opened,
     Changed,
     Same,
     Fixed,
@@ -17,7 +19,7 @@ pub enum Status {
 impl Finding {
     /// Something a person has to look at before this ships.
     pub fn bad(&self) -> bool {
-        matches!(self.status, Status::Broken | Status::Lost) || matches!((self.status, &self.cause), (Status::Changed, Some(Cause::Scaled { .. })))
+        matches!(self.status, Status::Broken | Status::Lost | Status::Opened) || matches!((self.status, &self.cause), (Status::Changed, Some(Cause::Scaled { .. })))
     }
 }
 
@@ -31,6 +33,8 @@ pub struct Finding {
     pub before: String,
     pub after: String,
     pub cause: Option<Cause>,
+    /// Processor instructions on the old and the new code.
+    pub cost: Option<(i64, i64)>,
 }
 
 #[derive(Serialize)]
@@ -61,6 +65,8 @@ pub struct Report {
     /// Rust to start a fix from, one per kind of problem.
     pub fixes: Vec<String>,
     pub findings: Vec<Finding>,
+    /// Functions that ask for a signature, and were compared for it.
+    pub guarded: Vec<String>,
 }
 
 fn short(s: &str) -> String {
@@ -101,6 +107,10 @@ impl Cause {
             Cause::Scaled { zeros, larger } => {
                 format!("The answer has {zeros} {} zeros. The new code probably reads a number with the wrong decimals.", if *larger { "extra" } else { "fewer" })
             }
+            Cause::Unguarded { was, anyone } => {
+                let who = was.iter().map(|w| short(w)).collect::<Vec<_>>().join(" and ");
+                format!("Today this needs the signature of {who}. The new code does not ask for it{}.", if *anyone { ", so anyone can call it" } else { "" })
+            }
             Cause::Other { message } => format!("{message}."),
         }
     }
@@ -133,10 +143,18 @@ impl Report {
     }
 
     pub fn verdict(&self) -> String {
-        let (b, l, c) = (self.count(Status::Broken), self.count(Status::Lost), self.count(Status::Changed));
+        let (b, l, c, o) = (self.count(Status::Broken), self.count(Status::Lost), self.count(Status::Changed), self.count(Status::Opened));
         let calls = |n: usize| format!("{n} call{}", if n == 1 { "" } else { "s" });
         if self.setup_error.is_some() {
             "The migration step fails".into()
+        } else if o > 0 {
+            let more = b + l;
+            format!(
+                "{} would lose {} signature check{}",
+                calls(o),
+                if o == 1 { "its" } else { "their" },
+                if more > 0 { format!(", and {} would break or lose data", calls(more)) } else { String::new() }
+            )
         } else if b > 0 && l > 0 {
             format!("{} would break and {l} would lose data", calls(b))
         } else if b > 0 {
@@ -175,7 +193,22 @@ impl Report {
             g.push(format!("{} stored entries do not match the new types, yet no rehearsed call failed on them. Look at them before you upgrade.", self.stale_entries.len()));
         }
         g.push("Only entries these calls read were checked, not everything the contract has stored.".into());
-        g.push("Replays run on today's state with signatures assumed valid. Who may call what is not tested.".into());
+        g.push(match self.guarded.len() {
+            0 => "Replays run on today's state with signatures assumed valid. No function that asks for a signature could be compared.".into(),
+            n => format!(
+                "Replays run on today's state with signatures assumed valid. Whether the new code still asks for a signature was compared for {n} {}: {}.",
+                if n == 1 { "function" } else { "functions" },
+                self.guarded.join(", ")
+            ),
+        });
+        let dear: Vec<_> = self
+            .findings
+            .iter()
+            .filter_map(|f| f.cost.filter(|c| c.1 > 2_000_000 && c.1 >= c.0 * 2 && c.0 > 0).map(|c| format!("{} ({:.1} times)", f.function, c.1 as f64 / c.0 as f64)))
+            .collect();
+        if !dear.is_empty() {
+            g.push(format!("These calls would cost at least twice the processor instructions: {}.", dear.join(", ")));
+        }
         g
     }
 
@@ -183,10 +216,11 @@ impl Report {
         println!("{}", self.verdict());
         println!("{} on {} at ledger {}", self.contract, self.network, self.ledger);
         println!(
-            "{} calls compared: {} broken, {} losing data, {} changed, {} same, {} fixed, {} inconclusive\n",
+            "{} calls compared: {} broken, {} losing data, {} unguarded, {} changed, {} same, {} fixed, {} inconclusive\n",
             self.findings.len(),
             self.count(Status::Broken),
             self.count(Status::Lost),
+            self.count(Status::Opened),
             self.count(Status::Changed),
             self.count(Status::Same),
             self.count(Status::Fixed),
@@ -202,6 +236,10 @@ impl Report {
         }
         for f in self.findings.iter().filter(|f| f.status == Status::Lost) {
             println!("  LOSES DATA {}.{}: {} is now {}", short(&f.contract), f.function, cut(&f.before, 60), cut(&f.after, 60));
+            println!("         {}", f.cause.as_ref().map(|c| c.text()).unwrap_or_default());
+        }
+        for f in self.findings.iter().filter(|f| f.status == Status::Opened) {
+            println!("  OPENS {}.{}", short(&f.contract), f.function);
             println!("         {}", f.cause.as_ref().map(|c| c.text()).unwrap_or_default());
         }
         for f in self.findings.iter().filter(|f| f.status == Status::Changed) {
@@ -276,6 +314,7 @@ mod tests {
             status: *s,
             before: "1".into(),
             after: "2".into(),
+            cost: None,
             cause: (*s == Status::Broken).then(|| Cause::Other { message: "a|b <img>".into() }),
         };
         Report {
@@ -302,6 +341,7 @@ mod tests {
             transactions_seen: 0,
             replayed: 0,
             replay_truncated: false,
+            guarded: vec![],
             findings: statuses.iter().map(finding).collect(),
         }
     }

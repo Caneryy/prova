@@ -12,6 +12,10 @@
       "before": "3900000000",
       "cause": null,
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "cost": [
+        356363,
+        358751
+      ],
       "function": "total",
       "source": "argument-free function",
       "status": "same",
@@ -34,6 +38,7 @@
         "unexpected": []
       },
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "cost": null,
       "function": "balance",
       "source": "named by hand",
       "status": "broken",
@@ -56,6 +61,7 @@
         "unexpected": []
       },
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "cost": null,
       "function": "balance",
       "source": "named by hand",
       "status": "broken",
@@ -78,6 +84,7 @@
         "unexpected": []
       },
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "cost": null,
       "function": "balance",
       "source": "named by hand",
       "status": "broken",
@@ -101,6 +108,7 @@
         "unexpected": []
       },
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "cost": null,
       "function": "save",
       "source": "transaction 0945a00886693738b9fcdb425e7bec2c3b722c5f2cf3d65a6f45cb087987719d",
       "status": "broken",
@@ -124,6 +132,7 @@
         "unexpected": []
       },
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "cost": null,
       "function": "save",
       "source": "transaction 6d401f87b84eeebe607b1d8ee70c53622f11e0ae1b3ab821144129c2c48c80a6",
       "status": "broken",
@@ -147,6 +156,7 @@
         "unexpected": []
       },
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "cost": null,
       "function": "save",
       "source": "transaction 741b6ff5e0d16c7326c0bfde0d3e00bb22243281f95838920e7512088aa7fb0d",
       "status": "broken",
@@ -157,6 +167,10 @@
     "/// Saver as it is stored today.\n#[contracttype]\n#[derive(Clone)]\npub struct SaverV1 {\n    pub balance: i128,\n    pub since: u64,\n}\n\nimpl From<SaverV1> for Saver {\n    fn from(old: SaverV1) -> Self {\n        Saver {\n            balance: old.balance,\n            since: old.since,\n            tier: todo!(\"choose a value for entries stored before this upgrade\"),\n        }\n    }\n}\n\n/// Write the new shape under a new key. An old entry is read in its old shape and converted.\n/// Use this wherever Saver is loaded, and save only to `new_key`.\nfn load_saver<K: IntoVal<Env, Val>>(env: &Env, new_key: &K, old_key: &K) -> Option<Saver> {\n    let s = env.storage().persistent();\n    s.get(new_key).or_else(|| s.get::<K, SaverV1>(old_key).map(Into::into))\n}\n"
   ],
   "functions_total": 4,
+  "guarded": [
+    "save",
+    "upgrade"
+  ],
   "ledger": 6347341,
   "network": "testnet",
   "new_hash": "32859f65ad87cb748b561333b2563026b96350363afc5a9a2c898700e113aa13",
@@ -204,7 +218,7 @@
     "not_covered": [
       "1 of 4 functions were not exercised: upgrade.",
       "Only entries these calls read were checked, not everything the contract has stored.",
-      "Replays run on today's state with signatures assumed valid. Who may call what is not tested."
+      "Replays run on today's state with signatures assumed valid. Whether the new code still asks for a signature was compared for 2 functions: save, upgrade."
     ],
     "verdict": "6 calls would break"
   },

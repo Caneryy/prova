@@ -1,0 +1,183 @@
+// The demo that plays by itself. Every frame is worked out from the time alone, so pausing, seeking and sound stay in step.
+// What says "Live" is computed in this browser while it plays. What says "Recorded" links to the transaction.
+import "./player.css";
+import pool from "../site/data/pool.json";
+import run from "../site/data/run.json";
+import voice from "../site/data/voice.json";
+import demo from "../site/data/gate.json";
+import { esc, h8, seam } from "./seam.js";
+import { receipt, tx } from "./receipt.js";
+
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const part = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+/** Writes only what changed, so the translation that sits over the page is not undone every frame. */
+const put = (e, text) => { if (e && e.source !== text) { e.source = text; e.textContent = text; } };
+const on = (e, name, yes) => e?.classList.toggle(name, !!yes);
+
+// Three rehearsals, each started when its scene begins. If one cannot finish, its saved report stands in and the label says so.
+const jobs = {
+  pool: { saved: "mainnet-pool", state: "mainnet-pool", job: { id: pool.id, network: "mainnet", replay: 0, baseline: pool.old, hash: pool.new, title: "The demo", dependent: pool.tokens.map(t => t.id), assume: pool.tokens.map(t => `${t.id}=${t.old}`) } },
+  price: { saved: "price", state: "vault", wasm: "vault_v2", job: { id: "CCULPXUJ74ULOOM6WCKQCDHY5DPYOCGGMIWOXMK2ALE2PKYNL5A2UFZP", network: "testnet", replay: 0, title: "The demo" } },
+  plan: { saved: "plan-mainnet", state: "mainnet-pool", job: { kind: "plan", network: "mainnet", replay: 0, upgrades: [pool, ...pool.tokens].map(c => ({ id: c.id, hash: c.new, old: c.old })) } },
+};
+const runs = {};
+function begin(k) {
+  if (runs[k]) return runs[k];
+  const r = (runs[k] = { calls: [], done: false, live: true }), { state, wasm, job } = jobs[k];
+  const give = e => { if (!r.done) saved(k); console.warn("Prova demo:", e); };
+  (async () => {
+    const [data, code] = await Promise.all([fetch(`examples/${state}.json`).then(x => x.text()), wasm ? fetch(`examples/${wasm}.wasm`).then(x => x.arrayBuffer()).then(b => new Uint8Array(b)) : null]);
+    const w = new Worker("engine/worker.js"), t0 = performance.now();
+    w.onerror = e => give(e.message);
+    w.onmessage = ({ data: d }) => {
+      if (r.done) return w.terminate();
+      if (d.error) { w.terminate(); return give(d.error); }
+      if (d.call) { r.calls.push({ ...d.call, why: d.why }); r.total = d.total; }
+      if (d.done) { r.plan = d.done.plan; r.ms = performance.now() - t0; r.done = true; w.terminate(); }
+    };
+    w.postMessage({ job: { ...job, state: data }, code });
+  })().catch(give);
+  return r;
+}
+async function saved(k) {
+  const r = runs[k]; if (r.done || r.asked) return; r.asked = true;
+  const s = await (await fetch(`reports/${jobs[k].saved}.json`)).json();
+  if (!r.done) Object.assign(r, { live: false, done: true, calls: s.findings, total: s.findings.length, plan: s.upgrades ? s : undefined });
+}
+
+/** The pool and the ten tokens that hang from it, one thread each. */
+function loom(wide) {
+  const W = wide ? 1000 : 400, n = pool.tokens.length, gap = W / n, w = gap - (wide ? 14 : 7), bar = wide ? 92 : 84, drop = wide ? 250 : 220, tall = wide ? 190 : 170;
+  const tag = (k, i) => {
+    const x = gap * (i + 0.5), name = k.symbol.replace("variableDebt", "debt ");
+    return `<g class="token" data-i="${i}"><path class="thread" pathLength="1" d="M${x} ${bar - 10}V${drop + 16}"/><path class="stub" d="M${x} ${bar - 10}v34q${i % 2 ? 12 : -12} 14 ${i % 2 ? 2 : -2} 30"/><g class="tag" style="--r:${(i % 2 ? 1 : -1) * (wide ? 3 + (i % 3) * 2 : 1.5)}deg;transform-origin:${x}px ${drop}px"><path class="tail" d="M${x} ${drop + 16}q${i % 2 ? -10 : 10} -14 ${i % 2 ? -4 : 4} -32"/><rect x="${x - w / 2}" y="${drop}" width="${w}" height="${tall}" rx="${wide ? 10 : 6}"/><circle cx="${x}" cy="${drop + 16}" r="5"/><text transform="translate(${x} ${drop + tall - 14}) rotate(-90)" dominant-baseline="central">${esc(name)}</text></g></g>`;
+  };
+  return `<svg class="loom" viewBox="0 0 ${W} ${drop + tall + 46}" role="img" aria-label="A lending pool and the ten token contracts that call it"><g class="pool"><rect x="2" y="2" width="${W - 4}" height="${bar - 4}" rx="14"/><text class="big" x="22" y="${wide ? 41 : 36}">Lending pool</text><text class="hash" x="22" y="${wide ? 69 : 62}"></text></g><g class="lostfn" style="transform-origin:${W - 150}px 40px"><rect x="${W - (wide ? 268 : 214)}" y="22" width="${wide ? 246 : 198}" height="42" rx="21"/><text x="${W - (wide ? 145 : 115)}" y="48" text-anchor="middle">get_reserve_indices</text></g>${pool.tokens.map(tag).join("")}</svg>`;
+}
+const threads = (el, f) => el.querySelectorAll(".token").forEach((g, i) => { const s = f(i); if (g.dataset.s !== s) g.dataset.s = s; });
+const side = html => `<div class="side">${html}</div>`;
+
+const scenes = [
+  {
+    id: "happened", name: "It happened", kind: "recorded", source: "Stellar mainnet, 19 December 2026",
+    links: [["The pool and two tokens", tx("public", "0cbddd5f9c9fff1d79fe7e0cb92408f995dc94e7d2d436604b84c8c68c1b296a")], ["The other eight", tx("public", "c72293357b6076fa60fbcf7f9dc3e41d8cb54adb4c7f411cf421f518c0e64512")]],
+    cap: ["On 19 December, a lending pool on Stellar was upgraded, and the new version had lost a function.", "Ten token contracts still called it.", "Two were updated together with the pool. The other eight did not fit for 25 seconds."],
+    html: w => loom(w) + side(`<p class="clock"></p><p class="count"></p><p class="small">The timing comes from public upgrade events. We are not saying anyone lost money.</p>`),
+    tick(el, t) {
+      const up = t > 2.4, s = Math.round(part(t, 5, 12.4) * 25), fixed = s >= 25;
+      on(el, "newpool", up); on(el, "nofn", t > 3.4); put(el.querySelector(".hash"), "code " + h8(up ? pool.new : pool.old));
+      threads(el, i => { const first = pool.tokens[i].ledger === pool.ledger; return !up ? "on" : first ? "new" : fixed ? "new" : t > 4.2 + i * 0.07 ? "cut" : "on"; });
+      put(el.querySelector(".clock"), up ? `05:10:${String(2 + s).padStart(2, "0")} UTC` : "05:09:57 UTC");
+      const c = el.querySelector(".count"); put(c, !up ? "Everything fits" : fixed ? "All ten fit again" : t > 4.2 ? "8 tokens do not fit" : "The pool changes"); on(c, "red", up && !fixed && t > 4.2);
+    },
+  },
+  {
+    id: "rehearse", name: "Rehearse", kind: "live", job: "pool", need: 11, source: "Real contracts and mainnet data from 19 December, run in this browser",
+    cap: ["Prova replays that upgrade, right now, in this browser.", "It takes the real contracts and their real data, and runs every call on the old code, and on the new.", "Twenty calls break. None of the ten tokens can report its supply."],
+    html: w => loom(w) + side(`<p class="big"><b class="n">0</b> <span class="of"></span></p><p class="count"></p><div class="vs"></div><p class="small took"></p>`),
+    tick(el, t) {
+      const r = begin("pool"), total = r.total ?? 157, k = Math.min(r.calls.length, Math.floor(part(t, 2, 10.4) * total)), seen = r.calls.slice(0, k), end = r.done && k >= total;
+      on(el, "newpool", true); on(el, "nofn", true); put(el.querySelector(".hash"), "code " + h8(pool.new));
+      const broke = new Set(seen.filter(c => c.status === "broken").map(c => c.contract)), met = new Set(seen.map(c => c.contract));
+      threads(el, i => { const id = pool.tokens[i].id; return broke.has(id) ? "cut" : met.has(id) ? "on" : "none"; });
+      put(el.querySelector(".n"), String(k)); put(el.querySelector(".of"), `of ${total} calls compared`);
+      const b = seen.filter(c => c.status === "broken").length, c = el.querySelector(".count"); put(c, b ? `${b} ${b === 1 ? "call breaks" : "calls break"}` : "No break yet"); on(c, "red", b);
+      const x = seen.find(c => c.status === "broken"), v = el.querySelector(".vs");
+      if (x && v.was !== x.contract) { v.was = x.contract; v.innerHTML = `<code>kUSDC.${esc(x.function)}()</code><p><span>Old code</span><b>${esc(x.before)}</b></p><p><span>New code</span><b class="red">fails</b></p><small>The pool no longer has the function this token calls.</small>`; }
+      put(el.querySelector(".took"), end && r.live ? `The engine needed ${(r.ms / 1000).toFixed(1)} seconds for all of them. No wallet, no server.` : "");
+    },
+  },
+  {
+    id: "silent", name: "Silent errors", kind: "live", job: "price", need: 5, source: "A demo vault on testnet with Reflector's price data, run in this browser",
+    cap: ["Some mistakes never raise an error.", "This demo vault reads its price from Reflector.", "The new version misplaces the decimal point, and 50,000 lumens are suddenly worth 59 billion dollars.", "Prova catches that too."],
+    html: () => `<div class="money"><p class="q">What are 50,000 XLM worth?</p><div class="row"><span>Old code</span><b class="m0"></b></div><div class="row"><span>New code</span><b class="m1"></b></div></div>` + side(`<p class="count"></p><p class="why"></p><p class="small">No call failed. A test with a made-up price would pass.</p>`),
+    tick(el, t) {
+      const r = begin("price"), x = r.calls.find(c => c.function === "collateral_value"), usd = v => "$" + (Number(v) / 1e7).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      on(el, "a", t > 1.6); on(el, "b", t > 5.6); on(el, "c", t > 8.4); if (!x) return;
+      put(el.querySelector(".m0"), usd(x.before)); put(el.querySelector(".m1"), usd(x.after));
+      const c = el.querySelector(".count"); on(c, "red", true); put(c, "7 zeros too many"); put(el.querySelector(".why"), "Reflector sends prices with 14 decimals. The new code reads 7.");
+    },
+  },
+  {
+    id: "plan", name: "Plan", kind: "live", job: "plan", need: 3, source: "The same pool and tokens, every state on the way, run in this browser",
+    cap: ["It also tries every step of a plan.", "One at a time, calls break. Together, everything holds."],
+    html: () => `<div class="planbox"></div>` + side(`<p class="count red">One at a time, calls break</p><p class="count good">Together, everything holds</p><p class="small legend"><i></i> a call that works <i class="x"></i> a call that breaks</p>`),
+    tick(el, t) {
+      const r = begin("plan"), b = el.querySelector(".planbox"); if (!r.plan) return; if (!b.firstChild) b.innerHTML = seam(r.plan);
+      const rows = b.querySelectorAll("tbody tr"), k = t > 5 ? rows.length : Math.ceil(part(t, 0.4, 4.4) * (rows.length - 1)); rows.forEach((x, i) => on(x, "wait", i >= k));
+      on(el, "a", t > 3); on(el, "b", t > 5.2);
+    },
+  },
+  {
+    id: "gate", name: "Gate", kind: "recorded", source: "Stellar testnet, 20 December 2026", links: [["The Gate", `https://stellar.expert/explorer/testnet/contract/${run.gate}`]],
+    cap: ["So the Gate, a contract on Stellar, ships them together.", "A reviewer repeats the rehearsal, approves with a fingerprint, and both contracts change in one transaction.", "If the code has moved since the review, the Gate refuses."],
+    html: () => receipt() + side(`<p class="count good now"></p><p class="small">Passkey Kit holds the reviewer's wallet. A virtual fingerprint reader signed this recording. You can do it with your own finger.</p>`),
+    tick(el, t) { el.querySelectorAll(".receipt li").forEach((x, i) => on(x, "in", t > [1.5, 4, 5.6, 7.4, 8][i])); on(el.querySelector(".no"), "in", t > 11.4); if (t > 8) check(el.querySelector(".now")); },
+  },
+  {
+    id: "yours", name: "Yours", kind: "", source: "",
+    cap: ["Prova. See what an upgrade will break, before you ship it."],
+    html: () => `<div class="last"><h2>See what an upgrade will break, before you ship it</h2><ul><li>Rehearse on real ledger data, in your browser. No wallet.</li><li>See which call breaks, which stored entry is to blame, and where the fix starts.</li><li>Ship several contracts in one transaction, exactly as reviewed.</li></ul><p><a class="btn" href="index.html#top">Rehearse your contract</a> <a class="btn small" href="gate.html">Approve with your fingerprint</a> <a class="more" href="https://github.com/Caneryy/prova">Source on GitHub</a></p></div>`,
+    tick() {},
+  },
+];
+/** Asks testnet whether the two contracts from the recording still run the approved code. */
+async function check(el) {
+  if (el.asked) return; el.asked = true;
+  try {
+    const r = await fetch("https://soroban-testnet.stellar.org", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getLedgerEntries", params: { keys: run.keys } }) }).then(x => x.json());
+    const hex = r.result.entries.map(e => [...atob(e.xdr)].map(c => c.charCodeAt(0).toString(16).padStart(2, "0")).join(""));
+    if (hex.length === 2 && [demo.hash.pool2, demo.hash.token2].every(h => hex.some(x => x.includes(h)))) put(el, "Live: both contracts run the approved code right now");
+  } catch { /* The recording stands without it. */ }
+}
+
+// Without a voice track, a sentence stays as long as it takes to read.
+const read = s => 1.1 + s.length / 17;
+let from = 0;
+scenes.forEach((s, i) => {
+  const own = s.cap.map(read), len = voice.starts ? (voice.starts[i + 1] ?? voice.length) - voice.starts[i] : own.reduce((a, b) => a + b, 0.8);
+  const all = own.reduce((a, b) => a + b, 0); let at = 0; s.at = from; s.len = len; s.lines = own.map(x => ((at += (x / all) * (len - 0.4)), at - (x / all) * (len - 0.4))); from += len;
+});
+const length = from;
+
+export function mount(root, { full = false } = {}) {
+  root.classList.add("player"); on(root, "full", full);
+  root.innerHTML = `<div class="top"><span class="kind"></span><span class="source"></span><span class="links"></span></div><div class="screen"></div><p class="cap" aria-live="off"></p><div class="keys"><button type="button" class="btn small toggle">Pause</button>${voice.file ? `<button type="button" class="btn small sound">Sound on</button>` : ""}<div class="parts">${scenes.map((s, i) => `<button type="button" data-i="${i}" style="flex-grow:${s.len}"><i><b></b></i><span>${s.name}</span></button>`).join("")}</div></div>`;
+  const $ = s => root.querySelector(s), screen = $(".screen"), audio = voice.file ? new Audio(voice.file) : null;
+  let t = 0, playing = false, last = 0, at = -1, held = 0, visible = full, stopped = calm, wide = null;
+  const enter = i => {
+    const s = scenes[(at = i)]; screen.innerHTML = s.html(wide); screen.className = "screen s-" + s.id;
+    $(".links").innerHTML = (s.links ?? []).map(([n, u]) => `<a href="${u}">${n}</a>`).join("");
+    root.querySelectorAll(".parts button").forEach((b, n) => (n === i ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
+  };
+  const draw = () => {
+    let i = scenes.length - 1; while (i && t < scenes[i].at) i--; if (i !== at) enter(i);
+    const s = scenes[i], local = t - s.at, r = s.job && runs[s.job]; s.tick(screen, local, root);
+    const k = s.kind === "live" && r && !r.live ? "saved" : s.kind; $(".kind").dataset.k = k; put($(".kind"), { live: "Live", recorded: "Recorded", saved: "Saved result" }[k] ?? ""); put($(".source"), s.source);
+    let l = s.lines.length - 1; while (l && local < s.lines[l]) l--; put($(".cap"), s.cap[l]);
+    root.querySelectorAll(".parts b").forEach((b, n) => (b.style.width = part(t, scenes[n].at, scenes[n].at + scenes[n].len) * 100 + "%"));
+    put($(".toggle"), t >= length ? "Watch again" : playing ? "Pause" : t ? "Play" : "Play the demo");
+  };
+  const frame = now => {
+    requestAnimationFrame(frame); const d = Math.min(0.1, (now - last) / 1000); last = now;
+    const w = root.clientWidth > 760; if (w !== wide) { wide = w; at = -1; draw(); }
+    if (!playing) return;
+    const s = scenes[at], r = s.job && runs[s.job];
+    if (r && !r.done && t - s.at > s.need) { if ((held += d) > 8) { held = 0; saved(s.job); } audio?.pause(); return draw(); } // waiting for the engine
+    held = 0;
+    if (audio && !audio.muted) { if (audio.paused && !audio.ended) { audio.currentTime = t; audio.play().catch(() => { audio.muted = true; sound(); }); } t = Math.max(t, audio.currentTime); if (audio.ended) t = length; } else t += d;
+    if (t >= length) { t = length; playing = false; stopped = true; audio?.pause(); }
+    draw();
+  };
+  const go = yes => { playing = yes; if (!yes) audio?.pause(); draw(); };
+  const seek = x => { t = x; if (audio) audio.currentTime = x; at = -1; stopped = false; go(true); };
+  const sound = () => put($(".sound"), audio.muted ? "Sound on" : "Sound off");
+  $(".toggle").onclick = () => { if (t >= length) return seek(0); stopped = playing; go(!playing); };
+  if (audio) { audio.muted = true; audio.preload = "none"; $(".sound").onclick = () => { audio.muted = !audio.muted; audio.pause(); if (!audio.muted) { audio.currentTime = t; audio.play(); if (!playing && t < length) { stopped = false; go(true); } } sound(); }; }
+  $(".parts").onclick = e => { const b = e.target.closest("[data-i]"); if (b) seek(scenes[+b.dataset.i].at + 0.01); };
+  for (const u of ["engine/prova.wasm", "examples/mainnet-pool.json"]) fetch(u, { priority: "low" }).catch(() => {});
+  wide = root.clientWidth > 760; draw();
+  if (full) go(!calm); else new IntersectionObserver(([e]) => { visible = e.intersectionRatio > 0.45; if (visible && !stopped && !playing && t < length) go(true); else if (!visible && playing) go(false); }, { threshold: [0, 0.45, 0.6] }).observe(root);
+  requestAnimationFrame(x => { last = x; frame(x); });
+  return { seek, length, scenes, get time() { return t; }, get playing() { return playing; } };
+}

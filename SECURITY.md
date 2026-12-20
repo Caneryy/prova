@@ -30,7 +30,7 @@ Open a private security advisory on GitHub, under the Security tab of this repos
 
 - It never says an upgrade is safe. It runs the calls it can find, on today's data.
 - The report hash in a proposal names a report. It does not prove the report is right. Reviewers should run their own.
-- Signatures are assumed valid during a replay, so it does not test who may call what.
+- Signatures are assumed valid during a replay, and Prova only compares who is asked to sign before and after. It does not know who should be.
 - It trusts the RPC server it reads from. Use your own with `--rpc-url` if that matters.
 
 ## The site

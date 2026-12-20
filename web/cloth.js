@@ -7,7 +7,7 @@ import {
 
 const W = 6, COLS = 61, STEP = W / (COLS - 1), TOP = 19, BOTTOM = 21, GAP = 0.62;
 const TOP_Y = 2.15, MID = TOP_Y - (TOP - 1) * STEP, LOW_Y = MID - GAP;
-export const TONES = { same: "#4a1414", fixed: "#4a1414", changed: "#e09a7c", lost: "#c94e4e", broken: "#c94e4e", inconclusive: "#8f9f86" };
+export const TONES = { same: "#4a1414", fixed: "#4a1414", changed: "#e09a7c", lost: "#c94e4e", opened: "#c94e4e", broken: "#c94e4e", inconclusive: "#8f9f86" };
 
 class Panel {
   constructor(rows, y) {
@@ -160,7 +160,7 @@ export class Fitting {
   /** Lets go of the new piece. Threads of calls that failed or lost their data give way one after another. */
   release() {
     let n = 0;
-    for (const t of this.threads) if (t.status === "broken" || t.status === "lost") t.snapAt = this.t + 0.25 + n++ * Math.min(0.14, 1.4 / this.threads.length);
+    for (const t of this.threads) if (["broken", "lost", "opened"].includes(t.status)) t.snapAt = this.t + 0.25 + n++ * Math.min(0.14, 1.4 / this.threads.length);
     if (this.threads.length) this.hold(false);
   }
   end(panel, i, out) { const p = panel.p, j = i * 3; return out.set(p[j], p[j + 1], p[j + 2]); }

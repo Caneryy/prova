@@ -3,7 +3,7 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
-    "build": "esbuild main.js gate.js --bundle --splitting --minify --format=esm --target=es2022 --outdir=../site --entry-names=[name] --chunk-names=chunks/[name]-[hash] --loader:.woff2=file --asset-names=fonts/[name]"
+    "build": "esbuild main.js gate.js demo.js --bundle --splitting --minify --format=esm --target=es2022 --outdir=../site --entry-names=[name] --chunk-names=chunks/[name]-[hash] --loader:.woff2=file --asset-names=fonts/[name]"
   },
   "dependencies": {
     "@fontsource-variable/funnel-display": "5.3.1",

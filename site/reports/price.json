@@ -12,6 +12,10 @@
       "before": "500000000000",
       "cause": null,
       "contract": "CCULPXUJ74ULOOM6WCKQCDHY5DPYOCGGMIWOXMK2ALE2PKYNL5A2UFZP",
+      "cost": [
+        341920,
+        344367
+      ],
       "function": "collateral",
       "source": "argument-free function",
       "status": "same",
@@ -27,6 +31,10 @@
         "zeros": 7
       },
       "contract": "CCULPXUJ74ULOOM6WCKQCDHY5DPYOCGGMIWOXMK2ALE2PKYNL5A2UFZP",
+      "cost": [
+        1117048,
+        1117091
+      ],
       "function": "collateral_value",
       "source": "argument-free function",
       "status": "changed",
@@ -35,6 +43,7 @@
   ],
   "fixes": [],
   "functions_total": 3,
+  "guarded": [],
   "ledger": 6348902,
   "network": "testnet",
   "new_hash": "879f6dc95c431e5d5b8d4fa81b8aefb0f61ee4077a5844979e2a6cb9aab5e179",
@@ -52,7 +61,7 @@
       "1 of 3 functions were not exercised: upgrade.",
       "No real transactions were replayed.",
       "Only entries these calls read were checked, not everything the contract has stored.",
-      "Replays run on today's state with signatures assumed valid. Who may call what is not tested."
+      "Replays run on today's state with signatures assumed valid. No function that asks for a signature could be compared."
     ],
     "verdict": "1 call would be off by a power of ten"
   },

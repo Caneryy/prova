@@ -1,0 +1,43 @@
+{
+ "gate": "CBTZ54WWGDPLA77XMUGBSFAPRMZALEBIROEOXHM4EIIKBWVPZNJYCWAC",
+ "wallet": "CCS27L7DVYUNIE62ITKSKMXIM2GFEU77GX3CMQI4AIFBUX5BRTBVCRLX",
+ "pool": "CB572BN73C6UH6NZMQ4WENWS4EHH6I6TVF5QZA2K7GSO5CNDQBJ54QRT",
+ "token": "CAEZBOEWRSSVAXZIBJ7XZJWNGZCHUOGU7D5IP7HYDPQAXI4D4OGONYLO",
+ "refusedBy": "CC4PSE2C6QL4FYWWWC3EGHXIBQ7SJOKOY5QH5F6BSVMXKPEJ25QCIRFR",
+ "tx": {
+  "wallet": {
+   "hash": "c964478f5d7193734cf05c8b4a7682c568a788dfc5c2673ee03de8015defb02d",
+   "ledger": 6349417,
+   "at": "2026-12-20T12:45:41.000Z",
+   "ok": true
+  },
+  "propose": {
+   "hash": "fb05a85f8bf5e4ee7026a695732e60af06c28290c387ee4043c8a68af724599b",
+   "ledger": 6349421,
+   "at": "2026-12-20T12:46:01.000Z",
+   "ok": true
+  },
+  "approve": {
+   "hash": "7af794559c935b05f9a500d83ce70283be5c2444adf0873294be6358c669b201",
+   "ledger": 6349424,
+   "at": "2026-12-20T12:46:16.000Z",
+   "ok": true
+  },
+  "apply": {
+   "hash": "3338517b03fec868d7181124cb6ca0147797c801391c9860f5e242434ec10cef",
+   "ledger": 6349426,
+   "at": "2026-12-20T12:46:26.000Z",
+   "ok": true
+  },
+  "refused": {
+   "hash": "2e59f2162197c9f14fc0f42660fe6649bcf86f3921c752b7b9bbc23689d725ed",
+   "ledger": 6349456,
+   "at": "2026-12-20T12:48:56.000Z",
+   "ok": false
+  }
+ },
+ "keys": [
+  "AAAABgAAAAF7/QW/2L1D+blkOWI20uEOfyPTqXsMg0r5pO6Jo4BT3gAAABQAAAAB",
+  "AAAABgAAAAEJkLiWjKVQXygKf3ymzTZEejjU+PqH/Pgb4Aujg+OM5gAAABQAAAAB"
+ ]
+}
