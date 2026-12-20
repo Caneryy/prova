@@ -31,7 +31,7 @@ Every rule below has a test you can open and run. Nothing here replaces an audit
 
 ## The engine
 
-`cargo test` runs 24 tests. These check whole rehearsals on saved ledger data, in [`tests/rehearsals.rs`](../tests/rehearsals.rs):
+`cargo test` runs 25 tests. These check whole rehearsals on saved ledger data, in [`tests/rehearsals.rs`](../tests/rehearsals.rs):
 
 | What Prova must say | Test |
 |---|---|
@@ -40,6 +40,7 @@ Every rule below has a test you can open and run. Nothing here replaces an audit
 | A price with the wrong decimals is caught | `a_misread_reflector_price_fails_though_no_call_does` |
 | A lost signature check is caught | `an_upgrade_that_stops_asking_for_a_signature_fails` |
 | The mainnet pool breaks its token, and not itself | `the_mainnet_pool_breaks_its_token_and_not_itself` |
+| A token learns which upgrade broke it | `a_token_learns_that_the_pool_it_calls_broke_it` |
 | No order is safe for the mainnet plan | `the_mainnet_plan_has_no_safe_order` |
 
 And what it must **not** say:
