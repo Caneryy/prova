@@ -8,6 +8,8 @@
 
 **What happened on 19 December?** A lending pool was replaced by a version that no longer had a function ten other programs used. Two of them were replaced at the same moment. Eight followed 25 seconds later. We are not saying anyone lost money.
 
+**What if somebody else replaces a program mine uses?** Give Prova the address of yours on [the Watch page](https://prova-two-rho.vercel.app/watch.html). It finds the programs yours depends on and tries each new version with yours. It can look again every six hours.
+
 **What is the Gate?** When several programs have to change together, the Gate changes them in one step, or not at all. The people who approve can repeat the test themselves first. If something changed after they looked, it refuses. It runs on a test network and nobody outside has audited it.
 
 **Does Prova tell me an upgrade is safe?** No. It shows what it tried, what broke and what it did not try.

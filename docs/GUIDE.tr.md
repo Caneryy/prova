@@ -8,6 +8,8 @@ Adı, dikilen kıyafetin bitmeden giyilip denenmesinden ve sahne provasından ge
 
 **19 Aralık'ta ne oldu?** Bir kredi havuzu, on başka programın kullandığı bir fonksiyonu artık içermeyen bir sürümle değiştirildi. Bu programların ikisi aynı anda değişti, sekizi 25 saniye sonra. Kimsenin para kaybettiğini söylemiyoruz.
 
+**Benim programımın kullandığı bir programı başkası değiştirirse?** [Nöbet sayfasında](https://prova-two-rho.vercel.app/watch.html?lang=tr) Prova'ya kendi programının adresini ver. Neye bağlı olduğunu bulur ve her yeni sürümü seninkiyle birlikte dener. İstersen altı saatte bir yeniden bakar.
+
 **Gate nedir?** Birkaç programın birlikte değişmesi gerektiğinde Gate hepsini tek adımda değiştirir ya da hiçbirini değiştirmez. Onaylayacak kişiler denemeyi önce kendileri tekrarlayabilir. Onlar baktıktan sonra bir şey değiştiyse reddeder. Test ağında çalışır, dışarıdan kimse denetlemedi.
 
 **Prova bir güncellemenin güvenli olduğunu söyler mi?** Hayır. Neyi denediğini, neyin bozulduğunu ve neyi denemediğini gösterir.
