@@ -42,5 +42,8 @@ export function plan({ steps, network = "mainnet", rpc, state, dependent = [], r
   return run({ kind: "plan", network, rpc, state, dependent, replay, atomic, upgrades }, all, onCall);
 }
 
+/** Finds the contracts `id` depends on and tests their recent and waiting upgrades against it. Without history, name them in `changed` as "ID=OLDHASH..NEWHASH". */
+export const watch = ({ id, network = "mainnet", rpc, state, call = [], assume = {}, changed = [], replay = 15 }) => run({ kind: "watch", id, network, rpc, state, call, changed, assume: Object.entries(assume).map(x => x.join("=")), replay });
+
 /** Rehearses a proposal that waits in a Prova Gate, with its exact calls. */
 export const proposal = ({ gate, number, network = "testnet", rpc, onCall }) => run({ kind: "proposal", gate, number, network, rpc }, undefined, onCall);

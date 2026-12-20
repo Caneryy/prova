@@ -24,7 +24,7 @@ test("a mistake ends with exit code 2 and a reason", () => {
   const r = spawnSync(process.execPath, [new URL("cli.js", import.meta.url).pathname, "check", "--id", "C123", "--wasm", file("savings_v2.wasm").pathname, "--state", file("state/savings.json").pathname]);
   assert.equal(r.status, 2); assert.match(String(r.stderr), /not a contract address/);
 });
-test("an assistant sees three tools, and none of them can sign", () => {
+test("an assistant sees four tools, and none of them can sign", () => {
   const out = execFileSync(process.execPath, [new URL("cli.js", import.meta.url).pathname, "mcp"], { input: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\nnot json\n' }).toString().trim().split("\n").map(JSON.parse);
-  assert.deepEqual(out[0].result.tools.map(t => t.name), ["rehearse_upgrade", "rehearse_last_upgrade", "rehearse_proposal"]); assert.equal(out[1].error.code, -32700);
+  assert.deepEqual(out[0].result.tools.map(t => t.name), ["rehearse_upgrade", "rehearse_last_upgrade", "watch_dependencies", "rehearse_proposal"]); assert.equal(out[1].error.code, -32700);
 });

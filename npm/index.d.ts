@@ -7,4 +7,8 @@ interface Common { network?: "mainnet" | "testnet"; rpc?: string; onCall?: (call
 export function check(o: Common & { id: string; code: Uint8Array | ArrayBuffer | string; state?: string; baseline?: string; call?: string[]; keep?: string[]; dependent?: string[]; assume?: Record<string, string>; afterUpgrade?: string[]; replay?: number }): Promise<CheckResult>;
 export function last(o: Common & { id: string; keep?: string[]; replay?: number }): Promise<CheckResult>;
 export function plan(o: Common & { steps: { id: string; code: Uint8Array | ArrayBuffer | string; old?: string }[]; state?: string; dependent?: string[]; replay?: number; atomic?: boolean }): Promise<PlanResult>;
+export interface Changed { contract: string; old: string; new: string; at: string; findings: Call[]; still: number; gap: string | null }
+export interface Waiting { contract: string; gate: string; number: number; ready_at: number; approvals: number; needed: number; findings: Call[]; gap: string | null }
+export interface WatchResult extends Result { watch: { verdict: string; dependencies: { contract: string; reached_by: string[]; fixed: boolean }[]; changed: Changed[]; waiting: Waiting[]; [key: string]: unknown } }
+export function watch(o: { id: string; network?: "mainnet" | "testnet"; rpc?: string; state?: string; call?: string[]; assume?: Record<string, string>; changed?: string[]; replay?: number }): Promise<WatchResult>;
 export function proposal(o: Common & { gate: string; number: number }): Promise<PlanResult & { dry: string | null }>;

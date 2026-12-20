@@ -1,12 +1,13 @@
 // Prova as tools for an AI assistant, over standard input and output (Model Context Protocol). It can only read the network.
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
-import { check, last, proposal } from "./index.js";
+import { check, last, proposal, watch } from "./index.js";
 
 const text = { type: "string" }, list = { type: "array", items: text }, network = { type: "string", enum: ["mainnet", "testnet"] };
 const tools = [
   { name: "rehearse_upgrade", description: "Run calls on the current and the new code of a Soroban contract, on live ledger data, and say which would break, lose data, answer wrongly or stop asking for a signature. Never proves that an upgrade is safe. Reads only.", inputSchema: { type: "object", required: ["id", "wasm"], properties: { id: { ...text, description: "Contract address, C..." }, wasm: { ...text, description: "Path to the new .wasm, or the hash of uploaded code" }, network, call: { ...list, description: "Extra calls, NAME or NAME:ARG,ARG" }, keep: { ...list, description: "Answers that must not change, NAME or NAME=2%" }, dependent: { ...list, description: "Contracts that call this one" } } }, run: a => check({ ...a, code: /^[0-9a-f]{64}$/i.test(a.wasm) ? a.wasm : readFileSync(a.wasm) }) },
   { name: "rehearse_last_upgrade", description: "Find the last upgrade of a Soroban contract and rehearse it again. Reads only.", inputSchema: { type: "object", required: ["id"], properties: { id: text, network } }, run: a => last(a) },
+  { name: "watch_dependencies", description: "Find the contracts a Soroban contract depends on, and say whether their upgrades of the last week, or upgrades waiting in a Prova Gate, break it. Reads only.", inputSchema: { type: "object", required: ["id"], properties: { id: { ...text, description: "Your contract, C..." }, network, call: list } }, run: a => watch(a) },
   { name: "rehearse_proposal", description: "Rehearse an upgrade proposal that waits in a Prova Gate. Reads only, it cannot approve.", inputSchema: { type: "object", required: ["gate", "number"], properties: { gate: text, number: { type: "integer" }, network } }, run: a => proposal(a) },
 ];
 export async function serve() {

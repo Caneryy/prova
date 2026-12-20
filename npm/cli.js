@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { check, last, plan, proposal } from "./index.js";
+import { check, last, plan, proposal, watch } from "./index.js";
 
 const help = `prova: rehearse a Soroban contract upgrade on real ledger data. Reads only, no wallet, no keys.
 
   prova check --id C... --wasm new.wasm     compare the new code with what runs now
   prova last C...                           rehearse a contract's last upgrade again
+  prova watch C...                          did an upgrade of something my contract calls break it, or will one
   prova plan --step C...=a.wasm --step C...=b.wasm   several linked upgrades, and every state on the way
   prova proposal GATE NUMBER                a proposal that waits in a Prova Gate
   prova mcp                                 the same as tools for an AI assistant
@@ -29,12 +30,13 @@ async function main() {
   let r;
   if (what === "check") r = await check({ ...o, id: need(v.id, "--id is missing"), code: code(need(v.wasm, "--wasm is missing")), baseline: v.baseline, call: v.call, keep: v.keep, dependent: v.dependent, assume: Object.fromEntries(v.assume.map(s => s.split("="))), afterUpgrade: v["after-upgrade"] });
   else if (what === "last") r = await last({ ...o, id: need(a, "name the contract: prova last C..."), keep: v.keep });
+  else if (what === "watch") r = await watch({ ...o, id: need(a, "name your contract: prova watch C..."), call: v.call, assume: Object.fromEntries(v.assume.map(s => s.split("="))) });
   else if (what === "plan") r = await plan({ ...o, dependent: v.dependent, atomic: v.atomic, steps: (need(v.step.length, "--step is missing"), v.step).map(s => { const i = s.indexOf("="); if (i < 0) throw Error("--step needs C...=CODE"); return { id: s.slice(0, i), code: code(s.slice(i + 1)) }; }) });
   else if (what === "proposal") r = await proposal({ ...o, gate: need(a, "name the Gate"), number: Number(need(b, "name the proposal number")) });
   else throw Error(`unknown command ${what}`);
   if (process.stderr.isTTY) process.stderr.write("\r\x1b[K");
   console.log(r.text.trimEnd()); if (r.dry) console.log(`\nThe steps do not run today: ${r.dry}`);
-  if (v.json) writeFileSync(v.json, JSON.stringify(r.report ?? r.plan, null, 2)); if (v.html && r.html) writeFileSync(v.html, r.html);
+  if (v.json) writeFileSync(v.json, JSON.stringify(r.report ?? r.plan ?? r.watch, null, 2)); if (v.html && r.html) writeFileSync(v.html, r.html);
   return r.dry ? 1 : r.exit;
 }
 main().then(c => (process.exitCode = c), e => { console.error("prova could not finish: " + e.message); process.exitCode = 2; });
