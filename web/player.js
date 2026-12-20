@@ -14,9 +14,10 @@ const part = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 const put = (e, text) => { if (e && e.source !== text) { e.source = text; e.textContent = text; } };
 const on = (e, name, yes) => e?.classList.toggle(name, !!yes);
 
-// Three rehearsals, each started when its scene begins. If one cannot finish, its saved report stands in and the label says so.
+const savers = ["GATT3QH4FSAQXI4SRB5LJTNECCGZLSAVPV7CWFMSL237ZJLR4T4KKZYZ", "GBY2JZTVMN3FNXC77F2544PFM65OOGOTXPDJ5YBENLXS5CMXC4ILUHEX", "GBHP4NTM7C3IW4WHWX72I4BU6LL3HQLBQED4VDN55T6ZQ67ONAJLLOLW"].map(a => "balance:" + a);
+// Four runs, each started before its scene needs it. If one cannot finish, its saved report stands in and the label says so.
 const jobs = {
-  pool: { saved: "mainnet-pool", state: "mainnet-pool", job: { id: pool.id, network: "mainnet", replay: 0, baseline: pool.old, hash: pool.new, title: "The demo", dependent: pool.tokens.map(t => t.id), assume: pool.tokens.map(t => `${t.id}=${t.old}`) } },
+  saved: { saved: "new-field", state: "savings", wasm: "savings_v2", job: { id: "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI", network: "testnet", replay: 0, title: "The demo", call: savers } },
   watch: { saved: "watch", state: "mainnet-pool", job: { kind: "watch", id: pool.tokens[0].id, network: "mainnet", replay: 0, assume: [`${pool.tokens[0].id}=${pool.tokens[0].old}`], changed: [`${pool.id}=${pool.old}..${pool.new}`] } },
   price: { saved: "price", state: "vault", wasm: "vault_v2", job: { id: "CCULPXUJ74ULOOM6WCKQCDHY5DPYOCGGMIWOXMK2ALE2PKYNL5A2UFZP", network: "testnet", replay: 0, title: "The demo" } },
   plan: { saved: "plan-mainnet", state: "mainnet-pool", job: { kind: "plan", network: "mainnet", replay: 0, upgrades: [pool, ...pool.tokens].map(c => ({ id: c.id, hash: c.new, old: c.old })) } },
@@ -60,46 +61,16 @@ const side = html => `<div class="side">${html}</div>`;
 
 const scenes = [
   {
-    id: "happened", name: "It happened", kind: "recorded", source: "Stellar mainnet, 19 December 2026",
-    links: [["The pool and two tokens", tx("public", "0cbddd5f9c9fff1d79fe7e0cb92408f995dc94e7d2d436604b84c8c68c1b296a")], ["The other eight", tx("public", "c72293357b6076fa60fbcf7f9dc3e41d8cb54adb4c7f411cf421f518c0e64512")]],
-    cap: ["This is Prova. It shows what a contract upgrade on Stellar breaks.", "On 19 December, a lending pool on mainnet was upgraded.", "The new code was missing one function, and ten token contracts still called it.", "Two of the tokens were upgraded together with the pool. The other eight followed 25 seconds later, and until then they depended on a function that was gone."],
-    html: w => loom(w) + side(`<p class="clock"></p><p class="count"></p><p class="small">The timing comes from public upgrade events. We are not saying anyone lost money.</p>`),
+    id: "saved", name: "Locked out", kind: "live", job: "saved", need: 5, source: "A demo savings contract on testnet with its stored data, run in this browser",
+    cap: ["This is Prova. It shows what breaks when a contract on Stellar is upgraded.", "This savings contract gets one new field. The code compiles, and its tests pass.", "But the balances saved before are in the old format. The new code cannot read them, and those people are locked out.", "Prova runs the new code on the stored data, so you see this before you upgrade."],
+    html: () => `<div class="ledger"><p class="q">What is my balance?</p><table><thead><tr><td></td><th>Old code</th><th>New code</th></tr></thead><tbody></tbody></table></div>` + side(`<p class="count"></p><p class="why"></p><p class="small">The old entries have no <code>tier</code>. A unit test writes new entries, so it never meets one.</p>`),
     tick(el, t, at) {
-      if (t > at[1]) begin("watch"); // ready by the time its scene starts
-      const up = t > at[1] + 2, torn = at[2] + 2.2, s = Math.round(part(t, at[3] + 1, at[3] + 5.2) * 25), fixed = s >= 25;
-      on(el, "newpool", up); on(el, "nofn", t > at[2] + 0.4); put(el.querySelector(".hash"), "code " + h8(up ? pool.new : pool.old));
-      threads(el, i => { const first = pool.tokens[i].ledger === pool.ledger; return !up ? "on" : first ? "new" : fixed ? "new" : t > torn + i * 0.07 ? "cut" : "on"; });
-      put(el.querySelector(".clock"), up ? `05:10:${String(2 + s).padStart(2, "0")} UTC` : "05:09:57 UTC");
-      const c = el.querySelector(".count"); put(c, !up ? "Everything works" : fixed ? "All ten work again" : t > torn ? "8 tokens call a missing function" : "The pool changes"); on(c, "red", up && !fixed && t > torn);
-    },
-  },
-  {
-    id: "watch", name: "Who broke you", kind: "live", job: "watch", need: 5, source: "One of those tokens on saved mainnet data, run in this browser",
-    cap: ["Say one of those tokens is yours. You give Prova its address, and it finds the pool your token depends on.", "Then it tests the pool's upgrade against your token. Two of your calls fail.", "A GitHub Action can repeat this every six hours, so you find out even if nobody tells you."],
-    html: () => `<div class="weave"><article class="patch mine"><h3>kUSDC</h3><p>Your token</p></article><div class="rows"><div class="row"><svg class="thread" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path class="whole" d="M0 30C60 38 140 38 200 30"/><path class="torn" d="M0 30C28 30 52 30 66 34S84 50 78 60"/><path class="torn" d="M200 30C172 30 148 30 134 27S118 40 124 54"/></svg><article class="patch dep"><h3>Pool</h3><p class="by"></p><ul></ul></article></div></div></div>` + side(`<p class="count"></p><p class="again">Every six hours, in your own GitHub</p><p class="small">Prova finds the contracts your calls reach. You do not list them.</p>`),
-    tick(el, t, at) {
-      const r = begin("watch"), c = r.watch?.changed[0]; if (t > at[1]) begin("pool");
-      const found = t > 3.4, cut = t > at[1] + 2.6 && c, weave = el.querySelector(".weave"); on(weave, "found", found); on(weave, "torn", cut); on(el.querySelector(".dep"), "cut", cut); on(el, "a", t > at[2]);
-      put(el.querySelector(".by"), t > at[1] ? "Upgraded 19 December, 05:10 UTC" : "Your token calls it");
-      const ul = el.querySelector("ul"); if (cut && !ul.firstChild) ul.innerHTML = c.findings.filter(f => f.status === "broken").map(f => `<li><code>${esc(f.function)}</code> <mark>breaks</mark></li>`).join("");
-      const n = el.querySelector(".count"); on(n, "red", cut); put(n, cut ? "Somebody else's upgrade broke 2 calls of yours" : found ? "It depends on the pool" : "Looking for what it depends on");
-    },
-  },
-  {
-    id: "rehearse", name: "Rehearse", kind: "live", job: "pool", need: 10, source: "The contracts of 19 December on mainnet data saved a day later, run in this browser",
-    cap: ["The pool's developers could have tested this before upgrading.", "Using saved mainnet data, Prova finds 157 calls it can make to these contracts, and runs each one on the old and the new code.", "Twenty of those calls fail now, two in each token."],
-    html: w => loom(w) + side(`<p class="big"><b class="n">0</b> <span class="of"></span></p><p class="count"></p><div class="vs"></div><p class="small took"></p>`),
-    tick(el, t, at) {
-      const r = begin("pool"); if (t > at[1]) begin("price");
-      const total = r.total ?? 157, k = Math.min(r.calls.length, Math.floor(part(t, at[1] - 1, at[2] + 0.6) * total)), seen = r.calls.slice(0, k), end = r.done && k >= total;
-      on(el, "newpool", true); on(el, "nofn", true); put(el.querySelector(".hash"), "code " + h8(pool.new));
-      const broke = new Set(seen.filter(c => c.status === "broken").map(c => c.contract)), met = new Set(seen.map(c => c.contract));
-      threads(el, i => { const id = pool.tokens[i].id; return broke.has(id) ? "cut" : met.has(id) ? "on" : "none"; });
-      put(el.querySelector(".n"), String(k)); put(el.querySelector(".of"), `of ${total} calls compared`);
-      const b = seen.filter(c => c.status === "broken").length, c = el.querySelector(".count"); put(c, b ? `${b} ${b === 1 ? "call breaks" : "calls break"}` : k ? "No break yet" : "Loading 11 contracts"); on(c, "red", b);
-      const x = seen.find(c => c.status === "broken"), v = el.querySelector(".vs");
-      if (x && v.was !== x.contract) { v.was = x.contract; v.innerHTML = `<code>kUSDC.${esc(x.function)}()</code><p><span>Old code</span><b>${esc(x.before)}</b></p><p><span>New code</span><b class="red">fails</b></p><small>The pool no longer has the function this token calls.</small>`; }
-      put(el.querySelector(".took"), end && r.live ? `The engine needed ${(r.ms / 1000).toFixed(1)} seconds for all of them. No wallet, no server.` : "");
+      const r = begin("saved"), rows = r.calls.filter(c => c.function === "balance"), body = el.querySelector("tbody"), xlm = v => (Number(v) / 1e7).toLocaleString("en-US");
+      if (rows.length && r.done && !body.firstChild) body.innerHTML = rows.map(c => { const who = /Saver\((G\w+)\)/.exec(c.why ?? "")?.[1] ?? ""; return `<tr><th scope="row"><code>${esc(who.slice(0, 4))}...${esc(who.slice(-4))}</code></th><td>${xlm(c.before)}</td><td><b>${c.status === "broken" ? "fails" : xlm(c.after)}</b></td></tr>`; }).join("");
+      if (t > at[2]) begin("price");
+      on(el, "a", t > at[1]); on(el, "b", t > at[2] + 1.2); put(el.querySelector(".q"), t > at[2] ? "What is my balance?" : "Three people saved before the upgrade");
+      const n = rows.filter(c => c.status === "broken").length, c = el.querySelector(".count"), bad = t > at[2] + 1.6 && n; on(c, "red", bad); put(c, bad ? `${n} savers locked out` : t > at[1] ? "Unit tests pass" : "Everything works");
+      put(el.querySelector(".why"), t > at[1] ? "The new version adds a field: tier" : "");
     },
   },
   {
@@ -107,15 +78,41 @@ const scenes = [
     cap: ["Sometimes every call still works, but the answer is wrong.", "This demo vault reads the price of lumens from an oracle, and the new version gets the decimals wrong.", "It now values 50,000 lumens at 59 billion dollars, instead of about 5,900."],
     html: () => `<div class="money"><p class="q">What are 50,000 XLM worth?</p><div class="row"><span>Old code</span><b class="m0"></b></div><div class="row"><span>New code</span><b class="m1"></b></div></div>` + side(`<p class="count"></p><p class="why"></p><p class="small">No call failed. A test with a made-up price would pass.</p>`),
     tick(el, t, at) {
-      begin("plan"); const r = begin("price"), x = r.calls.find(c => c.function === "collateral_value"), usd = v => "$" + (Number(v) / 1e7).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const r = begin("price"), x = r.calls.find(c => c.function === "collateral_value"), usd = v => "$" + (Number(v) / 1e7).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       on(el, "a", t > 0.8); on(el, "b", t > at[1] + 3.2); on(el, "c", t > at[2] + 0.4); if (!x) return;
       put(el.querySelector(".m0"), usd(x.before)); put(el.querySelector(".m1"), usd(x.after));
       const c = el.querySelector(".count"); on(c, "red", true); put(c, "7 zeros too many"); put(el.querySelector(".why"), "Reflector sends prices with 14 decimals. The new code reads 7.");
     },
   },
   {
+    id: "happened", name: "It happened", kind: "recorded", source: "Stellar mainnet, 19 December 2026",
+    links: [["The pool and two tokens", tx("public", "0cbddd5f9c9fff1d79fe7e0cb92408f995dc94e7d2d436604b84c8c68c1b296a")], ["The other eight", tx("public", "c72293357b6076fa60fbcf7f9dc3e41d8cb54adb4c7f411cf421f518c0e64512")]],
+    cap: ["An upgrade can break other contracts too. On 19 December, a lending pool on mainnet was upgraded.", "The new code was missing one function, and ten token contracts still called it.", "Two tokens were upgraded together with the pool. The other eight followed 25 seconds later.", "No transaction ran into it, and the same team upgraded them all. Somebody else's token would have stayed broken until its owner noticed."],
+    html: w => loom(w) + side(`<p class="clock"></p><p class="count"></p><p class="small">We read every transaction of those 25 seconds. Apart from the two upgrades, none touched these contracts.</p>`),
+    tick(el, t, at) {
+      begin("watch"); // ready by the time its scene starts
+      const up = t > at[0] + 4, torn = at[1] + 2.2, s = Math.round(part(t, at[2] + 1.5, at[2] + 5.2) * 25), fixed = s >= 25;
+      on(el, "newpool", up); on(el, "nofn", t > at[1] + 0.4); put(el.querySelector(".hash"), "code " + h8(up ? pool.new : pool.old));
+      threads(el, i => { const first = pool.tokens[i].ledger === pool.ledger; return !up ? "on" : first ? "new" : fixed ? "new" : t > torn + i * 0.07 ? "cut" : "on"; });
+      put(el.querySelector(".clock"), up ? `05:10:${String(2 + s).padStart(2, "0")} UTC` : "05:09:57 UTC");
+      const c = el.querySelector(".count"); put(c, !up ? "Everything works" : fixed ? "All ten work again" : t > torn ? "8 tokens call a missing function" : "The pool changes"); on(c, "red", up && !fixed && t > torn);
+    },
+  },
+  {
+    id: "watch", name: "Who broke you", kind: "live", job: "watch", need: 5, source: "One of those tokens on saved mainnet data, run in this browser",
+    cap: ["Say that token is yours. You give Prova its address, and it finds the pool your token depends on.", "Then it tests the pool's upgrade against your token. Two of your calls fail.", "A GitHub Action can repeat this every six hours, so you find out even if nobody tells you."],
+    html: () => `<div class="weave"><article class="patch mine"><h3>kUSDC</h3><p>Your token</p></article><div class="rows"><div class="row"><svg class="thread" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path class="whole" d="M0 30C60 38 140 38 200 30"/><path class="torn" d="M0 30C28 30 52 30 66 34S84 50 78 60"/><path class="torn" d="M200 30C172 30 148 30 134 27S118 40 124 54"/></svg><article class="patch dep"><h3>Pool</h3><p class="by"></p><ul></ul></article></div></div></div>` + side(`<p class="count"></p><p class="again">Every six hours, in your own GitHub</p><p class="small">Prova finds the contracts your calls reach. You do not list them.</p>`),
+    tick(el, t, at) {
+      const r = begin("watch"), c = r.watch?.changed[0]; if (t > at[1]) begin("plan");
+      const found = t > 3.4, cut = t > at[1] + 2.6 && c, weave = el.querySelector(".weave"); on(weave, "found", found); on(weave, "torn", cut); on(el.querySelector(".dep"), "cut", cut); on(el, "a", t > at[2]);
+      put(el.querySelector(".by"), t > at[1] ? "Upgraded 19 December, 05:10 UTC" : "Your token calls it");
+      const ul = el.querySelector("ul"); if (cut && !ul.firstChild) ul.innerHTML = c.findings.filter(f => f.status === "broken").map(f => `<li><code>${esc(f.function)}</code> <mark>breaks</mark></li>`).join("");
+      const n = el.querySelector(".count"); on(n, "red", cut); put(n, cut ? "Somebody else's upgrade broke 2 calls of yours" : found ? "It depends on the pool" : "Looking for what it depends on");
+    },
+  },
+  {
     id: "plan", name: "Plan", kind: "live", job: "plan", need: 3, source: "The same pool and tokens, every state on the way, run in this browser",
-    cap: ["Back to the pool. Could they have upgraded the contracts one by one? Prova looked for an order that works and did not find one.", "With this code, all eleven have to change in one transaction."],
+    cap: ["And if the pool is yours? Prova looked for an order to upgrade these contracts one by one, and did not find one that works.", "With this pool code, all eleven have to change in one transaction."],
     html: () => `<div class="planbox"></div>` + side(`<p class="count red">One at a time, calls break</p><p class="count good">Together, everything holds</p><p class="small legend"><i></i> a call that works <i class="x"></i> a call that breaks</p>`),
     tick(el, t, at) {
       const r = begin("plan"), b = el.querySelector(".planbox"); if (!r.plan) return; if (!b.firstChild) b.innerHTML = seam(r.plan);
@@ -125,14 +122,14 @@ const scenes = [
   },
   {
     id: "gate", name: "Gate", kind: "recorded", source: "Stellar testnet, 20 December 2026", links: [["The Gate", `https://stellar.expert/explorer/testnet/contract/${run.gate}`]],
-    cap: ["We wrote a contract for that, called the Gate. It is on testnet, and it has not been audited.", "Here, two smaller contracts are waiting for an upgrade.", "A reviewer runs the test again, then approves with a passkey.", "Both contracts change in one transaction. If either contract was changed after the review, the Gate refuses to run it."],
+    cap: ["We wrote a contract for that, called the Gate. It is on testnet, and it has not been audited.", "In this recording, two smaller contracts are waiting for an upgrade.", "A reviewer runs the test again, then approves with a passkey.", "Both contracts change in one transaction. If either contract was changed after the review, the Gate refuses to run it."],
     html: () => receipt() + side(`<p class="count good now"></p><p class="small">Passkey Kit holds the reviewer's wallet. A virtual fingerprint reader signed this recording. You can do it with your own finger.</p>`),
     tick(el, t, at) { el.querySelectorAll(".receipt li").forEach((x, i) => on(x, "in", t > [0.3, at[1] + 0.2, at[2], at[2] + 2.8, at[3]][i])); on(el.querySelector(".codes2"), "now", t > at[3] + 0.6); on(el.querySelector(".alone"), "in", t > 1 && t < at[3]); on(el.querySelector(".refused"), "in", t > at[3] + 2.4); if (t > at[3] + 1) check(el.querySelector(".side .now")); },
   },
   {
     id: "yours", name: "Yours", kind: "", source: "",
     cap: ["You can paste the address of your own contract and try it.", "You don't need to install anything or connect a wallet."],
-    html: () => `<div class="last"><h2>Know what an upgrade breaks, yours or somebody else's</h2><ul><li>Rehearse on real ledger data, in your browser. No wallet.</li><li>Find out when somebody else's upgrade breaks you.</li><li>Ship several contracts in one transaction, exactly as reviewed.</li></ul><p><a class="btn" href="index.html#top">Rehearse your contract</a> <a class="btn small" href="watch.html">Check what you depend on</a> <a class="more" href="https://github.com/Caneryy/prova">Source on GitHub</a></p></div>`,
+    html: () => `<div class="last"><h2>Know what an upgrade breaks, yours or somebody else's</h2><ul><li>Try your upgrade on the data already on the ledger. In your browser, no wallet.</li><li>Find out when somebody else's upgrade breaks you.</li><li>Ship several contracts in one transaction, exactly as reviewed.</li></ul><p><a class="btn" href="index.html#top">Rehearse your contract</a> <a class="btn small" href="watch.html">Check what you depend on</a> <a class="more" href="https://github.com/Caneryy/prova">Source on GitHub</a></p></div>`,
     tick() {},
   },
 ];
@@ -190,7 +187,7 @@ export function mount(root, { full = false } = {}) {
   $(".toggle").onclick = () => { if (t >= length) return seek(0); stopped = playing; go(!playing); };
   if (audio) { audio.muted = true; audio.preload = "none"; $(".sound").onclick = () => { audio.muted = !audio.muted; audio.pause(); if (!audio.muted) { audio.currentTime = t; audio.play(); if (!playing && t < length) { stopped = false; go(true); } } sound(); }; }
   $(".parts").onclick = e => { const b = e.target.closest("[data-i]"); if (b) seek(scenes[+b.dataset.i].at + 0.01); };
-  for (const u of ["engine/prova.wasm", "examples/mainnet-pool.json"]) fetch(u, { priority: "low" }).catch(() => {});
+  for (const u of ["engine/prova.wasm", "examples/savings.json", "examples/mainnet-pool.json"]) fetch(u, { priority: "low" }).catch(() => {});
   wide = root.clientWidth > 760; draw();
   if (full) go(!calm); else new IntersectionObserver(([e]) => { visible = e.intersectionRatio > 0.45; if (visible && !stopped && !playing && t < length) go(true); else if (!visible && playing) go(false); }, { threshold: [0, 0.45, 0.6] }).observe(root);
   requestAnimationFrame(x => { last = x; frame(x); });
