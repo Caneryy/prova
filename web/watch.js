@@ -90,3 +90,4 @@ $("copy").onclick = async () => { const b = $("copy"); try { await navigator.cli
 
 const q = new URLSearchParams(location.search), asked = q.get("id");
 if (asked && isC(asked)) { $("id").value = asked; $("net").value = q.get("network") === "testnet" ? "testnet" : "mainnet"; check(asked, $("net").value); } else pick("then");
+const bar = () => document.querySelector("nav").classList.toggle("on", scrollY > 40); addEventListener("scroll", bar, { passive: true }); bar();
