@@ -1,6 +1,6 @@
 # Use Prova in your project
 
-Four ways in. All of them run the same engine, and none of them needs a key to rehearse.
+Five ways in. All of them run the same engine, and none of them needs a key to rehearse.
 
 ## 1. One command, Node only
 
@@ -27,7 +27,17 @@ Types, `plan`, `last` and `proposal` are in [`npm/index.d.ts`](../npm/index.d.ts
 
 ## 3. On every pull request
 
-The [GitHub Action](../action.yml) builds the engine and fails the check when a call breaks. The README has an example. Any other CI can run the command above.
+The [GitHub Action](../action.yml) builds the engine and fails the check when a call breaks. For example:
+
+```yaml
+- uses: Caneryy/prova@main
+  with:
+    id: C...
+    wasm: target/wasm32v1-none/release/my_contract.wasm
+    args: --replay 50
+```
+
+Any other CI can run the command above.
 
 ## 4. An AI assistant
 
@@ -35,7 +45,29 @@ The [GitHub Action](../action.yml) builds the engine and fails the check when a 
 { "mcpServers": { "prova": { "command": "npx", "args": ["-y", "https://prova-two-rho.vercel.app/prova-cli.tgz", "mcp"] } } }
 ```
 
-Three tools: rehearse an upgrade, rehearse a contract's last upgrade, rehearse a proposal in a Gate. The assistant cannot approve, sign or apply.
+Four tools: rehearse an upgrade, rehearse a contract's last upgrade, watch what a contract depends on, rehearse a proposal in a Gate. The assistant cannot approve, sign or apply.
+
+## 5. Keep watch on what you depend on
+
+Put this in your repository as `.github/workflows/prova-watch.yml`. [The Watch page](https://prova-two-rho.vercel.app/watch.html) writes it with your address filled in. The run fails while somebody else's upgrade breaks you, or when one that waits in a Gate would.
+
+```yaml
+name: Prova watch
+on:
+  schedule: [{ cron: "23 */6 * * *" }]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: >
+          npx -y https://prova-two-rho.vercel.app/prova-cli.tgz
+          watch C...
+          --network mainnet
+```
 
 ## Ship through the Gate (testnet)
 
