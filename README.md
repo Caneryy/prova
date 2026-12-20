@@ -1,0 +1,97 @@
+# Prova
+
+**Run your new Soroban contract code against real ledger state before you ship it.**
+
+When you upgrade a Soroban contract, the code changes and the stored data stays. Unit tests start from an empty ledger. They cannot tell you whether the new code can read what is already there, or whether another contract still calls the function you just removed.
+
+Prova copies the live state it needs to your machine, runs real calls on the old and the new code, and shows which ones break and why. It needs no wallet and sends nothing to the network.
+
+*Prova* is Turkish for rehearsal and Portuguese for proof. Built for the Build Your Bridge hackathon, Open / Builder Tools.
+
+## Try it
+
+You need Rust. This re-runs the three examples on the site:
+
+```sh
+./reproduce.sh
+```
+
+For your own contract:
+
+```sh
+cargo install --path .
+prova check --id C... --wasm target/wasm32v1-none/release/my_contract.wasm --html report.html
+```
+
+| Exit code | Meaning |
+|---|---|
+| 0 | No break found in what was rehearsed |
+| 1 | A call that works today would fail |
+| 2 | Nothing could be concluded, for example no call could be compared |
+
+## What it catches
+
+**A stored entry the new code cannot read.** [`demo/v2`](demo/v2/src/lib.rs) adds one field to a struct. It compiles and its unit test passes. On testnet, where savers from v1 exist, Prova reports:
+
+```
+BREAKS CA746...QYLI.balance
+       The stored entry Saver(GATT3...) was written as the old Saver: it has no tier.
+       was: 650000000
+```
+
+[`demo/v2-fixed`](demo/v2-fixed/src/lib.rs) converts old savers when they are read, and passes.
+
+**A contract that depends on yours.** On 19 December 2026 a lending protocol on mainnet upgraded its pool and removed a function that its token contracts still called. Of the 16 tokens we checked, 8 were upgraded in the same ledger and 8 followed 5 ledgers later, about 25 seconds. Prova shows that `total_supply` fails when the new pool meets the old token code.
+
+We worked the timing out from public code and timestamps. We did not look for failed transactions, and we do not claim anyone lost money.
+
+## Why we think it is needed
+
+In about 7 days of mainnet history up to 20 December 2026 we counted at least 71 upgrades that really changed a contract's code. [SEP-49](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0049.md) recommends checking storage consistency before an upgrade. We looked for a tool that does this against live state and did not find one.
+
+In that same sample we found no contract whose own storage became unreadable. The storage example above is our own demo contract.
+
+## How it works
+
+1. Reads the contract's code and state through Stellar RPC, on demand, and caches it in memory.
+2. Starts the real Soroban host locally with that state, and swaps the contract's code.
+3. Runs each call twice, on the old and the new code.
+4. For a call that stops working, reads the host's diagnostic events and compares stored fields with the type definitions inside both WASM files.
+
+Calls come from functions without arguments, recent transactions with their real arguments, functions that take one address, contracts you name with `--dependent`, and anything you add with `--call`. A transaction that reaches your contract through another contract is replayed from the outside, so the caller is rehearsed too.
+
+| Option | Use |
+|---|---|
+| `--replay 50 --ledgers 60000` | Replay more transactions from further back |
+| `--dependent C...` | Also rehearse a contract that calls yours |
+| `--call balance:G...` | Add a call. Arguments are addresses or base64 XDR |
+| `--after-upgrade migrate` | Run your migration on the new code first |
+| `--baseline CODE`, `--assume C...=CODE` | Rehearse a past or planned combination of versions |
+| `--rpc-url URL` | Use your own RPC endpoint |
+
+## In CI
+
+```yaml
+- uses: OWNER/prova@main
+  with:
+    id: C...
+    wasm: target/wasm32v1-none/release/my_contract.wasm
+    args: --replay 50
+```
+
+The job fails when a call would break, and the summary lists the reasons. [Our own CI](.github/workflows/ci.yml) runs the good and the broken upgrade on every push.
+
+## Limits
+
+- Prova never says an upgrade is safe. Every report lists the functions it did not exercise.
+- It checks the entries those calls read, not everything a contract has stored.
+- Replays run on today's state, with signatures assumed valid. Old transactions can fail for reasons of their own and are then marked inconclusive.
+- Recent transactions are found through contract events, so a contract that emits none needs `--call` or `--dependent`.
+- Entries load one by one while the network moves on, so a busy contract's state can span a few ledgers.
+- The stored-field explanation covers structs, not enums. An enum change that breaks a call is still caught, with the host's own error.
+
+## Stellar pieces used
+
+Stellar RPC (`getLedgerEntries`, `getEvents`, `getTransaction`), the Soroban host and SDK 30, contract specs (SEP-48), and the code references added in protocol 30.
+
+MIT licensed.

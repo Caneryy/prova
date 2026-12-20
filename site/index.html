@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prova: rehearse a Soroban upgrade</title>
+<meta name="description" content="Run your new Soroban contract code against real ledger state before you ship it.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#201c3a;--soft:#625d7d;--line:#d9d6e6;--wash:#f3f1f9;--cut:#b3123f;--hold:#14705f}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:400 18px/1.55 "Bricolage Grotesque",system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:28px 24px 80px}
+:focus-visible{outline:3px solid #9a5b00;outline-offset:3px}a{color:inherit}
+h1{font-size:clamp(40px,7.4vw,84px);line-height:.96;letter-spacing:-.04em;font-weight:760;margin:36px 0 20px;max-width:13ch}h2{font-size:30px;letter-spacing:-.02em;margin:64px 0 12px}p{max-width:66ch;margin:0 0 14px}
+.brand{font-weight:700;font-size:22px}.pick{display:flex;flex-wrap:wrap;gap:10px;margin:32px 0 0}.pick button{font:inherit;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:4px;padding:10px 18px;cursor:pointer}.pick button[aria-pressed=true]{background:var(--ink);color:#fff}
+svg{display:block;width:100%;height:auto;margin:24px 0 0}svg text{font:500 14px "Bricolage Grotesque",sans-serif;fill:var(--soft)}path.t{transition:d .35s}
+#say{min-height:84px;font-size:21px;margin-top:14px}#say b{font-weight:700}#say a{font-weight:600}
+pre{background:var(--wash);padding:18px 20px;border-radius:4px;overflow:auto;font:500 15px/1.6 ui-monospace,Menlo,monospace}code{font:500 .88em ui-monospace,Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px 48px}table{border-collapse:collapse;width:100%}td,th{padding:10px 16px 10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--soft);font-weight:500}
+@media(max-width:700px){.two{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){path.t{transition:none}}
+</style></head><body><main>
+<div class="brand">Prova</div>
+<h1>Rehearse the upgrade on real state</h1>
+<p>When you upgrade a Soroban contract, the code changes and the stored data stays. Unit tests start from an empty ledger, so they cannot tell you whether the new code can read what is already there.</p>
+<p>Prova copies the live state to your machine, runs real calls on the old and the new code, and shows which ones break.</p>
+<div class="pick" role="group" aria-label="Choose a rehearsal"><button data-r="new-field">Add one field</button><button data-r="new-field-fixed">Add it safely</button><button data-r="mainnet-pool">A real mainnet upgrade</button></div>
+<svg id="v" viewBox="0 0 1032 200" role="img" aria-label="Calls on the old code and the new code"></svg><div id="say" aria-live="polite"></div>
+<h2>The mainnet case</h2>
+<p>On 19 December 2026 a lending protocol upgraded its pool contract and removed a function. Its token contracts still called that function to work out their total supply.</p>
+<p>Half of the 16 tokens we checked were upgraded in the same ledger as the pool. The other 8 followed 5 ledgers later, about 25 seconds. Running the new pool with the old token code shows that <code>total_supply</code> fails in that combination.</p>
+<p>We worked this out from public code and timestamps. We did not look for failed transactions, and we are not saying anyone lost money.</p>
+<h2>Use it</h2>
+<pre>cargo install --path .
+prova check --id C... --wasm target/wasm32v1-none/release/my_contract.wasm</pre>
+<p>It needs no wallet and sends nothing to the network. It exits with an error when a call would break, so it can stop a merge in CI.</p>
+<h2>What it looks at</h2>
+<table><tr><th>Calls</th><th>Where they come from</th></tr><tr><td>Functions without arguments</td><td>Read from the contract itself</td></tr><tr><td>Recent transactions</td><td>Replayed with their real arguments, including those that reach your contract through another one</td></tr><tr><td>Contracts that depend on yours</td><td>Found in those transactions, or named by you</td></tr><tr><td>Your migration step</td><td>Run first, if you name one</td></tr></table>
+<h2>What it cannot tell you</h2>
+<p>Prova never says an upgrade is safe. It tests the calls it can find, on today's state, with signatures assumed valid. Every report lists the functions it did not exercise.</p>
+</main><script>
+const T={'new-field':r=>['cut',`<b>${r.n} of ${r.all} calls break.</b> The new version adds a <code>tier</code> field to each saver. Its unit test passes. Savers already stored on testnet have no tier, so the contract can no longer read their balance.`],'new-field-fixed':r=>['hold',`<b>No break found in ${r.all} calls.</b> Same feature, but savers stored by the old version are converted when they are first read.`],'mainnet-pool':r=>['cut',`<b>${r.n} of ${r.all} calls break.</b> Neither is in the upgraded pool itself. Both are in a token that depends on it.`]};
+const C={};let cur;const $=s=>document.querySelector(s);
+function draw(id,F){const a=[...F].sort((x,y)=>(x==='broken')-(y==='broken')),n=a.length,g=1000/Math.max(n,7);const w=n*g+20;
+$('#v').innerHTML=`<text x="0" y="14">Code running now</text><rect x="0" y="24" width="${w}" height="7" fill="#201c3a"/><rect x="0" y="168" width="${w}" height="7" fill="#201c3a"/><text x="0" y="196">New code</text>`+a.map((s,i)=>{const x=10+i*g+g/2;if(s!=='broken')return`<path d="M${x} 31V168" stroke="${s==='inconclusive'?'#c9c5da':'#14705f'}" stroke-width="3" ${s==='inconclusive'?'stroke-dasharray="3 6"':''}/>`;const k=Math.min(g*.3,16);return`<path d="M${x} 31V88q0 18 -${k} 20" fill="none" stroke="#b3123f" stroke-width="4"/><path d="M${x} 168V146" stroke="#b3123f" stroke-width="4"/>`}).join('')}
+async function pick(id){cur=id;document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===id));try{C[id]??=await fetch(`reports/${id}.json`).then(r=>{if(!r.ok)throw 0;return r.json()});if(cur!==id)return;const F=C[id].findings.map(f=>f.status);draw(id,F);const[c,h]=T[id]({n:F.filter(s=>s==='broken').length,all:F.length});$('#say').innerHTML=`<p style="color:var(--${c})">${h} <a href="reports/${id}.html">Open the full report</a></p>`}catch{$('#say').innerHTML=`<p>The report data did not load. <a href="reports/${id}.html">Open the report page</a> instead.</p>`}}
+document.querySelector('.pick').onclick=e=>e.target.dataset.r&&pick(e.target.dataset.r);pick('new-field');
+</script></body></html>

@@ -1,0 +1,31 @@
+name: Prova upgrade rehearsal
+description: Run a new Soroban contract build against real ledger state and fail if a call would break
+inputs:
+  id: { description: Contract to upgrade, required: true }
+  wasm: { description: Path to the new .wasm, required: true }
+  network: { description: mainnet or testnet, default: mainnet }
+  args: { description: 'Extra prova options, for example "--replay 50 --dependent C..."', default: '' }
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cargo/registry
+          ${{ github.action_path }}/target
+        key: prova-${{ runner.os }}-${{ hashFiles(format('{0}/Cargo.lock', github.action_path)) }}
+    - shell: bash
+      run: cargo build --release --locked --manifest-path "$GITHUB_ACTION_PATH/Cargo.toml"
+    - shell: bash
+      env:
+        ID: ${{ inputs.id }}
+        WASM: ${{ inputs.wasm }}
+        NETWORK: ${{ inputs.network }}
+        ARGS: ${{ inputs.args }}
+      run: |
+        read -ra extra <<< "$ARGS"
+        code=0
+        "$GITHUB_ACTION_PATH/target/release/prova" check --id "$ID" --wasm "$WASM" --network "$NETWORK" \
+          --html prova.html --markdown prova.md "${extra[@]}" || code=$?
+        [ -f prova.md ] && cat prova.md >> "$GITHUB_STEP_SUMMARY"
+        exit $code
