@@ -318,6 +318,13 @@ CI runs 1, 3, 5 and 6 on every push, and 2 every six hours together with the pub
 | **Signed by a machine** | The recorded passkey run used a virtual fingerprint reader |
 | **Missing** | An audit, a Gate on mainnet, and users. Nobody outside this project has used Prova yet |
 
+## Privacy, in short
+
+- There is no server of ours. The engine runs in your browser or on your machine, and your `.wasm` stays there.
+- The RPC you read from sees which contracts you look at. Choose your own with `--rpc-url`.
+- A proposal is public, like everything on the ledger: the code, the steps and who approved.
+- A passkey wallet keeps its key on your device. [SECURITY.md](SECURITY.md#the-site) says what the browser stores.
+
 ## What comes next
 
 1. An audit of the Gate, and then mainnet.
@@ -327,7 +334,19 @@ CI runs 1, 3, 5 and 6 on every push, and 2 every six hours together with the pub
 
 ## What was built when
 
-Everything was built during the hackathon, on 20 December 2026: first the engine and the command, then the browser engine and the site, then plans, the Gate and the proposal page, then Reflector and Passkey Kit, and last the signature check and the demo. [CHANGELOG.md](CHANGELOG.md) has the list, including the mistakes we fixed.
+Everything was built on 20 December 2026, during the hackathon. Commit dates are set by whoever commits, so the last column is the independent record. Times are UTC.
+
+| When | What | How to check |
+|---|---|---|
+| 09:34 | First demo contract on testnet, then the engine and the command | [The contract](https://stellar.expert/explorer/testnet/contract/CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI) |
+| 11:23 | Plans and the Gate. It upgrades a pool and its token together | [`7aa99f11`](https://stellar.expert/explorer/testnet/tx/7aa99f116f5f7a6a500f48d3431e2e4fa5b78c8edeff6a26263c2a3ef2f90e9a) |
+| 11:33 | Repository on GitHub, first CI run | [Actions](https://github.com/Caneryy/prova/actions) |
+| 12:46 | Reflector and Passkey Kit. A passkey approves two upgrades, and the Gate applies them | [`3338517b`](https://stellar.expert/explorer/testnet/tx/3338517b03fec868d7181124cb6ca0147797c801391c9860f5e242434ec10cef) |
+| 12:48 | The Gate refuses an approved upgrade, because the code had moved | [`2e59f216`](https://stellar.expert/explorer/testnet/tx/2e59f2162197c9f14fc0f42660fe6649bcf86f3921c752b7b9bbc23689d725ed) |
+| 14:00 | The same upgrade without the Gate, and the call that fails | [`37d39646`](https://stellar.expert/explorer/testnet/tx/37d3964631f75532fbef07f8ea9cc0a267594cca5727d2c4fe416c7e13469c1e) |
+| 14:41 | The Node package, the guides and the check that runs every six hours | [Evidence runs](https://github.com/Caneryy/prova/actions/workflows/evidence.yml) |
+
+[CHANGELOG.md](CHANGELOG.md) has the list, including the mistakes we fixed.
 
 ## Where things are
 
