@@ -8,12 +8,16 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/cache@v4
+    # hashFiles only sees the caller's workspace, and the Action usually lives outside it.
+    - id: key
+      shell: bash
+      run: echo "lock=$(git hash-object "$GITHUB_ACTION_PATH/Cargo.lock")" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v5
       with:
         path: |
           ~/.cargo/registry
           ${{ github.action_path }}/target
-        key: prova-${{ runner.os }}-${{ hashFiles(format('{0}/Cargo.lock', github.action_path)) }}
+        key: prova-${{ runner.os }}-${{ steps.key.outputs.lock }}
     - shell: bash
       run: cargo build --release --locked --manifest-path "$GITHUB_ACTION_PATH/Cargo.toml"
     - shell: bash
