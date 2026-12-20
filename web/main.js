@@ -1,4 +1,5 @@
 import "./style.css";
+import "./weave.css";
 import { Fitting, TONES } from "./cloth.js";
 import week from "../site/data/week.json";
 import pool from "../site/data/pool.json";
