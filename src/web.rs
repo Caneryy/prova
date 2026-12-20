@@ -68,6 +68,7 @@ fn start(job: &[u8], wasm: Vec<u8>) -> Result<(), String> {
         call: list("call"),
         dependent: list("dependent"),
         after_upgrade: list("after_upgrade"),
+        keep: list("keep"),
         replay: j["replay"].as_u64().unwrap_or(15) as usize,
         ledgers: 17280,
         title: j["title"].as_str().unwrap_or("Rehearsed in the browser").into(),

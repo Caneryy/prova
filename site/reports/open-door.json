@@ -161,6 +161,7 @@
   "removed_functions": [],
   "replay_truncated": false,
   "replayed": 3,
+  "rules": [],
   "setup_error": null,
   "stale_entries": [],
   "strict": false,
@@ -183,5 +184,6 @@
       "removed": []
     }
   ],
-  "untested": []
+  "untested": [],
+  "untested_rules": []
 }

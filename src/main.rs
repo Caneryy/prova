@@ -176,6 +176,9 @@ struct Check {
     /// Also fail when a call works but answers differently.
     #[arg(long)]
     strict: bool,
+    /// This answer must not change, or only a little: NAME or NAME=2%. Repeatable.
+    #[arg(long, value_name = "NAME[=PERCENT]")]
+    keep: Vec<String>,
     /// Save everything read from the network to this file.
     #[arg(long, conflicts_with = "state")]
     save_state: Option<PathBuf>,
@@ -270,6 +273,7 @@ fn check(c: Check) -> Result<i32, String> {
         replay: c.replay,
         ledgers: c.ledgers,
         strict: c.strict,
+        keep: c.keep,
     };
     let (report, found) = rehearse(&fork, &options, &|_| {}, &|_, _, _| {})?;
     let write = |p: &Option<PathBuf>, s: &dyn Fn() -> String| p.as_ref().map_or(Ok(()), |p| fs::write(p, s()).map_err(|e| format!("{}: {e}", p.display())));

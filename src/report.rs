@@ -19,7 +19,8 @@ pub enum Status {
 impl Finding {
     /// Something a person has to look at before this ships.
     pub fn bad(&self) -> bool {
-        matches!(self.status, Status::Broken | Status::Lost | Status::Opened) || matches!((self.status, &self.cause), (Status::Changed, Some(Cause::Scaled { .. })))
+        matches!(self.status, Status::Broken | Status::Lost | Status::Opened)
+            || matches!((self.status, &self.cause), (Status::Changed, Some(Cause::Scaled { .. } | Cause::Rule { .. })))
     }
 }
 
@@ -67,6 +68,9 @@ pub struct Report {
     pub findings: Vec<Finding>,
     /// Functions that ask for a signature, and were compared for it.
     pub guarded: Vec<String>,
+    /// The user's rules, and those of them that no call tested.
+    pub rules: Vec<String>,
+    pub untested_rules: Vec<String>,
 }
 
 fn short(s: &str) -> String {
@@ -111,6 +115,7 @@ impl Cause {
                 let who = was.iter().map(|w| short(w)).collect::<Vec<_>>().join(" and ");
                 format!("Today this needs the signature of {who}. The new code does not ask for it{}.", if *anyone { ", so anyone can call it" } else { "" })
             }
+            Cause::Rule { rule } => format!("Your rule \"{rule}\" does not allow this answer to change that much."),
             Cause::Other { message } => format!("{message}."),
         }
     }
@@ -133,6 +138,8 @@ impl Report {
         match (self.failed(), self.empty()) {
             (true, _) => 1,
             (_, true) => 2,
+            // A rule nobody tested must not read as a rule that held.
+            _ if !self.untested_rules.is_empty() => 2,
             _ => 0,
         }
     }
@@ -161,12 +168,16 @@ impl Report {
             format!("{} would break", calls(b))
         } else if l > 0 {
             format!("{} would lose data", calls(l))
+        } else if self.findings.iter().any(|f| matches!(f.cause, Some(Cause::Rule { .. }))) {
+            format!("{} would go against your rules", calls(self.findings.iter().filter(|f| f.bad()).count()))
         } else if self.findings.iter().any(Finding::bad) {
             format!("{} would be off by a power of ten", calls(self.findings.iter().filter(|f| f.bad()).count()))
         } else if self.strict && c > 0 {
             format!("{} would answer differently", calls(c))
         } else if self.empty() {
             "Nothing could be compared".into()
+        } else if !self.untested_rules.is_empty() {
+            "A rule of yours was not tested".into()
         } else {
             "No break found in what was rehearsed".into()
         }
@@ -176,6 +187,9 @@ impl Report {
         let mut g = vec![];
         if !self.untested.is_empty() {
             g.push(format!("{} of {} functions were not exercised: {}.", self.untested.len(), self.functions_total, self.untested.join(", ")));
+        }
+        if !self.untested_rules.is_empty() {
+            g.push(format!("No call tested these rules: {}. Name one with --call.", self.untested_rules.join(", ")));
         }
         let i = self.count(Status::Inconclusive);
         if i > 0 {
@@ -342,6 +356,8 @@ mod tests {
             replayed: 0,
             replay_truncated: false,
             guarded: vec![],
+            rules: vec![],
+            untested_rules: vec![],
             findings: statuses.iter().map(finding).collect(),
         }
     }

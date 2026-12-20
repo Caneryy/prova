@@ -8,5 +8,6 @@ pub mod plan;
 pub mod rehearse;
 pub mod report;
 pub mod rpc;
+pub mod rule;
 #[cfg(target_family = "wasm")]
 mod web;

@@ -6,6 +6,7 @@ Newest first. All dates are 2026.
 
 **Added**
 
+- Your own rules: `--keep total_supply`, or `--keep price=2%`. Also in the browser.
 - A check for functions that stop asking for a signature, tried on 78 mainnet upgrades without a false alarm.
 - A demo that plays by itself, a receipt of a real and a refused upgrade, and a comparison on the home page.
 - Contracts that called yours in recent traffic are rehearsed without being named.

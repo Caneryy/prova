@@ -141,3 +141,20 @@ fn a_version_that_keeps_its_signatures_is_not_accused() {
     assert_eq!(r.count(Status::Opened), 0);
     assert!(r.guarded.contains(&"upgrade".to_string()) && r.guarded.contains(&"save".to_string()));
 }
+
+#[test]
+fn a_rule_holds_or_says_it_was_not_tested() {
+    let run = |keep: &str| {
+        let o = Options {
+            id: "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI".into(),
+            new: include_bytes!("../fixtures/savings_v2_fixed.wasm").to_vec(),
+            call: vec!["balance:GATT3QH4FSAQXI4SRB5LJTNECCGZLSAVPV7CWFMSL237ZJLR4T4KKZYZ".into()],
+            keep: vec![keep.into()],
+            ..Default::default()
+        };
+        rehearse(&Fork::load(SAVINGS).unwrap(), &o, &|_| {}, &|_, _, _| {}).unwrap().0
+    };
+    assert_eq!(run("balance").exit_code(), 0);
+    let r = run("no_such_function=2%");
+    assert_eq!((r.exit_code(), r.verdict().as_str()), (2, "A rule of yours was not tested"));
+}

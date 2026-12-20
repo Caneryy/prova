@@ -212,6 +212,7 @@ Calls come from functions without arguments, recent transactions with their real
 | `--call balance:G...` | Add a call. Arguments are addresses or base64 XDR |
 | `--after-upgrade migrate` | Run your migration on the new code first |
 | `--baseline CODE`, `--assume C...=CODE` | Rehearse a past or planned combination of versions |
+| `--keep NAME` | This answer must not change. `--keep price=2%` lets a number move by that much. A rule that no call tested ends with exit code 2, not with a pass |
 | `--strict` | Also fail when a call works but answers differently |
 | `--save-state FILE`, `--state FILE` | Save the data a rehearsal read, and repeat it offline |
 | `--rpc-url URL` | Use your own RPC endpoint |
@@ -275,7 +276,7 @@ CI runs all of these except the live ones in `reproduce.sh` and `gate-proof.sh`.
 ## What comes next
 
 1. An audit of the Gate, and then mainnet.
-2. Your own rules: "this total must not change", checked on both versions.
+2. Richer rules, for example between two answers.
 3. Reading every entry a contract has stored, not only those the calls touch.
 4. A package to install without building it.
 

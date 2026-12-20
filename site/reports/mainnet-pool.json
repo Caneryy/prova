@@ -2404,6 +2404,7 @@
   ],
   "replay_truncated": false,
   "replayed": 0,
+  "rules": [],
   "setup_error": null,
   "stale_entries": [],
   "strict": false,
@@ -2502,5 +2503,6 @@
     "validate_and_finalize_transfer",
     "validate_finalize_transfer_v2",
     "withdraw"
-  ]
+  ],
+  "untested_rules": []
 }

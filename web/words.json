@@ -429,7 +429,7 @@
 ["Yes, testnet only for now", "Evet, şimdilik yalnızca testnet", "Sí, por ahora solo en testnet"],
 ["Yes", "Evet", "Sí"],
 ["No", "Hayır", "No"],
-["It runs the calls it can find, on today's data. It does not know your business rules, and it can miss a bug in a function nobody called. Every report lists what it did not reach.", "Bulabildiği çağrıları bugünün verisiyle çalıştırır. İş kurallarını bilmez, kimsenin çağırmadığı bir fonksiyondaki hatayı kaçırabilir. Her rapor ulaşamadıklarını listeler.", "Ejecuta las llamadas que encuentra, con los datos de hoy. No conoce tus reglas y puede pasar por alto un error en una función que nadie llamó. Cada informe dice a qué no llegó."],
+["It runs the calls it can find, on today's data. It knows only the rules you give it, and it can miss a bug in a function nobody called. Every report lists what it did not reach.", "Bulabildiği çağrıları bugünün verisiyle çalıştırır. Yalnızca verdiğin kuralları bilir, kimsenin çağırmadığı bir fonksiyondaki hatayı kaçırabilir. Her rapor ulaşamadıklarını listeler.", "Ejecuta las llamadas que encuentra, con los datos de hoy. Solo conoce las reglas que le des y puede pasar por alto un error en una función que nadie llamó. Cada informe dice a qué no llegó."],
 ["The Gate has not been audited, so it runs on testnet only.", "Gate denetlenmedi, bu yüzden yalnızca testnet'te çalışır.", "El Gate no ha sido auditado, así que solo funciona en testnet."],
 ["1 call would lose its signature check", "1 çağrı imza kontrolünü kaybeder", "1 llamada perdería su control de firma"],
 ["{} calls would lose their signature check", "{} çağrı imza kontrolünü kaybeder", "{} llamadas perderían su control de firma"],
@@ -453,5 +453,11 @@
 ["The same two demo contracts. The pool was upgraded alone, and the next call to the token failed.", "Aynı iki demo kontratı. Havuz tek başına güncellendi, tokena yapılan sonraki çağrı başarısız oldu.", "Los mismos dos contratos de demostración. El pool se actualizó solo, y la siguiente llamada al token falló."],
 ["The same pair without it", "Aynı çift, Gate olmadan", "El mismo par sin él"],
 ["We upgraded the pool of a second pair alone. The token's next call failed on the ledger, as the rehearsal says it would.", "İkinci bir çiftte yalnızca havuzu güncelledik. Tokenın sonraki çağrısı, denemenin söylediği gibi defterde başarısız oldu.", "Actualizamos solo el pool de un segundo par. La siguiente llamada del token falló en el ledger, como dice el ensayo."],
-["All of it is on testnet, with demo contracts. A virtual fingerprint reader signed the recorded run.", "Hepsi testnet'te, demo kontratlarıyla. Kaydı sanal bir parmak izi okuyucu imzaladı.", "Todo está en testnet, con contratos de demostración. La grabación la firmó un lector de huellas virtual."]
+["All of it is on testnet, with demo contracts. A virtual fingerprint reader signed the recorded run.", "Hepsi testnet'te, demo kontratlarıyla. Kaydı sanal bir parmak izi okuyucu imzaladı.", "Todo está en testnet, con contratos de demostración. La grabación la firmó un lector de huellas virtual."],
+["Answers that must not change (optional)", "Değişmemesi gereken cevaplar (isteğe bağlı)", "Respuestas que no deben cambiar (opcional)"],
+["Only that an answer stays the same, or close to it", "Yalnızca bir cevabın aynı ya da yakın kaldığını", "Solo que una respuesta siga igual, o casi"],
+["A rule of yours was not tested", "Bir kuralın test edilemedi", "Una de tus reglas no se probó"],
+["1 call would go against your rules", "1 çağrı kuralına aykırı", "1 llamada iría contra tus reglas"],
+["{} calls would go against your rules", "{} çağrı kurallarına aykırı", "{} llamadas irían contra tus reglas"],
+["Your rule \"{}\" does not allow this answer to change that much.", "\"{}\" kuralın bu cevabın bu kadar değişmesine izin vermiyor.", "Tu regla \"{}\" no permite que esta respuesta cambie tanto."]
 ]

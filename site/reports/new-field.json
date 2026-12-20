@@ -179,6 +179,7 @@
   "removed_functions": [],
   "replay_truncated": false,
   "replayed": 3,
+  "rules": [],
   "setup_error": null,
   "stale_entries": [
     {
@@ -235,5 +236,6 @@
   ],
   "untested": [
     "upgrade"
-  ]
+  ],
+  "untested_rules": []
 }

@@ -71,7 +71,7 @@ async function pick(name, custom) {
   const me = ++turn; stop(); now = name; code = null;
   all(".pick [data-x]").forEach(b => b.setAttribute("aria-pressed", b.dataset.x === (custom ? "own" : name)));
   const own = name === "own", x = custom ?? examples[name]; examples.week = custom;
-  $("addr").readOnly = !own; $("net").disabled = !own; $("lastbox").hidden = !own; $("file").disabled = !own; $("last").checked = false; $("drop").hidden = false; $("drop").classList.toggle("fixed", !own);
+  $("addr").readOnly = !own; $("net").disabled = !own; $("lastbox").hidden = $("keepbox").hidden = !own; $("file").disabled = !own; $("last").checked = false; $("drop").hidden = false; $("drop").classList.toggle("fixed", !own);
   $("oldname").textContent = own || x.wasm ? "Code running now" : "Contract, with the code it ran before"; $("addr").value = own ? "" : x.job.id; $("net").value = own ? "mainnet" : x.job.network;
   $("fname").textContent = own ? "Choose a .wasm file" : x.wasm ? x.wasm + ".wasm" : "Code of " + (custom ? x.day : "19 December");
   clear(0); dress(own ? "" : x.job.id, own ? "Your new code" : x.cloth);
@@ -90,7 +90,7 @@ async function pick(name, custom) {
 
 async function run(offline) {
   turn++;
-  const x = examples[now], job = x ? { ...x.job } : { id: $("addr").value.trim(), network: $("net").value, last: $("last").checked };
+  const x = examples[now], job = x ? { ...x.job } : { id: $("addr").value.trim(), network: $("net").value, last: $("last").checked, keep: $("keep").value.split(",").map(s => s.trim()).filter(Boolean) };
   if (!x && !/^C[A-Z2-7]{55}$/.test(job.id)) { say("", "", "Paste a contract address first. It starts with C and has 56 characters."); return $("addr").focus(); }
   if (!x && !job.last && !code) { say("", "", "Add the .wasm file you want to ship, or tick “Use its last upgrade”."); return $("file").focus(); }
   stop(); clear(0); dress(job.id, x ? x.cloth : job.last ? "Its last upgrade" : cut($("fname").textContent, 24)); $("go").textContent = "Stop"; say("Fitting", "", "Starting the engine in your browser");

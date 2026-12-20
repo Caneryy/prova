@@ -23,6 +23,8 @@ pub struct Options {
     pub replay: usize,
     pub ledgers: u32,
     pub strict: bool,
+    /// Answers that must not move: NAME or NAME=2%
+    pub keep: Vec<String>,
     pub title: String,
 }
 
@@ -72,6 +74,7 @@ pub fn rehearse(fork: &Rc<Fork>, c: &Options, say: &dyn Fn(&str), step: &dyn Fn(
     after.insert(id.clone(), new.clone());
     let (before, after) = (Rc::new(before), Rc::new(after));
 
+    let rules = c.keep.iter().map(|s| crate::rule::parse(s)).collect::<Result<Vec<_>, _>>()?;
     let setup = c.after_upgrade.iter().map(|s| calls::parse(&id, s)).collect::<Result<Vec<_>, _>>()?;
 
     let mut plan: Vec<(Call, String)> = calls::argument_free(&id, &old).into_iter().map(|c| (c, "argument-free function".into())).collect();
@@ -134,8 +137,9 @@ pub fn rehearse(fork: &Rc<Fork>, c: &Options, say: &dyn Fn(&str), step: &dyn Fn(
     let total = plan.len();
     let mut signed = vec![];
     for (call, source) in plan {
-        let (finding, read, asks) = compare(fork, &before, &after, &setup, call, source, &types)?;
+        let (mut finding, read, asks) = compare(fork, &before, &after, &setup, call, source, &types)?;
         reads.extend(read);
+        rules.iter().for_each(|r| r.apply(&mut finding));
         if asks && finding.contract == c.id {
             signed.push(finding.function.clone());
         }
@@ -203,6 +207,8 @@ pub fn rehearse(fork: &Rc<Fork>, c: &Options, say: &dyn Fn(&str), step: &dyn Fn(
             },
         ),
         guarded: guarded.into_iter().collect(),
+        rules: rules.iter().map(|r| r.text.clone()).collect(),
+        untested_rules: rules.iter().filter(|r| !findings.iter().any(|f| r.tested(f))).map(|r| r.text.clone()).collect(),
         findings,
     };
     Ok((report, found))

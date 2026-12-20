@@ -43,6 +43,7 @@ flowchart LR
 | Loses data | The new code never looks up an entry the old code read | The entry is hidden from the old code. It counts only if that gives the new answer | `a_renamed_key_loses_data_without_failing` |
 | Off by a power of ten | The answer moved by two or more whole zeros | Small numbers and single zeros are ignored | `only_whole_powers_of_ten_count` |
 | Loses its signature check | Both versions succeed, and the new one asks fewer people to sign | A different signer is not reported. A made-up call that fails is ignored | `an_upgrade_that_stops_asking_for_a_signature_fails` |
+| Against your rule | The answer moved further than `--keep` allows | Failure. Exit code 2 when no call tested the rule | `a_number_may_move_only_as_far_as_the_rule_says`, `a_rule_holds_or_says_it_was_not_tested` |
 | Changed | Both succeed with different answers | Listed, and a failure only with `--strict` | `lost_data_fails_and_strict_fails_on_any_change` |
 
 ## How a plan runs

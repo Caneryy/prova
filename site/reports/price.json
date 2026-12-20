@@ -52,6 +52,7 @@
   "removed_functions": [],
   "replay_truncated": false,
   "replayed": 0,
+  "rules": [],
   "setup_error": null,
   "stale_entries": [],
   "strict": false,
@@ -70,5 +71,6 @@
   "type_changes": [],
   "untested": [
     "upgrade"
-  ]
+  ],
+  "untested_rules": []
 }

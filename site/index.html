@@ -23,6 +23,7 @@
    <label class="addr"><span id="oldname">Code running now</span><input id="addr" spellcheck="false" placeholder="Contract address, C..."></label>
    <label class="net"><span>Network</span><select id="net"><option>mainnet</option><option>testnet</option></select></label>
    <div class="new"><span>New code</span><div><label id="drop"><input type="file" id="file" accept=".wasm"><b id="fname">Choose a .wasm file</b></label><label id="lastbox"><input type="checkbox" id="last">Use its last upgrade</label></div></div>
+   <label class="keep" id="keepbox" hidden><span>Answers that must not change (optional)</span><input id="keep" spellcheck="false" placeholder="total_supply, price=2%"></label>
    <button class="btn" id="go">Run the rehearsal</button>
   </div>
  </form>
@@ -123,12 +124,12 @@ CA746...QYLI on testnet
  <tr><th scope="row">Meets data that is already stored</th><td>No</td><td>Yes</td><td>Some tools sample it</td><td>Yes</td></tr>
  <tr><th scope="row">Finds the calls for you</th><td>No</td><td>No</td><td>Does not run calls</td><td>Yes, those it can find</td></tr>
  <tr><th scope="row">Tries every moment between linked upgrades</th><td>No</td><td>If you write each one</td><td>No</td><td>Yes</td></tr>
- <tr><th scope="row">Checks your own business rules</th><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+ <tr><th scope="row">Checks your own business rules</th><td>Yes</td><td>Yes</td><td>No</td><td>Only that an answer stays the same, or close to it</td></tr>
  <tr><th scope="row">Ships the version that was reviewed</th><td>No</td><td>No</td><td>No</td><td>Yes, testnet only for now</td></tr></tbody></table></div>
 </section>
 
 <section class="honest"><h2>Prova will never tell you an upgrade is safe</h2>
- <div><p>It runs the calls it can find, on today's data. It does not know your business rules, and it can miss a bug in a function nobody called. Every report lists what it did not reach.</p><p>The Gate has not been audited, so it runs on testnet only.</p><a class="btn" href="#bench">Rehearse your contract</a></div></section>
+ <div><p>It runs the calls it can find, on today's data. It knows only the rules you give it, and it can miss a bug in a function nobody called. Every report lists what it did not reach.</p><p>The Gate has not been audited, so it runs on testnet only.</p><a class="btn" href="#bench">Rehearse your contract</a></div></section>
 </main>
 <footer><span><a href="https://github.com/Caneryy/prova">Source on GitHub</a></span><span>Prova is Turkish for a fitting, and for a rehearsal.</span><span>Built for Build Your Bridge on Stellar. MIT licensed.</span></footer>
 <script type="module" src="main.js"></script></body></html>

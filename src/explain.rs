@@ -48,6 +48,10 @@ pub enum Cause {
         was: Vec<String>,
         anyone: bool,
     },
+    /// The answer moved further than the user's own rule allows.
+    Rule {
+        rule: String,
+    },
     Other {
         message: String,
     },

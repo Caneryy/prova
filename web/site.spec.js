@@ -92,3 +92,10 @@ test("the demo waits on the home page until it is seen, then can be paused", asy
   expect(await page.evaluate(() => window.demo.playing)).toBe(false);
   await fits(page);
 });
+
+test("your own rule reaches the engine", async ({ page }) => {
+  await page.goto("/index.html"); await page.click(".pick [data-x=own]"); await expect(page.locator("#keep")).toBeVisible();
+  const job = page.evaluate(() => new Promise(ok => { const W = Worker; window.Worker = class extends W { postMessage(m, ...r) { ok(m.job); super.postMessage(m, ...r); } }; }));
+  await page.fill("#addr", "CCM7UBNTZOWPTS2HTNFMQSPVBQHXL366F6FMP5D2QSO24Q4SCYJKYFR5"); await page.check("#last"); await page.fill("#keep", "total_supply, price=2%"); await page.click("#go");
+  expect((await job).keep).toEqual(["total_supply", "price=2%"]);
+});
