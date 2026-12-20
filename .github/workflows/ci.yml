@@ -1,13 +1,37 @@
 name: CI
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - run: cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings
+        working-directory: gate
       - run: cargo test --locked
       - run: cargo test --locked
         working-directory: gate
+  # Builds the engine and the page, then opens every example in a browser. One test signs with a virtual fingerprint reader on testnet.
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: ./build-site.sh
+      - run: npx playwright install --with-deps --only-shell chromium
+        working-directory: web
+      - run: npm test
+        working-directory: web
+  # The contracts on testnet were built on a Mac with Apple silicon, and other machines may write other bytes.
+  code-on-testnet-is-this-code:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: stellar/stellar-cli@v26.0.0
+      - run: ./verify.sh || (sleep 60 && ./verify.sh)
   # The fixed upgrade has to pass against savers that really exist on testnet.
   good-upgrade:
     runs-on: ubuntu-latest
