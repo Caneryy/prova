@@ -1,0 +1,267 @@
+{
+  "changed": [
+    {
+      "at": "2026-12-19T05:10:02Z",
+      "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "findings": [
+        {
+          "after": "\"K2 Interest Bearing USDC\"",
+          "args": [],
+          "bad": false,
+          "before": "\"K2 Interest Bearing USDC\"",
+          "cause": null,
+          "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+          "cost": [
+            517617,
+            517617
+          ],
+          "function": "name",
+          "source": "your contract",
+          "status": "same",
+          "why": null
+        },
+        {
+          "after": "\"kUSDC\"",
+          "args": [],
+          "bad": false,
+          "before": "\"kUSDC\"",
+          "cause": null,
+          "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+          "cost": [
+            517611,
+            517611
+          ],
+          "function": "symbol",
+          "source": "your contract",
+          "status": "same",
+          "why": null
+        },
+        {
+          "after": "2",
+          "args": [],
+          "bad": false,
+          "before": "2",
+          "cause": null,
+          "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+          "cost": [
+            468444,
+            468444
+          ],
+          "function": "version",
+          "source": "your contract",
+          "status": "same",
+          "why": null
+        },
+        {
+          "after": "7",
+          "args": [],
+          "bad": false,
+          "before": "7",
+          "cause": null,
+          "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+          "cost": [
+            517082,
+            517082
+          ],
+          "function": "decimals",
+          "source": "your contract",
+          "status": "same",
+          "why": null
+        },
+        {
+          "after": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+          "args": [],
+          "bad": false,
+          "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+          "cause": null,
+          "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+          "cost": [
+            502180,
+            502180
+          ],
+          "function": "get_admin",
+          "source": "your contract",
+          "status": "same",
+          "why": null
+        },
+        {
+          "after": "Error(Contract, #10)",
+          "args": [],
+          "bad": true,
+          "before": "440194870",
+          "cause": {
+            "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+            "function": "get_reserve_indices",
+            "kind": "missing_function"
+          },
+          "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+          "cost": null,
+          "function": "total_supply",
+          "source": "your contract",
+          "status": "broken",
+          "why": "CCTUJ...V6J7 no longer has the function get_reserve_indices."
+        },
+        {
+          "after": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+          "args": [],
+          "bad": false,
+          "before": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+          "cause": null,
+          "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+          "cost": [
+            518599,
+            518599
+          ],
+          "function": "get_pool_address",
+          "source": "your contract",
+          "status": "same",
+          "why": null
+        },
+        {
+          "after": "Error(Contract, #7)",
+          "args": [],
+          "bad": false,
+          "before": "Error(Contract, #7)",
+          "cause": null,
+          "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+          "cost": null,
+          "function": "get_pending_admin",
+          "source": "your contract",
+          "status": "inconclusive",
+          "why": null
+        },
+        {
+          "after": "Error(Contract, #10)",
+          "args": [],
+          "bad": true,
+          "before": "1000584863058820032475802198",
+          "cause": {
+            "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+            "function": "get_reserve_indices",
+            "kind": "missing_function"
+          },
+          "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+          "cost": null,
+          "function": "get_liquidity_index",
+          "source": "your contract",
+          "status": "broken",
+          "why": "CCTUJ...V6J7 no longer has the function get_reserve_indices."
+        },
+        {
+          "after": "439937567",
+          "args": [],
+          "bad": false,
+          "before": "439937567",
+          "cause": null,
+          "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+          "cost": [
+            519275,
+            519275
+          ],
+          "function": "scaled_total_supply",
+          "source": "your contract",
+          "status": "same",
+          "why": null
+        },
+        {
+          "after": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+          "args": [],
+          "bad": false,
+          "before": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+          "cause": null,
+          "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+          "cost": [
+            518599,
+            518599
+          ],
+          "function": "get_underlying_asset",
+          "source": "your contract",
+          "status": "same",
+          "why": null
+        },
+        {
+          "after": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX, 1",
+          "args": [],
+          "bad": false,
+          "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX, 1",
+          "cause": null,
+          "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+          "cost": [
+            543003,
+            543003
+          ],
+          "function": "get_incentives_history",
+          "source": "your contract",
+          "status": "same",
+          "why": null
+        },
+        {
+          "after": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX",
+          "args": [],
+          "bad": false,
+          "before": "CAAMA46SQXQKHZDWAS2CNZVAX67TOMGBVH3DVSZSMDKKVP25VGTDQIRX",
+          "cause": null,
+          "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+          "cost": [
+            513535,
+            513535
+          ],
+          "function": "get_incentives_contract",
+          "source": "your contract",
+          "status": "same",
+          "why": null
+        }
+      ],
+      "gap": null,
+      "new": "bbf1419542af6c6fb7c46ac02520966e78be5ff8b9ed796d3a3748bf31b35c30",
+      "old": "06ad97dce3df3f7e3c9a9b7151e12bbac9cf68f2a070242c821516408f64b998",
+      "still": 2
+    }
+  ],
+  "contract": "CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK",
+  "dependencies": [
+    {
+      "contract": "CCTUJZLYFAW7ZNQD2SXMUZIHBUUJJICYRKWLZJ6SK6TGNAWNXOJIV6J7",
+      "fixed": false,
+      "reached_by": [
+        "get_liquidity_index",
+        "total_supply"
+      ]
+    }
+  ],
+  "exit": 1,
+  "ledger": 66094141,
+  "network": "mainnet",
+  "now": 1797762079,
+  "tried": 13,
+  "untested": [
+    "accept_admin",
+    "allowance",
+    "approve",
+    "balance",
+    "balance_of",
+    "balance_of_with_index",
+    "balance_of_with_liquidity_index",
+    "burn",
+    "burn_from",
+    "burn_scaled",
+    "burn_scaled_and_transfer_to",
+    "cancel_admin_proposal",
+    "get_liquidity_index",
+    "get_pending_admin",
+    "mint",
+    "mint_scaled",
+    "propose_admin",
+    "scaled_balance_of",
+    "set_incentives_contract",
+    "total_supply",
+    "transfer",
+    "transfer_from",
+    "transfer_on_liquidation",
+    "transfer_underlying_to",
+    "upgrade"
+  ],
+  "verdict": "Somebody else's upgrade broke 2 calls of yours",
+  "waiting": [],
+  "working": 10
+}
