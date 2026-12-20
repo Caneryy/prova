@@ -1,5 +1,7 @@
 # Prova
 
+[![CI](https://github.com/Caneryy/prova/actions/workflows/ci.yml/badge.svg)](https://github.com/Caneryy/prova/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/licence-MIT-4a1414)](LICENSE) [![Stellar testnet](https://img.shields.io/badge/Gate-Stellar_testnet-c94e4e)](https://stellar.expert/explorer/testnet/contract/CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH)
+
 **Rehearse a Soroban upgrade on real ledger state, let reviewers repeat it, and ship exactly that code in one transaction.**
 
 When you upgrade a Soroban contract, the code changes and the stored data stays. Unit tests start from an empty ledger. They cannot tell you whether the new code can read what is already there, or whether another contract still calls the function you just removed.
@@ -12,7 +14,15 @@ Prova copies the live state it needs to your machine, runs real calls on the old
 | `prova plan` | Rehearses several linked upgrades and every state on the way. Says whether they can go one by one |
 | [Gate](gate/src/lib.rs) | A Soroban contract that applies an approved plan in one transaction, or not at all. Testnet only, not audited |
 | `prova proposal` | Rehearses a proposal waiting in a Gate, using its exact calls |
-| [The site](site) | All of this in a browser, with Freighter for proposing, approving and applying |
+| [The site](site) | All of this in a browser, with a fingerprint or Freighter for approving |
+
+![A rehearsal snaps six threads, then a reviewer approves with a fingerprint and two contracts change in one transaction](docs/prova.gif)
+
+<sub>Cut from one run on testnet. The waits are left out; the whole run took 78 seconds.</sub>
+
+- **Try it:** [prova-two-rho.vercel.app](https://prova-two-rho.vercel.app). No install, no wallet.
+- **Walk the whole path:** open [Plans and Gate](https://prova-two-rho.vercel.app/gate.html) and press "Try the whole path in a minute". You approve a real testnet upgrade with your fingerprint.
+- **Check it:** [every claim has a command](#check-it-yourself).
 
 *Prova* is Turkish for rehearsal and Portuguese for proof. Built for the Build Your Bridge hackathon, Open / Builder Tools.
 
@@ -63,6 +73,15 @@ LOSES DATA CA746...QYLI.balance: 650000000 is now 0
 ```
 
 Prova checks the cause before it says this. It hides the entry from the old code, and reports lost data only if that produces the new answer.
+
+**A number read with the wrong decimals.** [`demo/vault-v1`](demo/vault-v1/src/lib.rs) values its XLM with the live price from Reflector, which has 14 decimals. [`demo/vault-v2`](demo/vault-v2/src/lib.rs) reads it with 7. Every call still succeeds:
+
+```
+CHANGED CCULP...UFZP.collateral_value: 59106312977 is now 591063129770250000
+        The answer has 7 extra zeros. The new code probably reads a number with the wrong decimals.
+```
+
+Prova runs Reflector's own contract and price data during the rehearsal, so a unit test with a made-up price is not enough to hide this.
 
 **A contract that depends on yours.** On 19 December 2026 a lending protocol on mainnet upgraded its pool and removed a function that its ten token contracts still called. Two tokens were upgraded in the same ledger as the pool. The other eight followed 5 ledgers later, about 25 seconds. Prova shows that `total_supply` fails in all ten when the new pool meets their old code.
 
@@ -148,6 +167,23 @@ Calls come from functions without arguments, recent transactions with their real
 
 The job fails when a call would break, and the summary lists the reasons. [Our own CI](.github/workflows/ci.yml) runs the good and the broken upgrade on every push.
 
+## Check it yourself
+
+None of this needs an account or money of yours.
+
+| Claim | Command |
+|---|---|
+| Every example gives the stated result, without a network | `./reproduce.sh` |
+| The same on live data | `./reproduce.sh --live` |
+| The Gate refuses early, thinly approved, repeated and outdated upgrades, and applies two at once | `./gate-proof.sh` |
+| The contracts on testnet are built from this source | `./verify.sh` |
+| The site works on a desktop and a phone, and a fingerprint can approve and apply | `cd web && npm ci && npm test` |
+| The engine and the Gate do what they say | `cargo test` and `cd gate && cargo test` |
+
+CI runs all of these except the live ones in `reproduce.sh` and `gate-proof.sh`. `verify.sh` needs the Stellar CLI 26.0.0 and gives the same bytes on a Mac with Apple silicon.
+
+[SECURITY.md](SECURITY.md) lists what the Gate protects and what it does not. [CONTRIBUTING.md](CONTRIBUTING.md) explains the code.
+
 ## Limits
 
 - Prova never says an upgrade is safe. Every report lists the functions it did not exercise.
@@ -163,6 +199,16 @@ The job fails when a call would break, and the summary lists the reasons. [Our o
 
 ## Stellar pieces used
 
-A Soroban contract (the Gate) with contract authorization and atomic cross-contract calls, Freighter and the Stellar JavaScript SDK, Stellar RPC (`getLedgerEntries`, `getEvents`, `getTransaction`), the Soroban host 30, contract specs (SEP-48), and the code references added in protocol 30.
+| Piece | What it does here | Where |
+|---|---|---|
+| Soroban host 30 | Runs old and new code side by side, on your machine or in your browser | [src/fork.rs](src/fork.rs) |
+| Stellar RPC | Code, state, events and recent transactions | [src/rpc.rs](src/rpc.rs), [src/calls.rs](src/calls.rs) |
+| A Soroban contract | Approvals, waiting time, code hashes and several upgrades in one transaction | [gate/src/lib.rs](gate/src/lib.rs) |
+| [Passkey Kit](https://github.com/stellar/passkey-kit) | Reviewers approve with a fingerprint, from a smart wallet | [web/passkey/index.js](web/passkey/index.js) |
+| [Reflector](https://reflector.network) | The live price a rehearsal runs on | [demo/vault-v1](demo/vault-v1/src/lib.rs) |
+| Contract specs (SEP-48) | Say which stored field no longer fits, and write the start of a fix | [src/explain.rs](src/explain.rs), [src/fix.rs](src/fix.rs) |
+| Freighter and the JavaScript SDK | Approving with a wallet you already have | [web/chain.js](web/chain.js) |
+
+[SEP-49](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0049.md) is the reason for all of it: it recommends checking storage before an upgrade.
 
 MIT licensed.
