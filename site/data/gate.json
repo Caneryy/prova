@@ -8,7 +8,9 @@
  "hash": {
   "gate": "257ea76441ebbdc4dbb839f79e1bc8d01ed69a5a91d296e67886945397179417",
   "pool2": "d6dbdf7fe9d06ecc85016e1d829a0d8ce11f7e7fa27eb58d480e63ea1a108424",
-  "token2": "1be7d8b50356c53fa8466206c773d2ac472ff6c8a35ab03c4bf86b7f6b750364"
+  "token2": "1be7d8b50356c53fa8466206c773d2ac472ff6c8a35ab03c4bf86b7f6b750364",
+  "pool1": "f634474c91753f7a2d9b5397ac37eaf1d0ab1139327cd58b42e0f6f9ce202eae",
+  "token1": "dd7c4f85d7e607bea4f284cfdf9271a25c974b7e37cd1fb06affce6f5d4744b5"
  },
  "names": {
   "CCIT3274SXMNARKFGDAVM64PKJQ6RQSHODJJ2ADMRDJUKYMWZWCHTRDL": "Demo pool A",

@@ -6,11 +6,13 @@
 <link rel="stylesheet" href="gate.css"></head><body>
 <a class="skip" href="#sheet">Skip to the plan</a>
 <nav><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="14" rx="3" fill="#4a1414"/><rect x=".75" y="18.75" width="30.5" height="12.5" rx="3" fill="#f8fcac" stroke="#4a1414" stroke-width="1.5"/><path d="M8 8v17M16 8v17M24 8v17" stroke="#c94e4e" stroke-width="3" stroke-linecap="round"/></svg>Prova</a>
-<div><a class="nav-app" href="index.html#why">Why upgrades break</a><a class="nav-app" href="index.html#ci">Command line</a></div><button type="button" class="btn small" id="wallet" data-connect>Connect wallet</button></nav>
+<div><a class="nav-app" href="index.html#why">Why upgrades break</a><a class="nav-app" href="index.html#ci">Command line</a></div><button type="button" class="btn small" id="wallet" aria-controls="ways">Sign in to approve</button></nav>
+<div id="ways" hidden><button type="button" data-connect="passkey"><b>Fingerprint or face</b><span>Makes a smart wallet with Passkey Kit. Nothing to install.</span></button><button type="button" data-connect="freighter"><b>Freighter</b><span>Use the wallet you already have, set to Testnet.</span></button></div>
 <p id="walletsay" role="status"></p>
 <main class="app">
 <h1>Rehearse it, approve it, apply it all at once</h1>
 <p class="lead">Contracts that call each other have to change together. Try the plan on live data, let your reviewers repeat it in their own browser, then let the Gate apply exactly that code in one transaction.</p>
+<p class="try"><button type="button" class="btn" id="practise">Try the whole path in a minute</button><span id="practisesay" role="status">You get a Gate, two contracts and a proposal waiting for your approval. Free, on testnet.</span></p>
 <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="plan" aria-controls="tab-plan">Plan an upgrade</button><button type="button" role="tab" data-tab="gate" aria-controls="tab-gate">Proposals</button><button type="button" role="tab" data-tab="new" aria-controls="tab-new">New Gate</button></div>
 <div class="sheet" id="sheet">
 <section id="tab-plan" role="tabpanel">

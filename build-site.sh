@@ -6,8 +6,9 @@ cargo build --profile web --lib --target wasm32-unknown-unknown
 mkdir -p site/engine site/examples
 rm -rf site/chunks
 cp target/wasm32-unknown-unknown/web/prova.wasm site/engine/
-cp fixtures/savings_v2.wasm fixtures/savings_v2_fixed.wasm fixtures/savings_v2_renamed.wasm site/examples/
-cp fixtures/state/savings.json fixtures/state/mainnet-pool.json site/examples/
+cp fixtures/savings_v2.wasm fixtures/savings_v2_fixed.wasm fixtures/savings_v2_renamed.wasm fixtures/vault_v2.wasm site/examples/
+cp fixtures/state/savings.json fixtures/state/mainnet-pool.json fixtures/state/vault.json site/examples/
 cd web
 [ -d node_modules ] || npm ci
+[ -d passkey/node_modules ] || npm ci --prefix passkey
 npm run build

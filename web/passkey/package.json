@@ -1,0 +1,1 @@
+{ "private": true, "type": "module", "dependencies": { "@stellar/stellar-sdk": "16.4.1", "passkey-kit": "0.20.1" } }

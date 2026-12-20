@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id), all = (s, r = document) => [...r.qu
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const short = s => String(s).replace(/\b([CG][A-Z2-7]{4})[A-Z2-7]{47}([A-Z2-7]{4})\b/g, "$1...$2"), h8 = h => (h ? h.slice(0, 8) : "none");
 const names = new Map([[pool.id, "Pool"], ...pool.tokens.map(t => [t.id, t.symbol.replace("variableDebt", "debt ")]), ...Object.entries(demo.names)]);
-const name = id => names.get(id) ?? short(id), isC = s => /^C[A-Z2-7]{55}$/.test(s), bad = f => f.status === "broken" || f.status === "lost";
+const name = id => names.get(id) ?? short(id), isC = s => /^C[A-Z2-7]{55}$/.test(s), bad = f => f.bad ?? (f.status === "broken" || f.status === "lost");
 const hex = async b => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].map(x => x.toString(16).padStart(2, "0")).join("");
 const span = s => (s <= 0 ? "no time" : s < 120 ? `${Math.round(s)} seconds` : s < 7200 ? `${Math.round(s / 60)} minutes` : s < 172800 ? `${Math.round(s / 3600)} hours` : `${Math.round(s / 86400)} days`);
 
@@ -125,8 +125,8 @@ function choose(id) {
   <div class="stitches" aria-label="${p.approvals.length} of ${g.approvals} approvals">${g.reviewers.map(r => `<span class="${p.approvals.includes(r) ? "sewn" : ""}"><i></i>${esc(short(r))}${r === p.proposer ? " proposed" : p.approvals.includes(r) ? " approved" : ""}</span>`).join("")}</div>
   <div id="runout">${run ? result(run.plan, "Run just now in your browser.") + (run.dry ? `<p class="note err">The steps do not run today. ${esc(short(run.dry))}</p>` : `<p>The exact calls in this proposal were run too, and they succeed.</p>`) : ""}</div>
   <div class="acts"><button type="button" class="btn" data-a="run">${run ? "Rehearse again" : "Rehearse it yourself"}</button>${s.closed ? "" : `<button type="button" class="btn small" data-a="approve" ${mine && !did && run && !s.moved ? "" : "disabled"}>Approve</button><button type="button" class="btn small" data-a="apply" ${me && s.ready ? "" : "disabled"}>Apply in one transaction</button><button type="button" class="link" data-a="cancel" ${mine ? "" : "disabled"}>Stop this proposal</button>`}</div>
-  <p class="aside" id="actsay">${s.closed ? "" : s.moved ? "A contract changed since this was proposed, so the Gate will refuse to apply it." : !me ? "Connect a reviewer's wallet to approve. Anyone can rehearse." : !mine ? "Your account is not a reviewer. You can rehearse, and apply once it is ready." : did ? "You approved this." : run ? "" : "Rehearse it first, then approve."}</p>
-  <p class="aside">Report SHA-256 <code>${esc(p.report.slice(0, 16))}...</code>${/^https:\/\//.test(p.link) ? ` <a href="${esc(p.link)}" rel="noopener noreferrer">Open the report</a>` : ""}. It names the report the proposer used. Your own rehearsal does not depend on it.</p>`;
+  <p class="aside" id="actsay">${s.closed ? "" : s.moved ? "A contract changed since this was proposed, so the Gate will refuse to apply it." : !me ? "Sign in as a reviewer to approve. Anyone can rehearse." : !mine ? "Your account is not a reviewer. You can rehearse, and apply once it is ready." : did ? "You approved this." : run ? "" : "Rehearse it first, then approve."}</p>
+  ${/^0+$/.test(p.report) ? "" : `<p class="aside">Report SHA-256 <code>${esc(p.report.slice(0, 16))}...</code>${/^https:\/\//.test(p.link) ? ` <a href="${esc(p.link)}" rel="noopener noreferrer">Open the report</a>` : ""}. It names the report the proposer used. Your own rehearsal does not depend on it.</p>`}`;
 }
 $("proposals").onclick = e => { const b = e.target.closest("[data-p]"); if (b) choose(+b.dataset.p); };
 $("proposal").onclick = async e => {
@@ -140,11 +140,20 @@ $("proposal").onclick = async e => {
   busy(e.target, "actsay", async () => { await (await chainCode()).act(a, me, g, id); await open(g, id); });
 };
 $("openform").onsubmit = e => { e.preventDefault(); open($("gateaddr").value.trim()); };
-async function busy(b, where, work) { const t = b.textContent; b.disabled = true; b.textContent = "Waiting for your wallet"; $(where).textContent = ""; try { await work(); } catch (x) { const n = $(where); if (n) n.textContent = x.message; } finally { b.textContent = t; b.disabled = false; } }
+async function busy(b, where, work) { const t = b.textContent; b.disabled = true; b.textContent = "Waiting for your approval"; $(where).textContent = ""; try { await work(); } catch (x) { const n = $(where); if (n) n.textContent = x.message; } finally { b.textContent = t; b.disabled = false; } }
 
 // Wallet
-all("[data-connect]").forEach(b => (b.onclick = async () => { try { me = await (await chainCode()).connect(); } catch (x) { $("walletsay").textContent = x.message; return; } $("walletsay").textContent = ""; $("wallet").textContent = short(me); if (gate?.proposals.length) choose(at); if (!$("reviewers").value) $("reviewers").value = me; }));
-const needWallet = where => { if (me) return true; $(where).textContent = "Connect a wallet first."; return false; };
+$("wallet").onclick = () => ($("ways").hidden = !$("ways").hidden);
+all("[data-connect]").forEach(b => (b.onclick = async () => { const p = b.dataset.connect === "passkey"; $("ways").hidden = true; $("walletsay").textContent = p ? "Follow your device. The first time also creates the wallet, which takes a few seconds." : "Waiting for Freighter."; try { const c = await chainCode(); me = await (p ? c.connectPasskey() : c.connect()); } catch (x) { $("walletsay").textContent = x.message || "That did not work. Try again."; return; } $("walletsay").textContent = ""; $("wallet").textContent = short(me); if (gate?.proposals.length) choose(at); if (!$("reviewers").value) $("reviewers").value = me; if (wanted) practise(); }));
+let wanted = false;
+async function practise() {
+  if (!me) { wanted = true; $("ways").hidden = false; $("practisesay").textContent = "Choose how you want to approve, at the top of the page."; return; }
+  wanted = false; const b = $("practise"); b.disabled = true;
+  try { const p = await (await chainCode()).practice(me, demo.hash, t => ($("practisesay").textContent = t)); names.set(p.pool, "Practice pool"); names.set(p.token, "Practice token"); $("practisesay").textContent = "Your colleague proposed an upgrade. Rehearse it, approve it, then apply it."; await open(p.gate, 1); $("sheet").scrollIntoView(); }
+  catch (x) { $("practisesay").textContent = x.message; } finally { b.disabled = false; }
+}
+$("practise").onclick = practise;
+const needWallet = where => { if (me) return true; $(where).textContent = "Sign in first, at the top of the page."; return false; };
 
 $("propose").onclick = e => {
   if (!needWallet("proposesay")) return; const id = $("togate").value.trim(), p = plan; if (!isC(id)) return void ($("proposesay").textContent = "Paste the address of the Gate that controls these contracts.");
