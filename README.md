@@ -12,7 +12,7 @@
 > - **An approved upgrade the Gate refused:** [2e59f216](https://stellar.expert/explorer/testnet/tx/2e59f2162197c9f14fc0f42660fe6649bcf86f3921c752b7b9bbc23689d725ed)
 > - **One command, only Node needed:** `npx https://prova-two-rho.vercel.app/prova-cli.tgz last CDCXHEVRVWMRUHFLAPIINXTVD3BWHTZDOP4KFQZGSG72XKCNP2RVPQKU` rehearses the last upgrade of a mainnet contract again
 > - **Check every example without a network:** `./reproduce.sh`
-> - **Stellar tools:** Soroban host, Passkey Kit, Reflector, Stellar RPC, Freighter, SEP-48 and SEP-49. [What each one does](#stellar-pieces-used)
+> - **Stellar tools:** Soroban host, Passkey Kit, Reflector, Stellar RPC, Freighter, SEP-48 and SEP-49. [What each one does](#how-it-uses-stellar)
 
 ![A rehearsal snaps six threads, then a reviewer approves with a fingerprint and two contracts change in one transaction](docs/prova.gif)
 
@@ -104,6 +104,20 @@ prova check --id C... --wasm target/wasm32v1-none/release/my_contract.wasm --htm
 | 0 | No break found in what was rehearsed |
 | 1 | A call that works today would fail or lose data. With `--strict`, also any different answer |
 | 2 | Nothing could be concluded, for example no call could be compared |
+
+## How it uses Stellar
+
+| Piece | What it does here | Where |
+|---|---|---|
+| Soroban host 30 | Runs old and new code side by side, on your machine or in your browser | [src/fork.rs](src/fork.rs) |
+| Stellar RPC | Code, state, events and recent transactions | [src/rpc.rs](src/rpc.rs), [src/calls.rs](src/calls.rs) |
+| A Soroban contract | Approvals, waiting time, code hashes and several upgrades in one transaction | [gate/src/lib.rs](gate/src/lib.rs) |
+| [Passkey Kit](https://github.com/stellar/passkey-kit) | Reviewers approve with a fingerprint, from a smart wallet | [web/passkey/index.js](web/passkey/index.js) |
+| [Reflector](https://reflector.network) | The live price a rehearsal runs on | [demo/vault-v1](demo/vault-v1/src/lib.rs) |
+| Contract specs (SEP-48) | Say which stored field no longer fits, and write the start of a fix | [src/explain.rs](src/explain.rs), [src/fix.rs](src/fix.rs) |
+| Freighter and the JavaScript SDK | Approving with a wallet you already have | [web/chain.js](web/chain.js) |
+
+[SEP-49](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0049.md) is the reason for all of it: it recommends checking storage before an upgrade.
 
 ## What it catches
 
@@ -363,18 +377,6 @@ Everything was built on 20 December 2026, during the hackathon. Commit dates are
 | [`tests`](tests) | Whole rehearsals on saved data |
 | [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md) | How it works, what it protects, how to work on it |
 
-## Stellar pieces used
+## Licence
 
-| Piece | What it does here | Where |
-|---|---|---|
-| Soroban host 30 | Runs old and new code side by side, on your machine or in your browser | [src/fork.rs](src/fork.rs) |
-| Stellar RPC | Code, state, events and recent transactions | [src/rpc.rs](src/rpc.rs), [src/calls.rs](src/calls.rs) |
-| A Soroban contract | Approvals, waiting time, code hashes and several upgrades in one transaction | [gate/src/lib.rs](gate/src/lib.rs) |
-| [Passkey Kit](https://github.com/stellar/passkey-kit) | Reviewers approve with a fingerprint, from a smart wallet | [web/passkey/index.js](web/passkey/index.js) |
-| [Reflector](https://reflector.network) | The live price a rehearsal runs on | [demo/vault-v1](demo/vault-v1/src/lib.rs) |
-| Contract specs (SEP-48) | Say which stored field no longer fits, and write the start of a fix | [src/explain.rs](src/explain.rs), [src/fix.rs](src/fix.rs) |
-| Freighter and the JavaScript SDK | Approving with a wallet you already have | [web/chain.js](web/chain.js) |
-
-[SEP-49](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0049.md) is the reason for all of it: it recommends checking storage before an upgrade.
-
-MIT licensed.
+[MIT](LICENSE).
