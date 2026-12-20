@@ -6,7 +6,7 @@
 
 > **For judges**
 >
-> - **Watch it, touch nothing:** [prova-two-rho.vercel.app/demo.html](https://prova-two-rho.vercel.app/demo.html), under two minutes. Parts marked Live are computed in your browser while you watch.
+> - **Watch it, touch nothing:** [prova-two-rho.vercel.app/demo.html](https://prova-two-rho.vercel.app/demo.html), under two minutes. Parts marked Live are computed in your browser while you watch. There is also [a captioned film](https://prova-two-rho.vercel.app/prova-demo.mp4), without sound.
 > - **Two contracts upgraded in one testnet transaction, approved with a passkey:** [3338517b](https://stellar.expert/explorer/testnet/tx/3338517b03fec868d7181124cb6ca0147797c801391c9860f5e242434ec10cef)
 > - **The same pair without Prova, pool first:** the token's next call [failed on testnet](https://stellar.expert/explorer/testnet/tx/37d3964631f75532fbef07f8ea9cc0a267594cca5727d2c4fe416c7e13469c1e)
 > - **An approved upgrade the Gate refused:** [2e59f216](https://stellar.expert/explorer/testnet/tx/2e59f2162197c9f14fc0f42660fe6649bcf86f3921c752b7b9bbc23689d725ed)
