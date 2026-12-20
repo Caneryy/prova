@@ -78,14 +78,18 @@ New to contracts? Read [the guide without code](docs/GUIDE.md), also [in Turkish
 
 ## What is new here
 
-Comparing two versions of a contract is not our idea, and neither is running a fork. [soroban-upgrades](https://github.com/bielcarpi/soroban-upgrades) and [soroban-upgrade-safeguard](https://github.com/ShippedLabs/soroban-upgrade-safeguard) compare types, and `upgradelab-runner` runs scenarios you write. What we did not find elsewhere on Stellar:
+Comparing two versions of a contract is not our idea, and neither is running a fork. Each way is good at something:
 
-- **The calls come from the ledger.** Prova finds them in recent traffic, in the contract's own functions and in its callers. You do not write scenarios first.
-- **It works in both directions.** What your upgrade breaks, and whose upgrade breaks you.
-- **The moments between linked upgrades are tested,** not only the end.
-- **What was rehearsed is what ships.** The Gate compares the code before and after every step.
+| | Unit tests | A testnet run | Comparing types | Prova |
+|---|---|---|---|---|
+| **Data it runs on** | What you write | What you put there | None, it reads the code | What is on the ledger now |
+| **Where the calls come from** | You | You | None are made | Recent traffic, the contract's functions, its callers |
+| **Contracts that call yours** | If you add them | If they are there too | No | Those that Prova finds or you name |
+| **Somebody else's upgrade** | No | No | No | Yes, against your contract |
+| **The moments between linked upgrades** | If you write them | If you try them | No | Every state on the way |
+| **Best for** | The rules of your own code | Wallets, deployment, the whole app | A fast first look | What your users and neighbours depend on |
 
-**Why not just a testnet run?** Do one, it finds other mistakes. But testnet has only the data and the contracts you put there. The savers from last month, and the token somebody else wrote against your pool, are on mainnet.
+[soroban-upgrades](https://github.com/bielcarpi/soroban-upgrades) and [soroban-upgrade-safeguard](https://github.com/ShippedLabs/soroban-upgrade-safeguard) compare types, and `upgradelab-runner` runs scenarios you write. We found no other Stellar tool that tests somebody else's upgrade against your contract. Keep your tests: Prova does not know what your code is meant to do.
 
 ## How it works
 
