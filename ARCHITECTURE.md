@@ -50,6 +50,10 @@ flowchart LR
 
 `plan.rs` runs every call with all upgrades in place, then again after each step. A call is repeated only if it touches a contract whose code differs at that moment. If the given order breaks calls, it searches other orders, up to 60 states, and says when it stopped early. For a Gate proposal, the end state is reached by making the proposal's own calls on live code, not by swapping code.
 
+## How Watch works
+
+`watch.rs` runs your calls and notes every contract they reach, and adds the contracts whose address you store. It reads their upgrade events from RPC, then runs your calls with the code from before and after each one. An upgrade that broke you counts only while the call still fails with the code of today. It also looks for Gates among the addresses your dependencies store, and runs open proposals before your calls. The test is `a_token_learns_that_the_pool_it_calls_broke_it`.
+
 ## The Gate
 
 | Rule | Error | Test in `gate/src/test.rs` |
