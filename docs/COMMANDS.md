@@ -20,4 +20,4 @@
 
 `prova proposal GATE NUMBER` rehearses a proposal that waits in a Gate, with its exact calls.
 
-The Node command in [INTEGRATE.md](INTEGRATE.md) takes the same options, except `--strict`, `--ledgers` and `--save-state`.
+The Node command in [INTEGRATE.md](INTEGRATE.md) takes the same options, except `--strict`, `--ledgers`, `--save-state`, `--title` and `--markdown`.
