@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Caneryy/prova/actions/workflows/ci.yml/badge.svg)](https://github.com/Caneryy/prova/actions/workflows/ci.yml) [![MIT](https://img.shields.io/badge/licence-MIT-4a1414)](LICENSE) [![Stellar testnet](https://img.shields.io/badge/Gate-Stellar_testnet-c94e4e)](https://stellar.expert/explorer/testnet/contract/CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH)
 
-**Rehearse a Soroban upgrade on real ledger state, let reviewers repeat it, and ship exactly that code in one transaction.**
+**See what a Stellar contract upgrade will break, before you ship it.**
 
 > **For judges**
 >
@@ -18,11 +18,13 @@
 
 <sub>Cut from one run on testnet. The waits are left out; the whole run took 78 seconds. A virtual fingerprint reader signed it.</sub>
 
-## The problem
+## The problem, in one real story
 
-On 19 December 2026 a lending protocol on Stellar mainnet upgraded its pool. The new code no longer had a function that its ten token contracts still called. Two tokens were upgraded in the same ledger. The other eight followed 25 seconds later.
+On 19 December 2026 at 05:10:02 UTC, a lending protocol on Stellar mainnet upgraded its pool. The new code no longer had a function that its ten token contracts still called. Two tokens were upgraded in the same ledger. The other eight followed 25 seconds later. Run on that new pool, 20 of the 157 calls we could find stop working, `total_supply` of every token among them.
 
-Nothing in a normal test run shows this. When you upgrade a Soroban contract, its code changes and its stored data stays, and other contracts keep calling it. Unit tests start from an empty ledger. They cannot tell you whether the new code can read what is already there, or who still needs the function you removed.
+The people who shipped it had no simple way to see this. When you upgrade a Soroban contract, its code changes and its stored data stays, and other contracts keep calling it. Unit tests start from an empty ledger. They cannot tell you whether the new code can read what is already there, or who still needs the function you removed.
+
+We are not saying anyone lost money. [How we worked this out](#what-it-catches).
 
 ## What Prova does
 
