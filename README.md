@@ -238,7 +238,7 @@ Prova knows only the rules you give it with `--keep`. Keep your tests.
 
 ## Why not just a testnet run?
 
-Do one, it finds other mistakes. But testnet has the data you put there, and the contracts you deployed there. The savers from last month, the token somebody else wrote against your pool, and the price feed with 14 decimals are on mainnet. The pool of 19 December is an example: called alone, it works. The break only shows when its real callers are there.
+Do one, it finds other mistakes. But testnet has the data you put there, and the contracts you deployed there. The savers from last month and the token somebody else wrote against your pool are on mainnet. The pool of 19 December is an example: called alone, it works. The break only shows when its real callers are there.
 
 ## How often this happens
 
