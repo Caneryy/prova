@@ -303,10 +303,11 @@ None of this needs an account, a key or money of yours.
 | 2. The transactions | `./txs.sh` | The seven transactions on this page ended as we say | Why each one ended so. Open it in the explorer for that |
 | 3. The code on testnet | `./verify.sh` | The Gate and the demo contracts are built from this source. Needs the Stellar CLI 26.0.0, and a Mac with Apple silicon for the same bytes | That the source is safe |
 | 4. The Gate says no | `./gate-proof.sh` | New keys on testnet: it refuses early, thinly approved, repeated and outdated upgrades, and applies two at once | That there is no other way in. It is not audited |
-| 5. The site | `cd web && npm ci && npm test` | Every page on a desktop and a phone, and a passkey that approves and applies on testnet | Real fingerprint hardware. The test uses a virtual reader |
-| 6. The engine, the Gate, the package | `cargo test`, `cd gate && cargo test`, `node --test npm/test.mjs` | The rules hold, each with a test [named in the architecture](ARCHITECTURE.md#what-each-finding-means) | Contracts unlike the ones we tried |
+| 5. The Gate's tests | `./mutants.sh` | We remove 18 checks from the Gate, one at a time, and a test fails each time | That no rule is missing |
+| 6. The site | `cd web && npm ci && npm test` | Every page on a desktop and a phone, and a passkey that approves and applies on testnet | Real fingerprint hardware. The test uses a virtual reader |
+| 7. The engine, the Gate, the package | `cargo test`, `cd gate && cargo test`, `node --test npm/test.mjs` | The rules hold, each with [a test you can look up by name](docs/TESTS.md) | Contracts unlike the ones we tried |
 
-CI runs 1, 3, 5 and 6 on every push, and 2 every six hours together with the public command.
+CI runs 1, 3, 5, 6 and 7 on every push, and 2 every six hours together with the public command.
 
 ## Limits
 
@@ -372,7 +373,7 @@ Everything was built on 20 December 2026, during the hackathon. Commit dates are
 | [`fixtures`](fixtures) | Their built code, and saved ledger data |
 | [`npm`](npm) | The same engine for Node: command, library and tools for an AI assistant |
 | [`examples`](examples) | Three small programs that CI runs |
-| [`docs`](docs) | [How to integrate](docs/INTEGRATE.md), and a guide without code in three languages |
+| [`docs`](docs) | [How to integrate](docs/INTEGRATE.md), [every option](docs/COMMANDS.md), [every test](docs/TESTS.md), and a guide without code in three languages |
 | [`web`](web), [`site`](site) | Source of the site, and the built site |
 | [`tests`](tests) | Whole rehearsals on saved data |
 | [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md) | How it works, what it protects, how to work on it |
