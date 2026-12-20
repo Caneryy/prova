@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prova report</title>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..700&family=Funnel+Sans:wght@400..700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#17203f;--soft:#56618a;--line:#d5dbee;--wash:#eef1fb;--cut:#b3123f;--hold:#14705f;--move:#9a5b00}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fff;font:400 17px/1.5 "Familjen Grotesk",system-ui,sans-serif}
+:root{--ink:#4a1414;--soft:#6b3a35;--line:#d9dca4;--wash:#f4f7c4;--cut:#b03f3f;--hold:#4a1414;--move:#8a4a30}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fdfee4;font:400 17px/1.5 "Funnel Sans",system-ui,sans-serif}
 main{max-width:1080px;margin:auto;padding:32px 24px 80px}a{color:inherit}:focus-visible{outline:3px solid var(--move);outline-offset:2px}
-h1{font-size:clamp(34px,6vw,64px);line-height:1;letter-spacing:-.03em;font-weight:700;margin:24px 0 12px;max-width:16ch}.cut h1{color:var(--cut)}.hold h1{color:var(--hold)}
+h1,h2{font-family:"Funnel Display",sans-serif}h1{font-size:clamp(34px,6vw,64px);line-height:1;letter-spacing:-.03em;font-weight:700;margin:24px 0 12px;max-width:16ch}.cut h1{color:var(--cut)}.hold h1{color:var(--hold)}
 h2{font-size:24px;margin:44px 0 12px;letter-spacing:-.01em}code{font:500 .86em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
-.sub{color:var(--soft);margin:0}svg{display:block;width:100%;height:auto;margin:28px 0 4px}svg text{font:500 13px "Familjen Grotesk",sans-serif;fill:var(--soft)}
+.sub{color:var(--soft);margin:0}svg{display:block;width:100%;height:auto;margin:28px 0 4px}svg text{font:500 13px "Funnel Sans",sans-serif;fill:var(--soft)}
 article{border-top:1px solid var(--line);padding:18px 0}article h3{margin:0;font-size:19px}article p{margin:6px 0}
-.lanes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}.lanes div{background:var(--wash);padding:10px 14px;border-radius:4px;min-width:0}.lanes div.x{background:#fbe9ef}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}.lanes div{background:var(--wash);padding:10px 14px;border-radius:4px;min-width:0}.lanes div.x{background:#f3d3b8}
 .lanes b{display:block;font-size:14px;color:var(--soft);font-weight:500}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:500}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 24px}dt{color:var(--soft)}dd{margin:0;min-width:0}summary{cursor:pointer;font-weight:600}
 .Loses,.Broken{color:var(--cut)}.Changed{color:var(--move)}.Same{color:var(--hold)}
@@ -22,7 +22,7 @@ const tx=s=>{const m=/^transaction ([0-9a-f]{64})$/.exec(s);return m?(net?`<a hr
 const args=f=>f.args.length?'('+f.args.map(a=>esc(short(a)).slice(0,120)).join(', ')+')':'';
 const bad=f=>f.status==='broken'||f.status==='lost';
 function threads(){const F=[...R.findings].sort((a,b)=>bad(a)-bad(b)),n=F.length;if(!n)return'';g=980/Math.max(n,24),x0=10,w=n*g+20;
- return `<svg viewBox="0 0 1032 190" role="img" aria-label="${n} calls, ${F.filter(bad).length} broken"><text x="0" y="14">Code running now</text><rect x="0" y="22" width="${w}" height="6" fill="#17203f"/><rect x="0" y="162" width="${w}" height="6" fill="#17203f"/><text x="0" y="186">After the upgrade</text>${F.map((f,i)=>{const x=x0+i*g+g/2,c={broken:'#b3123f',lost:'#b3123f',changed:'#9a5b00',inconclusive:'#c9c5da'}[f.status]||'#14705f';
+ return `<svg viewBox="0 0 1032 190" role="img" aria-label="${n} calls, ${F.filter(bad).length} broken"><text x="0" y="14">Code running now</text><rect x="0" y="22" width="${w}" height="6" fill="#4a1414"/><rect x="0" y="162" width="${w}" height="6" fill="#4a1414"/><text x="0" y="186">After the upgrade</text>${F.map((f,i)=>{const x=x0+i*g+g/2,c={broken:'#c94e4e',lost:'#c94e4e',changed:'#e09a7c',inconclusive:'#8f9f86'}[f.status]||'#4a1414';
  return bad(f)?`<path d="M${x} 28V82q0 16 -${g*.3} 18" fill="none" stroke="${c}" stroke-width="3"/><path d="M${x} 162V142" stroke="${c}" stroke-width="3"/>`:`<path d="M${x} 28V162" stroke="${c}" stroke-width="2" ${f.status==='inconclusive'?'stroke-dasharray="3 5"':''}/>`}).join('')}</svg>`}
 const B=R.findings.map((f,i)=>({...f,why:D.causes[i]})),by=s=>B.filter(f=>f.status===s);
 const list=(a)=>a.map(f=>`<article><h3><code>${esc(short(f.contract))}.${esc(f.function)}${args(f)}</code></h3>${f.why?`<p>${esc(f.why)}</p>`:''}<p class="sub">Found by: ${tx(f.source)}</p><div class="lanes"><div><b>Now</b><code>${esc(f.before.slice(0,600))}</code></div><div class="${bad(f)?'x':''}"><b>After the upgrade</b><code>${f.status==='broken'?'Fails':esc(f.after.slice(0,600))}</code></div></div></article>`).join('');

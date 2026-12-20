@@ -10,7 +10,7 @@ Prova copies the live state it needs to your machine, runs real calls on the old
 
 ## Try it
 
-In a browser, with nothing to install: open the site, pick an example or paste a contract address, and run it. The engine is the same Rust code compiled to WebAssembly. It talks to Stellar RPC directly, so there is no server and your file stays on your machine. To serve the site locally:
+In a browser, with nothing to install: open the site, pick an example or paste a contract address, and run it. The engine is the same Rust code compiled to WebAssembly. It talks to Stellar RPC directly, so there is no server and your file stays on your machine. The page is in [`web`](web) and is built by `./build-site.sh`. To serve the site locally:
 
 ```sh
 python3 -m http.server -d site
@@ -56,15 +56,15 @@ LOSES DATA CA746...QYLI.balance: 650000000 is now 0
 
 Prova checks the cause before it says this. It hides the entry from the old code, and reports lost data only if that produces the new answer.
 
-**A contract that depends on yours.** On 19 December 2026 a lending protocol on mainnet upgraded its pool and removed a function that its token contracts still called. Of the 16 tokens we checked, 8 were upgraded in the same ledger and 8 followed 5 ledgers later, about 25 seconds. Prova shows that `total_supply` fails when the new pool meets the old token code.
+**A contract that depends on yours.** On 19 December 2026 a lending protocol on mainnet upgraded its pool and removed a function that its ten token contracts still called. Two tokens were upgraded in the same ledger as the pool. The other eight followed 5 ledgers later, about 25 seconds. Prova shows that `total_supply` fails in all ten when the new pool meets their old code.
 
-We worked the timing out from public code and timestamps. We did not look for failed transactions, and we do not claim anyone lost money.
+We worked the timing out from public upgrade events and code. We did not look for failed transactions, and we do not claim anyone lost money.
 
 ## Why we think it is needed
 
-In about 7 days of mainnet history up to 20 December 2026 we counted at least 71 upgrades that really changed a contract's code. [SEP-49](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0049.md) recommends checking storage consistency before an upgrade. We looked for a tool that does this against live state and did not find one.
+Between 14 and 20 December 2026, 78 mainnet contracts moved to different code. [SEP-49](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0049.md) recommends checking storage consistency before an upgrade. We looked for a tool that does this against live state and did not find one.
 
-In that same sample we found no contract whose own storage became unreadable. The storage example above is our own demo contract.
+We rehearsed each of those 78 upgrades alone, with calls that need no arguments, 578 in all. None broke. The trouble we found sat between contracts, in the pool above. The stored-data examples are our own demo contract. The site lets you open and re-run every one of the 78.
 
 ## How it works
 

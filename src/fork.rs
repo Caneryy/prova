@@ -162,6 +162,25 @@ impl Fork {
         Ok(())
     }
 
+    /// Loads the instances and the code of these contracts in two requests.
+    pub fn prefetch_code(&self, ids: &[ScAddress]) -> Result<(), String> {
+        if self.saved.is_some() {
+            return Ok(());
+        }
+        self.prefetch(&ids.iter().map(instance_key).collect::<Vec<_>>())?;
+        let mut codes = vec![];
+        for id in ids {
+            if let Some((LedgerEntry { data: LedgerEntryData::ContractData(ContractDataEntry { val: ScVal::ContractInstance(i), .. }), .. }, _)) = self.get(&instance_key(id))? {
+                if let ContractExecutable::Wasm(hash) = i.executable {
+                    codes.push(LedgerKey::ContractCode(LedgerKeyContractCode { hash }));
+                }
+            }
+        }
+        codes.sort();
+        codes.dedup();
+        self.prefetch(&codes)
+    }
+
     /// WASM the network runs for this contract now. `None` for built-in asset contracts.
     pub fn live_wasm(&self, id: &ScAddress) -> Result<Option<Vec<u8>>, String> {
         let (entry, _) = self.get(&instance_key(id))?.ok_or(format!("contract {id} not found on this network"))?;

@@ -58,6 +58,8 @@ pub fn rehearse(fork: &Rc<Fork>, c: &Options, say: &dyn Fn(&str), step: &dyn Fn(
         return Err("the new code is not a WASM file".into());
     }
     say("Reading the code that runs now");
+    let ids = std::iter::once(&c.id).chain(&c.dependent).map(|s| address(s)).collect::<Result<Vec<_>, _>>()?;
+    fork.prefetch_code(&ids)?;
     let live = fork.live_wasm(&id)?.ok_or("this is a built-in asset contract, it has no code to upgrade")?;
     let old = c.baseline.clone().unwrap_or(live);
 

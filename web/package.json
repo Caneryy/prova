@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "esbuild main.js --bundle --minify --format=esm --target=es2022 --outfile=../site/app.js --loader:.woff2=file --asset-names=fonts/[name]" },
+  "dependencies": {
+    "@fontsource-variable/funnel-display": "5.3.1",
+    "@fontsource-variable/funnel-sans": "5.3.1",
+    "@fontsource-variable/spline-sans-mono": "5.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

@@ -1,58 +1,95 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prova: try a Soroban upgrade on before you ship it</title>
 <meta name="description" content="Run your new Soroban contract code against the data already on the ledger, in your browser, before you upgrade.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231b2a55'/><path d='M4 10h24M4 22h24' stroke='%238fa5e6' stroke-width='4'/><path d='M10 6v20M22 6v20' stroke='%23fff' stroke-width='2.5' stroke-dasharray='5 3'/></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body>
-<header class="cloth">
- <nav><a class="brand" href="#top">Prova</a><span><a href="#why">Why upgrades break</a><a href="#cli">Command line</a></span></nav>
- <div class="lead" id="top"><h1>Try the new code on before you ship it</h1>
- <p>Upgrading a Soroban contract swaps the code and keeps the stored data. Prova runs real calls on both versions, against the data already on the ledger, and shows which ones come apart.</p></div>
+<meta name="theme-color" content="#b7dabb">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='14' rx='3' fill='%234a1414'/><rect y='19' width='32' height='13' rx='3' fill='%23f8fcac' stroke='%234a1414'/><path d='M8 8v17M16 8v17M24 8v17' stroke='%23c94e4e' stroke-width='3' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="app.css"></head><body>
+<a class="skip" href="#bench">Skip to the rehearsal</a>
+<nav><a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="14" rx="3" fill="#4a1414"/><rect x=".75" y="18.75" width="30.5" height="12.5" rx="3" fill="#f8fcac" stroke="#4a1414" stroke-width="1.5"/><path d="M8 8v17M16 8v17M24 8v17" stroke="#c94e4e" stroke-width="3" stroke-linecap="round"/></svg>Prova</a>
+<div><a href="#why">Why upgrades break</a><a href="#mainnet">On mainnet</a><a href="#ci">Command line</a></div><a class="btn small" href="#bench">Rehearse yours</a></nav>
 
- <form id="bench">
+<header id="top">
+ <canvas id="scene" aria-hidden="true"></canvas>
+ <div id="stage"></div>
+ <div class="say">
+  <h1>Try the new code on before you ship it</h1>
+  <p class="lead">An upgrade swaps a Soroban contract's code and keeps its stored data. Prova runs real calls on both versions and shows which threads snap.</p>
+  <div id="result" aria-live="polite"><h2 id="verdict"></h2><p id="note"></p><div id="ticks" role="group" aria-label="Rehearsed calls"></div><div id="call"></div><p id="save"></p></div>
+ </div>
+ <form id="bench" autocomplete="off">
   <div class="pick" role="group" aria-label="Choose what to rehearse"><button type="button" data-x="field">Add a field</button><button type="button" data-x="rename">Rename a key</button><button type="button" data-x="safe">Add it safely</button><button type="button" data-x="pool">A mainnet pool</button><button type="button" data-x="own">Your contract</button></div>
-  <div class="piece top">
-   <b id="oldname">Code running now</b>
-   <label class="grow"><span>Contract address</span><input id="addr" spellcheck="false" autocomplete="off" placeholder="C..."></label>
-   <label><span>Network</span><select id="net"><option>mainnet</option><option>testnet</option></select></label>
-  </div>
-  <div class="gap"><svg id="seam" role="group" aria-label="Calls rehearsed"></svg><p id="idle"></p></div>
-  <div class="piece bottom">
-   <b>New code</b>
-   <div class="grow" id="codes"><label class="drop" id="drop"><input type="file" id="file" accept=".wasm"><span id="fname">Choose or drop a .wasm file</span></label><label class="check" id="lastbox"><input type="checkbox" id="last"><span>Use its last upgrade instead</span></label></div>
-   <button id="go">Run the rehearsal</button>
+  <div class="fields">
+   <label class="addr"><span id="oldname">Code running now</span><input id="addr" spellcheck="false" placeholder="Contract address, C..."></label>
+   <label class="net"><span>Network</span><select id="net"><option>mainnet</option><option>testnet</option></select></label>
+   <div class="new"><span>New code</span><div><label id="drop"><input type="file" id="file" accept=".wasm"><b id="fname">Choose a .wasm file</b></label><label id="lastbox"><input type="checkbox" id="last">Use its last upgrade</label></div></div>
+   <button class="btn" id="go">Run the rehearsal</button>
   </div>
  </form>
-
- <section id="result" aria-live="polite"><div><h2 id="verdict"></h2><p id="note"></p><p id="save"></p></div><div id="call"></div></section>
 </header>
 
 <main>
-<section id="why" class="two"><h2>Unit tests start from an empty ledger</h2><div>
-<p>Add one field to a struct and every test passes, because the tests write the new shape before they read it. Accounts stored last month do not have that field. The contract reads them, fails, and their owners cannot see or withdraw their balance.</p>
-<p>Rename a storage key and it is quieter. Nothing fails. The new code looks under the new name, finds nothing, and reports a balance of zero.</p></div></section>
+<section id="why" class="field">
+ <div class="words"><h2>Your tests never meet last month's data</h2>
+ <p>A unit test writes the new shape, then reads the new shape. It passes. People who saved last month are stored in the old one.</p>
+ <p>Change the struct. The stored saver cannot change with it.</p>
+ <p class="aside">This panel is a model. The examples above run the real contracts.</p></div>
+ <div class="board" id="fit">
+  <div class="code"><code><i>pub struct</i> Saver {</code>
+   <button type="button" aria-pressed="true" data-f="balance"><code>balance: <i>i128</i>,</code></button>
+   <button type="button" aria-pressed="true" data-f="since"><code>since: <i>u64</i>,</code></button>
+   <button type="button" aria-pressed="false" data-f="tier"><code>tier: <i>u32</i>,</code></button>
+   <code>}</code></div>
+  <div class="mould" aria-hidden="true"><div class="slots"></div><div class="record"><div data-f="balance"><small>balance</small>650000000</div><div data-f="since"><small>since</small>20 November</div></div></div>
+  <div class="outcome"><p><span>Unit test</span><b class="ok">Passes</b></p><p><span>Saver stored before the upgrade</span><b id="fitsay"></b></p></div>
+ </div>
+</section>
 
-<section class="two"><h2>Seven days on mainnet</h2><div>
-<p>We read the upgrade events of the week before 20 December 2026. <strong>71 contracts</strong> moved to different code, and <strong>44</strong> of those changed the shape of a declared type.</p>
-<p>On 19 December a lending protocol removed a function from its pool. Its tokens still called that function to work out total supply. Of the 16 tokens we checked, 8 were upgraded in the same ledger and 8 followed about 25 seconds later. In between, the new pool ran with old tokens, and that pairing fails. It is the “mainnet pool” example above.</p>
-<p class="small">We worked this out from public code and timestamps. We did not look for failed transactions, and we are not saying anyone lost money.</p></div></section>
+<section class="rename">
+ <div class="words"><h2>The quiet kind loses balances without an error</h2>
+ <p>Rename a storage key and every call still succeeds. The new code looks under the new name, finds nothing, and answers zero.</p></div>
+ <div class="rack" id="rack">
+  <label>The new code looks under <span><code>Key::</code><input id="key" value="Member" maxlength="12" spellcheck="false" aria-label="Storage key name"></span></label>
+  <div class="tags" aria-hidden="true"><div class="tag" id="stored"><i></i><small>Stored on the ledger</small><b>Saver</b><em>650000000</em></div><svg viewBox="0 0 200 60" preserveAspectRatio="none"><path id="wire" d="M0 30H200"/></svg><div class="tag blank" id="asked"><i></i><small>Asked for</small><b>Member</b><em></em></div></div>
+  <p class="reads"><code>balance()</code> answers <output id="zero">0</output><span id="alarm"></span></p>
+ </div>
+</section>
 
-<section class="two"><h2>Which calls it runs</h2><div><dl>
-<dt>Functions without arguments</dt><dd>Read from the contract itself.</dd>
-<dt>Recent transactions</dt><dd>Replayed with their real arguments, including those that reach your contract through another one.</dd>
-<dt>Functions that take an address</dt><dd>Called with addresses that used the contract recently.</dd>
-<dt>Contracts that depend on yours</dt><dd>Found in those transactions, or named by you.</dd>
-<dt>Your migration step</dt><dd>Run first, if you name one.</dd></dl></div></section>
+<section id="mainnet">
+ <div class="words wide"><h2>On 19 December, eight tokens spent 25 seconds with a pool they no longer fit</h2>
+ <p>A lending protocol on mainnet removed one function from its pool. Its ten tokens called that function to work out their total supply. Two were upgraded together with the pool. Eight followed five ledgers later.</p></div>
+ <div class="seam"><div id="grid" role="img" aria-label="Ten tokens across eight ledgers. Eight of them do not fit the pool from ledger 66073128 to 66073132."></div>
+  <div class="scrub"><button type="button" class="btn small" id="play">Play it back</button><input type="range" id="led" min="0" max="7" step="1" value="3" aria-label="Ledger"><output id="clock"></output></div></div>
+ <div class="proof"><p>We ran the new pool with each old token: <code>total_supply</code> failed in all ten. The timing comes from public upgrade events. We did not look for failed transactions, and we are not saying anyone lost money.</p>
+ <ul><li><a href="https://stellar.expert/explorer/public/tx/0cbddd5f9c9fff1d79fe7e0cb92408f995dc94e7d2d436604b84c8c68c1b296a">The pool and two tokens, 05:10:02 UTC</a></li><li><a href="https://stellar.expert/explorer/public/tx/c72293357b6076fa60fbcf7f9dc3e41d8cb54adb4c7f411cf421f518c0e64512">The other eight, 05:10:27 UTC</a></li><li><button type="button" data-x="pool" class="link">Rehearse it yourself</button></li></ul></div>
+</section>
 
-<section id="cli" class="two"><h2>Stop the merge, not the users</h2><div>
-<p>The same engine is a command line tool and a GitHub Action. It exits with an error when a call breaks or loses data.</p>
-<pre>cargo install --path .
+<section id="week">
+ <div class="words wide"><h2>We tried on a whole week of mainnet upgrades</h2><p id="weeksay"></p></div>
+ <div id="days"></div>
+ <p id="swatch" aria-live="polite">Pick a swatch to see the upgrade.</p>
+</section>
 
-prova check --id C... --wasm my_contract.wasm
-prova last C...</pre>
-<p>It needs no wallet and never writes to the network. <code>prova last</code> finds a contract's most recent upgrade and rehearses it again.</p></div></section>
+<section id="ci">
+ <div class="words"><h2>Then let it guard the merge</h2>
+ <p>The same engine is a command and a GitHub Action. It exits with an error when a call breaks or loses data, and says which stored entry is to blame.</p>
+ <p>No wallet, no keys. It never writes to the network.</p></div>
+ <div class="term"><div class="bar"><code>prova check --id CA746... --wasm savings_v2.wasm</code><button type="button" id="copy">Copy install</button></div>
+<pre><b class="bad">6 calls would break</b>
+CA746...QYLI on testnet
+7 calls compared: 6 broken, 1 same
 
-<section class="two"><h2>What it cannot tell you</h2><div>
-<p>Prova never says an upgrade is safe. It tests the calls it can find, on today's data, with signatures assumed valid. Every report lists the functions it did not reach.</p></div></section>
+  <b class="bad">BREAKS</b> CA746...QYLI.balance
+         The stored entry Saver(GATT3...KZYZ)
+         was written as the old Saver: it has no tier.
+         was: 650000000
+
+<b>Not covered</b>
+  2 of 4 functions were not exercised: save, upgrade.</pre>
+ <div class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8 8l8 8M16 8l-8 8"/></svg><span><b>Upgrade rehearsal</b> Exit code 1, merge blocked</span></div></div>
+</section>
+
+<section class="honest"><h2>Prova will never tell you an upgrade is safe</h2>
+ <div><p>It tests the calls it can find, on today's data, with signatures assumed valid. Every report lists the functions it did not reach.</p><a class="btn" href="#bench">Rehearse your contract</a></div></section>
 </main>
-<script src="app.js"></script></body></html>
+<footer><span>Prova is Turkish for a fitting, and for a rehearsal.</span><span>Built for Build Your Bridge on Stellar. MIT licensed.</span></footer>
+<script type="module" src="app.js"></script></body></html>
