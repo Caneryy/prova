@@ -1,6 +1,6 @@
 {
   "name": "prova-cli",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Rehearse a Soroban contract upgrade on real ledger data before you ship it. No Rust needed.",
   "type": "module",
   "bin": { "prova": "cli.js" },
