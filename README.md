@@ -26,17 +26,17 @@ The people who shipped it had no simple way to see this. When you upgrade a Soro
 
 We are not saying anyone lost money. [How we worked this out](#what-it-catches).
 
-## What Prova does
+## What you can do with it
 
-It copies the live state it needs to your machine, runs real calls on the old and the new code, and shows which ones break and why. Then it ships several contracts in one transaction, exactly as they were rehearsed. Rehearsing needs no wallet and sends nothing to the network.
-
-| Part | What it does |
-|---|---|
-| `prova check` | Rehearses one upgrade and, for some breaks, writes Rust to start the fix from |
-| `prova plan` | Rehearses several linked upgrades and every state on the way. Says whether they can go one by one |
-| [Gate](gate/src/lib.rs) | A Soroban contract that applies an approved plan in one transaction, or not at all. Testnet only, not audited |
-| `prova proposal` | Rehearses a proposal waiting in a Gate, using its exact calls |
-| [The site](site) | All of this in a browser, with a fingerprint or Freighter for approving |
+| You want to | Prova | What you are spared | Where |
+|---|---|---|---|
+| **Know what breaks** before you upgrade | Runs calls on the old and the new code, on the data that is on the ledger now | Finding out from your users | [engine](src/rehearse.rs) |
+| **Know why**, and where to start | Names the stored entry that no longer fits, and for some breaks writes the first Rust of the fix | Reading raw host errors | [explain](src/explain.rs), [fix](src/fix.rs) |
+| **Catch what does not fail** | Finds lost data, prices read with the wrong decimals and calls that stop asking for a signature | Balances that quietly read as zero | [what it catches](#what-it-catches) |
+| **Upgrade contracts that call each other** | Tries every state on the way and says whether any order works | 25 seconds like the ones above | [plan](src/plan.rs) |
+| **Ship exactly what was reviewed** | The Gate, a Soroban contract, applies every step in one transaction, or none. Testnet only, not audited | Approving one thing and shipping another | [Gate](gate/src/lib.rs) |
+| **Check it without trusting us** | Every reviewer repeats the rehearsal in their own browser. No wallet, no server | Believing a report somebody sent you | [the site](site) |
+| **Stop a bad upgrade in CI**, or ask an AI assistant to look | One command that ends with an error, a GitHub Action, and tools that can rehearse but never sign | Remembering to check | [docs/INTEGRATE.md](docs/INTEGRATE.md) |
 
 ```mermaid
 flowchart LR
@@ -49,7 +49,18 @@ flowchart LR
 
 New to contracts? [The guide without code](docs/GUIDE.md), also [in Turkish](docs/GUIDE.tr.md) and [in Spanish](docs/GUIDE.es.md).
 
-[ARCHITECTURE.md](ARCHITECTURE.md) explains each part, the rules of the Gate, and the test behind every rule.
+## With and without it
+
+Two pairs of the same demo contracts on testnet, a pool and a token that calls it. Both got the same new pool code on 20 December 2026.
+
+| | The ordinary way | With Prova |
+|---|---|---|
+| **Before shipping** | The pool's own calls work, so nothing looks wrong | The rehearsal shows that the token's `total_supply` would break if the pool goes first |
+| **Shipping** | The pool is upgraded alone | Both are upgraded in one transaction, approved with a passkey |
+| **The token's next call** | **Fails:** `trying to invoke non-existent contract function` | Works |
+| **Transaction** | [`37d39646`](https://stellar.expert/explorer/testnet/tx/37d3964631f75532fbef07f8ea9cc0a267594cca5727d2c4fe416c7e13469c1e). The [same call](https://stellar.expert/explorer/testnet/tx/3ef69ba1d443ef97ae30474cfc598b8832ae282632435f896bb769a06cc2e6ad) had worked just before | [`3338517b`](https://stellar.expert/explorer/testnet/tx/3338517b03fec868d7181124cb6ca0147797c801391c9860f5e242434ec10cef) |
+
+We broke the first pair on purpose. It shows what the mistake looks like on the ledger, not a loss that happened to somebody.
 
 ## Who it is for
 
