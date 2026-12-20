@@ -1,6 +1,6 @@
 [package]
 name = "prova"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2021"
 description = "Rehearse a Soroban contract upgrade against real ledger state before you ship it"
 license = "MIT"

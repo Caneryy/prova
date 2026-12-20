@@ -2,7 +2,7 @@
 
 Newest first. All dates are 2026.
 
-## 20 December
+## 0.3.0, 20 December
 
 **Added**
 

@@ -3,8 +3,8 @@
 Rehearse a Soroban contract upgrade on real ledger data before you ship it. This is the same engine as the [Prova site](https://prova-two-rho.vercel.app), compiled to WebAssembly. It needs Node 20 or newer and nothing else. It reads the network and never writes to it.
 
 ```sh
-npx https://prova-two-rho.vercel.app/prova-cli.tgz last CDCXHEVRVWMRUHFLAPIINXTVD3BWHTZDOP4KFQZGSG72XKCNP2RVPQKU
-npx https://prova-two-rho.vercel.app/prova-cli.tgz check --id C... --wasm new.wasm --keep total_supply
+npx prova-cli last CDCXHEVRVWMRUHFLAPIINXTVD3BWHTZDOP4KFQZGSG72XKCNP2RVPQKU
+npx prova-cli check --id C... --wasm new.wasm --keep total_supply
 ```
 
 From code:
@@ -20,7 +20,7 @@ console.log(r.report.summary.verdict, r.exit); // 0 no break found, 1 something 
 For an AI assistant, over the Model Context Protocol:
 
 ```json
-{ "mcpServers": { "prova": { "command": "npx", "args": ["-y", "https://prova-two-rho.vercel.app/prova-cli.tgz", "mcp"] } } }
+{ "mcpServers": { "prova": { "command": "npx", "args": ["-y", "prova-cli", "mcp"] } } }
 ```
 
 The assistant can rehearse. It cannot approve, sign or apply anything.
