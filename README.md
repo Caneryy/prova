@@ -203,13 +203,15 @@ prova proposal CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH 2 --netw
 
 For a struct that changed shape or a storage key that was removed, Prova writes the Rust that reads old entries: the old struct, the conversion, and a loader that falls back to the old key. It leaves a `todo!()` where only you can choose a value. [`demo/v2-suggested`](demo/v2-suggested/src) is the broken demo with that output pasted in and one `todo!()` filled. It passes the rehearsal. The loader assumes persistent storage.
 
-## Why we think it is needed
+## What is new here
 
-Between 14 December 2026 and 05:09 UTC on the 19th, 78 mainnet contracts moved to different code. [SEP-49](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0049.md) recommends checking storage consistency before an upgrade. The tools we found cover parts of it, see [the comparison](#next-to-other-tools).
+Comparing two versions of a contract is not our idea, and neither is running a fork. What we did not find elsewhere on Stellar:
 
-We rehearsed each of those 78 upgrades alone, with calls that need no arguments, 578 in all. 515 gave the same answer, 16 worked again, 3 changed, and 44 could not be compared. None broke. The pool above was upgraded 45 seconds after this list ends and is not in it. Its trouble sits between contracts, so it only shows when the tokens are rehearsed with it. The stored-data examples are our own demo contract. The site lets you open and re-run every one of the 78. We could also compare 408 functions that ask for a signature, in 77 of these contracts. All of them still ask after the upgrade.
+- **The calls come from the ledger.** Prova finds them in recent traffic, in the contract's own functions and in the contracts that call it. You do not write scenarios first.
+- **The moments between linked upgrades are tested**, not only the end.
+- **What was rehearsed is what ships.** The Gate compares the code hash before and after every step.
 
-## Next to other tools
+### Next to other tools
 
 | Tool | What it does | What Prova adds |
 |---|---|---|
@@ -218,7 +220,17 @@ We rehearsed each of those 78 upgrades alone, with calls that need no arguments,
 | [soroban-upgrades](https://github.com/bielcarpi/soroban-upgrades), [soroban-upgrade-safeguard](https://github.com/ShippedLabs/soroban-upgrade-safeguard) | Compare two WASM files and their types. The second can also check stored entries you sample | Runs the calls, on live state |
 | `upgradelab-runner` | Runs scenarios and invariants you write, with state you set up | Live state, linked contracts, every state on the way |
 
-Prova does not know your business rules. Keep your tests.
+Prova knows only the rules you give it with `--keep`. Keep your tests.
+
+## Why not just a testnet run?
+
+Do one, it finds other mistakes. But testnet has the data you put there, and the contracts you deployed there. The savers from last month, the token somebody else wrote against your pool, and the price feed with 14 decimals are on mainnet. The pool of 19 December is an example: called alone, it works. The break only shows when its real callers are there.
+
+## How often this happens
+
+Between 14 December 2026 and 05:09 UTC on the 19th, 78 mainnet contracts moved to different code. [SEP-49](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0049.md) recommends checking storage consistency before an upgrade. The tools we found cover parts of it, see [the comparison](#next-to-other-tools).
+
+We rehearsed each of those 78 upgrades alone, with calls that need no arguments, 578 in all. 515 gave the same answer, 16 worked again, 3 changed, and 44 could not be compared. None broke. The pool above was upgraded 45 seconds after this list ends and is not in it. Its trouble sits between contracts, so it only shows when the tokens are rehearsed with it. The stored-data examples are our own demo contract. The site lets you open and re-run every one of the 78. We could also compare 408 functions that ask for a signature, in 77 of these contracts. All of them still ask after the upgrade.
 
 ## How it works
 
