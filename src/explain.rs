@@ -17,6 +17,8 @@ pub enum Cause {
     MissingFunction { contract: String, function: String },
     /// The contract returned one of its own error codes.
     ContractError { message: String },
+    /// The answer moved by a whole power of ten, which is what a wrong number of decimals does.
+    Scaled { zeros: u32, larger: bool },
     Other { message: String },
 }
 
@@ -288,4 +290,23 @@ mod tests {
         ];
         assert!(matches!(from_events(&events, "x"), Cause::MissingFunction { function, .. } if function == "price"));
     }
+}
+
+/// Both answers are numbers and one is the other with zeros added or dropped.
+pub fn scaled(before: &ScVal, after: &ScVal) -> Option<Cause> {
+    let n = |v: &ScVal| match v {
+        ScVal::I128(p) => Some(i128::from(p).unsigned_abs()),
+        ScVal::U128(p) => Some(u128::from(p)),
+        ScVal::U64(n) => Some(*n as u128),
+        ScVal::I64(n) => Some(n.unsigned_abs() as u128),
+        _ => None,
+    };
+    let (a, b) = (n(before)? as f64, n(after)? as f64);
+    // Small numbers reach a power of ten by chance.
+    if a < 1000.0 || b < 1000.0 {
+        return None;
+    }
+    let power = (b / a).log10();
+    let zeros = power.round();
+    ((power - zeros).abs() < 0.002 && zeros.abs() >= 2.0).then_some(Cause::Scaled { zeros: zeros.abs() as u32, larger: zeros > 0.0 })
 }

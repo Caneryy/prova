@@ -1,0 +1,65 @@
+{
+  "after_upgrade": [],
+  "archived": 0,
+  "assumed": [],
+  "contract": "CCULPXUJ74ULOOM6WCKQCDHY5DPYOCGGMIWOXMK2ALE2PKYNL5A2UFZP",
+  "data_entries": 2,
+  "dependents": [],
+  "findings": [
+    {
+      "after": "500000000000",
+      "args": [],
+      "before": "500000000000",
+      "cause": null,
+      "contract": "CCULPXUJ74ULOOM6WCKQCDHY5DPYOCGGMIWOXMK2ALE2PKYNL5A2UFZP",
+      "function": "collateral",
+      "source": "argument-free function",
+      "status": "same",
+      "why": null
+    },
+    {
+      "after": "591063129770250000",
+      "args": [],
+      "before": "59106312977",
+      "cause": {
+        "kind": "scaled",
+        "larger": true,
+        "zeros": 7
+      },
+      "contract": "CCULPXUJ74ULOOM6WCKQCDHY5DPYOCGGMIWOXMK2ALE2PKYNL5A2UFZP",
+      "function": "collateral_value",
+      "source": "argument-free function",
+      "status": "changed",
+      "why": "The answer has 7 extra zeros. The new code probably reads a number with the wrong decimals."
+    }
+  ],
+  "fixes": [],
+  "functions_total": 3,
+  "ledger": 6348902,
+  "network": "testnet",
+  "new_hash": "879f6dc95c431e5d5b8d4fa81b8aefb0f61ee4077a5844979e2a6cb9aab5e179",
+  "old_hash": "4551c15ef6a57530a9b37cbe9211731ef787195f4bd800ae78ccf17f09b5e739",
+  "rehearsed_at": 1797768166,
+  "removed_functions": [],
+  "replay_truncated": false,
+  "replayed": 0,
+  "setup_error": null,
+  "stale_entries": [],
+  "strict": false,
+  "summary": {
+    "failed": true,
+    "not_covered": [
+      "1 of 3 functions were not exercised: upgrade.",
+      "No real transactions were replayed.",
+      "Only entries these calls read were checked, not everything the contract has stored.",
+      "Replays run on today's state with signatures assumed valid. Who may call what is not tested."
+    ],
+    "verdict": "1 call would be off by a power of ten"
+  },
+  "title": "Reading a Reflector price with the wrong decimals",
+  "transactions_seen": 0,
+  "type_changes": [],
+  "untested": [
+    "upgrade"
+  ]
+}

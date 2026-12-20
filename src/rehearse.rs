@@ -191,7 +191,7 @@ pub fn compare(
     let stale = |keys: &[LedgerKey]| types.iter().flat_map(|(id, so, sn)| explain::stale_entries(fork, id, keys, so, sn)).collect::<Vec<_>>();
     let (status, cause) = match (&a.result, &b.result) {
         (Ok(x), Ok(y)) if x == y => (Status::Same, None),
-        (Ok(_), Ok(_)) => {
+        (Ok(x), Ok(y)) => {
             // The old code read an entry the new code cannot look up. It is lost data only if
             // hiding that entry from the old code gives the new answer. Otherwise something else changed too.
             let mut cause = None;
@@ -205,7 +205,7 @@ pub fn compare(
                 }
             }
             let same = !hidden.is_empty() && fork.run_without(before, std::slice::from_ref(&call), hidden)?.result == b.result;
-            (if same { Status::Lost } else { Status::Changed }, cause)
+            (if same { Status::Lost } else { Status::Changed }, cause.or_else(|| explain::scaled(x, y)))
         }
         (Err(_), Err(_)) => (Status::Inconclusive, None),
         (Err(_), Ok(_)) => (Status::Fixed, None),

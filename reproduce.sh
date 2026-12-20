@@ -27,6 +27,8 @@ plan() { # expected exit code, name, options
   if [ $got = "$want" ]; then echo "-- as expected (exit $got)"; else echo "-- UNEXPECTED exit $got, wanted $want"; fail=1; fi
 }
 expect 0 "The broken version with the fix Prova suggested" $savings --id CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI --wasm fixtures/savings_v2_suggested.wasm $SAVERS
+[ "${1:-}" = --live ] && vault="--network testnet" || vault="--state fixtures/state/vault.json"
+expect 1 "A vault reads Reflector with the wrong decimals, and no call fails" $vault --id CCULPXUJ74ULOOM6WCKQCDHY5DPYOCGGMIWOXMK2ALE2PKYNL5A2UFZP --wasm fixtures/vault_v2.wasm
 [ "${1:-}" = --live ] && where="" || where="--state fixtures/state/mainnet-plan.json"
 plan 1 "Mainnet pool and ten tokens, one at a time" $(cat fixtures/state/mainnet-plan.args) $where
 plan 0 "The same eleven upgrades in one transaction" $(cat fixtures/state/mainnet-plan.args) $where --atomic

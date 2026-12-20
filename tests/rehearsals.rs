@@ -113,3 +113,11 @@ fn the_mainnet_plan_has_no_safe_order() {
     assert_eq!((r.upgrades.len(), r.answer, r.searched_all), (11, Answer::OneTransaction, true));
     assert_eq!(r.stages.iter().map(|s| s.broken.len()).collect::<Vec<_>>(), [20, 18, 16, 14, 12, 10, 8, 6, 4, 2]);
 }
+
+#[test]
+fn a_misread_reflector_price_fails_though_no_call_does() {
+    let o = Options { id: "CCULPXUJ74ULOOM6WCKQCDHY5DPYOCGGMIWOXMK2ALE2PKYNL5A2UFZP".into(), new: include_bytes!("../fixtures/vault_v2.wasm").to_vec(), ..Default::default() };
+    let r = rehearse(&Fork::load(include_str!("../fixtures/state/vault.json")).unwrap(), &o, &|_| {}, &|_, _, _| {}).unwrap().0;
+    assert_eq!((r.count(Status::Broken), r.count(Status::Changed), r.exit_code()), (0, 1, 1));
+    assert!(r.verdict().contains("power of ten"));
+}

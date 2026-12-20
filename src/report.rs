@@ -14,6 +14,13 @@ pub enum Status {
     Inconclusive,
 }
 
+impl Finding {
+    /// Something a person has to look at before this ships.
+    pub fn bad(&self) -> bool {
+        matches!(self.status, Status::Broken | Status::Lost) || matches!((self.status, &self.cause), (Status::Changed, Some(Cause::Scaled { .. })))
+    }
+}
+
 #[derive(Serialize, Clone)]
 pub struct Finding {
     pub contract: String,
@@ -83,6 +90,9 @@ impl Cause {
             Cause::RemovedCase { entry, type_name, case, .. } => format!("The stored entry {entry} uses {type_name}::{case}, which the new code no longer has."),
             Cause::MissingFunction { contract, function } => format!("{} no longer has the function {function}.", short(contract)),
             Cause::ContractError { message } => format!("The new code stopped with {message}."),
+            Cause::Scaled { zeros, larger } => {
+                format!("The answer has {zeros} {} zeros. The new code probably reads a number with the wrong decimals.", if *larger { "extra" } else { "fewer" })
+            }
             Cause::Other { message } => format!("{message}."),
         }
     }
@@ -94,7 +104,7 @@ impl Report {
     }
 
     fn fails(&self, f: &Finding) -> bool {
-        matches!(f.status, Status::Broken | Status::Lost) || (self.strict && f.status == Status::Changed)
+        f.bad() || (self.strict && f.status == Status::Changed)
     }
 
     pub fn failed(&self) -> bool {
@@ -125,6 +135,8 @@ impl Report {
             format!("{} would break", calls(b))
         } else if l > 0 {
             format!("{} would lose data", calls(l))
+        } else if self.findings.iter().any(Finding::bad) {
+            format!("{} would be off by a power of ten", calls(self.findings.iter().filter(|f| f.bad()).count()))
         } else if self.strict && c > 0 {
             format!("{} would answer differently", calls(c))
         } else if self.empty() {

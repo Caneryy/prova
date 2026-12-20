@@ -5,6 +5,7 @@
     {
       "after": "4000000",
       "args": [],
+      "bad": false,
       "before": "4000000",
       "cause": null,
       "contract": "CDLDUCHY6YMK6PHDUUWXU3OKFEA6AT5YWOEYZSFNLY7JQDPX526EPJTX",
@@ -16,6 +17,7 @@
     {
       "after": "CDLDUCHY6YMK6PHDUUWXU3OKFEA6AT5YWOEYZSFNLY7JQDPX526EPJTX",
       "args": [],
+      "bad": false,
       "before": "CDLDUCHY6YMK6PHDUUWXU3OKFEA6AT5YWOEYZSFNLY7JQDPX526EPJTX",
       "cause": null,
       "contract": "CABL4F4HG4MBCW6UW2QIEG3MJXFHKJ3E6VGPKVNJ5MBMVTD5RZQ72VEC",
@@ -27,6 +29,7 @@
     {
       "after": "4200000",
       "args": [],
+      "bad": false,
       "before": "4200000",
       "cause": null,
       "contract": "CABL4F4HG4MBCW6UW2QIEG3MJXFHKJ3E6VGPKVNJ5MBMVTD5RZQ72VEC",
@@ -46,6 +49,7 @@
         {
           "after": "Error(WasmVm, MissingValue)",
           "args": [],
+          "bad": true,
           "before": "4200000",
           "cause": {
             "contract": "CDLDUCHY6YMK6PHDUUWXU3OKFEA6AT5YWOEYZSFNLY7JQDPX526EPJTX",
@@ -66,7 +70,7 @@
     "failed": true,
     "verdict": "Upgrade them in one transaction"
   },
-  "title": "Demo pool and token",
+  "title": "",
   "upgrades": [
     {
       "contract": "CDLDUCHY6YMK6PHDUUWXU3OKFEA6AT5YWOEYZSFNLY7JQDPX526EPJTX",

@@ -105,6 +105,7 @@ impl PlanReport {
         let why = |out: &mut serde_json::Value, f: &[Finding]| {
             for (f, o) in f.iter().zip(out.as_array_mut().unwrap()) {
                 o["why"] = f.cause.as_ref().map(|c| c.text()).into();
+                o["bad"] = f.bad().into();
             }
         };
         why(&mut v["findings"], &self.findings);
@@ -122,8 +123,8 @@ impl PlanReport {
                 s += &format!("    {}.{}: {}\n", f.contract, f.function, f.cause.as_ref().map(|c| c.text()).unwrap_or_default());
             }
         }
-        let bad: Vec<_> = self.findings.iter().filter(|f| matches!(f.status, Status::Broken | Status::Lost)).collect();
-        s += &format!("\n  With all upgrades in place: {}\n", if bad.is_empty() { "nothing breaks".into() } else { format!("{} calls break or lose data", bad.len()) });
+        let bad: Vec<_> = self.findings.iter().filter(|f| f.bad()).collect();
+        s += &format!("\n  With all upgrades in place: {}\n", if bad.is_empty() { "nothing breaks".into() } else { format!("{} calls break, lose data or come out wrong", bad.len()) });
         for f in bad {
             s += &format!("    {}.{}: {}\n", f.contract, f.function, f.cause.as_ref().map(|c| c.text()).unwrap_or_default());
         }
@@ -221,7 +222,7 @@ pub fn rehearse_plan(fork: &Rc<Fork>, o: &PlanOptions, say: &dyn Fn(&str), step:
                     f
                 }
             };
-            if matches!(f.status, Status::Broken | Status::Lost) {
+            if f.bad() {
                 out.push(f);
                 if first_only {
                     break;
@@ -237,7 +238,7 @@ pub fn rehearse_plan(fork: &Rc<Fork>, o: &PlanOptions, say: &dyn Fn(&str), step:
         stages.push(Stage { contract: o.upgrades[i - 1].id.clone(), broken: breaks(&(0..i).collect(), false)? });
     }
     let name = |v: &[usize]| v.iter().map(|i| o.upgrades[*i].id.clone()).collect::<Vec<_>>();
-    let together_ok = !findings.iter().any(|f| matches!(f.status, Status::Broken | Status::Lost));
+    let together_ok = !findings.iter().any(|f| f.bad());
     let (mut order, mut searched_all) = (None, true);
     let answer = if findings.iter().all(|f| f.status == Status::Inconclusive) {
         Answer::Nothing

@@ -18,6 +18,8 @@ const examples = {
     note: "The storage key is now Member instead of Saver. Nothing fails, and every balance reads as zero." },
   safe: { job: { ...demo, title: "The same change, with old savers converted" }, wasm: "savings_v2_fixed", report: "new-field-fixed", cloth: "Converts old savers",
     note: "Same new field, but savers stored by the old version are converted when they are first read." },
+  price: { job: { id: "CCULPXUJ74ULOOM6WCKQCDHY5DPYOCGGMIWOXMK2ALE2PKYNL5A2UFZP", network: "testnet", state: "vault", replay: 0, title: "Reading a Reflector price with the wrong decimals" }, wasm: "vault_v2", report: "price", cloth: "Adds a loan limit",
+    note: "A demo vault on testnet, priced by Reflector's live feed. The new version reads 7 decimals where Reflector sends 14." },
   pool: { job: { id: pool.id, network: "mainnet", state: "mainnet-pool", title: "A lending pool and its ten tokens, 19 December 2026", replay: 0, baseline: pool.old, hash: pool.new,
       dependent: pool.tokens.map(t => t.id), assume: pool.tokens.map(t => `${t.id}=${t.old}`) }, report: "mainnet-pool", cloth: "Pool of 19 December",
     note: "The pool itself holds. All ten tokens still call a function it dropped." },
@@ -25,7 +27,6 @@ const examples = {
 
 let now = "field", worker, calls = [], groups = [], code = null, page = null, cloth;
 const words = { broken: "breaks", lost: "loses data", changed: "answers differently", same: "holds", fixed: "works again", inconclusive: "already fails today" };
-const bad = c => c.status === "broken" || c.status === "lost";
 
 try { cloth = new Fitting($("scene"), $("stage"), { calm, pick: i => show(i) }); window.prova = cloth; } catch (e) { console.error("No WebGL, so the cloth is not drawn.", e); }
 
@@ -51,7 +52,7 @@ function show(i) {
 }
 function say(text, tone = "", note = "", save = "") { $("verdict").innerHTML = text ? `<span>${esc(text)}</span>` : ""; $("verdict").className = tone; $("note").textContent = note; $("save").innerHTML = save; }
 function finish(v, how, href) {
-  const b = groups.findIndex(c => c.status === "broken"), l = groups.findIndex(c => c.status === "lost");
+  const b = groups.findIndex(c => c.status === "broken"), l = groups.findIndex(c => c.status === "lost" || (c.status === "changed" && c.why?.startsWith("The answer has")));
   say(v.verdict, v.failed ? (b < 0 && l >= 0 ? "warn" : "bad") : "", [examples[now]?.note, how].filter(Boolean).join(" "), `<a href="${href}" ${href.startsWith("blob:") ? 'target="_blank"' : ""}>Open the full report</a>`);
   ticks(); show(Math.max(b, l, 0)); cloth?.release();
 }
