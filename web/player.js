@@ -61,27 +61,29 @@ const scenes = [
   {
     id: "happened", name: "It happened", kind: "recorded", source: "Stellar mainnet, 19 December 2026",
     links: [["The pool and two tokens", tx("public", "0cbddd5f9c9fff1d79fe7e0cb92408f995dc94e7d2d436604b84c8c68c1b296a")], ["The other eight", tx("public", "c72293357b6076fa60fbcf7f9dc3e41d8cb54adb4c7f411cf421f518c0e64512")]],
-    cap: ["On 19 December, a lending pool on Stellar mainnet was upgraded.", "The new code was missing one function, and ten token contracts still called it.", "Two of the tokens were upgraded in the same ledger. The other eight followed 25 seconds later."],
+    cap: ["This is Prova. It shows developers on Stellar what a contract upgrade will break, before they ship it.", "On 19 December, a lending pool on mainnet was upgraded.", "The new code was missing one function, and ten token contracts still called it.", "Two of the tokens were upgraded in the same ledger. The other eight followed 25 seconds later."],
     html: w => loom(w) + side(`<p class="clock"></p><p class="count"></p><p class="small">The timing comes from public upgrade events. We are not saying anyone lost money.</p>`),
     tick(el, t, at) {
-      const up = t > at[0] + 2.4, torn = at[1] + 2.2, s = Math.round(part(t, at[2] + 1, at[2] + 5.2) * 25), fixed = s >= 25;
-      on(el, "newpool", up); on(el, "nofn", t > at[1] + 0.4); put(el.querySelector(".hash"), "code " + h8(up ? pool.new : pool.old));
+      if (t > at[1]) begin("pool"); // ready by the time its scene starts
+      const up = t > at[1] + 2, torn = at[2] + 2.2, s = Math.round(part(t, at[3] + 1, at[3] + 5.2) * 25), fixed = s >= 25;
+      on(el, "newpool", up); on(el, "nofn", t > at[2] + 0.4); put(el.querySelector(".hash"), "code " + h8(up ? pool.new : pool.old));
       threads(el, i => { const first = pool.tokens[i].ledger === pool.ledger; return !up ? "on" : first ? "new" : fixed ? "new" : t > torn + i * 0.07 ? "cut" : "on"; });
       put(el.querySelector(".clock"), up ? `05:10:${String(2 + s).padStart(2, "0")} UTC` : "05:09:57 UTC");
       const c = el.querySelector(".count"); put(c, !up ? "Everything works" : fixed ? "All ten work again" : t > torn ? "8 tokens call a missing function" : "The pool changes"); on(c, "red", up && !fixed && t > torn);
     },
   },
   {
-    id: "rehearse", name: "Rehearse", kind: "live", job: "pool", need: 10, source: "Real contracts and mainnet data from 19 December, run in this browser",
-    cap: ["We built Prova to find this before the upgrade. It loads the contracts and their stored data into the browser.", "Then it runs 157 calls on the old code and on the new code.", "Twenty calls that worked before now fail, two in each token."],
+    id: "rehearse", name: "Rehearse", kind: "live", job: "pool", need: 10, source: "The contracts of 19 December on mainnet data saved a day later, run in this browser",
+    cap: ["Here Prova rehearses that upgrade. It loads the contracts and their stored data into the browser.", "Then it runs 157 calls on the old code and on the new code.", "Twenty calls that worked before now fail, two in each token."],
     html: w => loom(w) + side(`<p class="big"><b class="n">0</b> <span class="of"></span></p><p class="count"></p><div class="vs"></div><p class="small took"></p>`),
     tick(el, t, at) {
-      const r = begin("pool"), total = r.total ?? 157, k = Math.min(r.calls.length, Math.floor(part(t, at[1], at[2] + 0.6) * total)), seen = r.calls.slice(0, k), end = r.done && k >= total;
+      const r = begin("pool"); if (t > at[1]) begin("price");
+      const total = r.total ?? 157, k = Math.min(r.calls.length, Math.floor(part(t, at[1] - 3, at[2] + 0.6) * total)), seen = r.calls.slice(0, k), end = r.done && k >= total;
       on(el, "newpool", true); on(el, "nofn", true); put(el.querySelector(".hash"), "code " + h8(pool.new));
       const broke = new Set(seen.filter(c => c.status === "broken").map(c => c.contract)), met = new Set(seen.map(c => c.contract));
       threads(el, i => { const id = pool.tokens[i].id; return broke.has(id) ? "cut" : met.has(id) ? "on" : "none"; });
       put(el.querySelector(".n"), String(k)); put(el.querySelector(".of"), `of ${total} calls compared`);
-      const b = seen.filter(c => c.status === "broken").length, c = el.querySelector(".count"); put(c, b ? `${b} ${b === 1 ? "call breaks" : "calls break"}` : "No break yet"); on(c, "red", b);
+      const b = seen.filter(c => c.status === "broken").length, c = el.querySelector(".count"); put(c, b ? `${b} ${b === 1 ? "call breaks" : "calls break"}` : k ? "No break yet" : "Loading 11 contracts"); on(c, "red", b);
       const x = seen.find(c => c.status === "broken"), v = el.querySelector(".vs");
       if (x && v.was !== x.contract) { v.was = x.contract; v.innerHTML = `<code>kUSDC.${esc(x.function)}()</code><p><span>Old code</span><b>${esc(x.before)}</b></p><p><span>New code</span><b class="red">fails</b></p><small>The pool no longer has the function this token calls.</small>`; }
       put(el.querySelector(".took"), end && r.live ? `The engine needed ${(r.ms / 1000).toFixed(1)} seconds for all of them. No wallet, no server.` : "");
@@ -92,8 +94,8 @@ const scenes = [
     cap: ["An upgrade can also give a wrong answer without failing.", "This demo vault takes its price from Reflector, and the new version gets the decimals wrong.", "Every call succeeds, but the vault now values 50,000 lumens at 59 billion dollars, instead of about 5,900."],
     html: () => `<div class="money"><p class="q">What are 50,000 XLM worth?</p><div class="row"><span>Old code</span><b class="m0"></b></div><div class="row"><span>New code</span><b class="m1"></b></div></div>` + side(`<p class="count"></p><p class="why"></p><p class="small">No call failed. A test with a made-up price would pass.</p>`),
     tick(el, t, at) {
-      const r = begin("price"), x = r.calls.find(c => c.function === "collateral_value"), usd = v => "$" + (Number(v) / 1e7).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      on(el, "a", t > at[1]); on(el, "b", t > at[2]); on(el, "c", t > at[2] + 1.6); if (!x) return;
+      begin("plan"); const r = begin("price"), x = r.calls.find(c => c.function === "collateral_value"), usd = v => "$" + (Number(v) / 1e7).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      on(el, "a", t > 0.8); on(el, "b", t > at[1] + 3.2); on(el, "c", t > at[2] + 0.4); if (!x) return;
       put(el.querySelector(".m0"), usd(x.before)); put(el.querySelector(".m1"), usd(x.after));
       const c = el.querySelector(".count"); on(c, "red", true); put(c, "7 zeros too many"); put(el.querySelector(".why"), "Reflector sends prices with 14 decimals. The new code reads 7.");
     },
@@ -112,7 +114,7 @@ const scenes = [
     id: "gate", name: "Gate", kind: "recorded", source: "Stellar testnet, 20 December 2026", links: [["The Gate", `https://stellar.expert/explorer/testnet/contract/${run.gate}`]],
     cap: ["We wrote a contract for that, called the Gate. It is on testnet, and it has not been audited.", "Here, a smaller pool and its token are waiting for an upgrade.", "The reviewer runs the rehearsal again before approving, and signs with a fingerprint passkey.", "Both contracts change in one transaction. If the code has changed since the review, the Gate refuses."],
     html: () => receipt() + side(`<p class="count good now"></p><p class="small">Passkey Kit holds the reviewer's wallet. A virtual fingerprint reader signed this recording. You can do it with your own finger.</p>`),
-    tick(el, t, at) { el.querySelectorAll(".receipt li").forEach((x, i) => on(x, "in", t > [at[1] + 0.4, at[2], at[2] + 2.8, at[3], at[3] + 0.8][i])); on(el.querySelector(".no"), "in", t > at[3] + 2.4); if (t > at[3] + 1) check(el.querySelector(".now")); },
+    tick(el, t, at) { el.querySelectorAll(".receipt li").forEach((x, i) => on(x, "in", t > [0.3, at[1] + 0.2, at[2], at[2] + 2.8, at[3]][i])); on(el.querySelector(".codes2"), "now", t > at[3] + 0.6); on(el.querySelector(".alone"), "in", t > 1 && t < at[3]); on(el.querySelector(".refused"), "in", t > at[3] + 2.4); if (t > at[3] + 1) check(el.querySelector(".side .now")); },
   },
   {
     id: "yours", name: "Yours", kind: "", source: "",

@@ -121,6 +121,9 @@ impl PlanReport {
 
     pub fn text(&self) -> String {
         let mut s = format!("{}\n{} upgrades, {} calls, {} at ledger {}\n", self.verdict(), self.upgrades.len(), self.findings.len(), self.network, self.ledger);
+        if self.atomic {
+            s += "\n  In one transaction nobody can call a contract between two steps. One at a time, this would happen:\n";
+        }
         for (i, g) in self.stages.iter().enumerate() {
             s += &format!("\n  After step {} ({}): {}\n", i + 1, g.contract, if g.broken.is_empty() { "nothing breaks".into() } else { format!("{} calls break", g.broken.len()) });
             for f in g.broken.iter().take(6) {

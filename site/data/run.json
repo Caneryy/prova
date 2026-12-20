@@ -34,10 +34,22 @@
    "ledger": 6349456,
    "at": "2026-12-20T12:48:56.000Z",
    "ok": false
+  },
+  "before": {
+   "hash": "3ef69ba1d443ef97ae30474cfc598b8832ae282632435f896bb769a06cc2e6ad",
+   "ok": true
+  },
+  "alone": {
+   "hash": "37d3964631f75532fbef07f8ea9cc0a267594cca5727d2c4fe416c7e13469c1e",
+   "ok": false
   }
  },
  "keys": [
   "AAAABgAAAAF7/QW/2L1D+blkOWI20uEOfyPTqXsMg0r5pO6Jo4BT3gAAABQAAAAB",
   "AAAABgAAAAEJkLiWjKVQXygKf3ymzTZEejjU+PqH/Pgb4Aujg+OM5gAAABQAAAAB"
- ]
+ ],
+ "alone": {
+  "pool": "CBHUV2ABQ6IOXNCGHQ4YE24TMOGKJ3VAHRSOQH37CS54RNNPWU5MG7XC",
+  "token": "CAF3VD62X54LWVKDKIYWROP7JSZ5ZYXEGM3GMGMN2RHY5O4IR4XNCBQT"
+ }
 }

@@ -6,8 +6,9 @@
 
 > **For judges**
 >
-> - **Watch it, touch nothing:** [prova-two-rho.vercel.app/demo.html](https://prova-two-rho.vercel.app/demo.html), a minute and a half. Parts marked Live are computed in your browser while you watch.
+> - **Watch it, touch nothing:** [prova-two-rho.vercel.app/demo.html](https://prova-two-rho.vercel.app/demo.html), under two minutes. Parts marked Live are computed in your browser while you watch.
 > - **Two contracts upgraded in one testnet transaction, approved with a passkey:** [3338517b](https://stellar.expert/explorer/testnet/tx/3338517b03fec868d7181124cb6ca0147797c801391c9860f5e242434ec10cef)
+> - **The same pair without Prova, pool first:** the token's next call [failed on testnet](https://stellar.expert/explorer/testnet/tx/37d3964631f75532fbef07f8ea9cc0a267594cca5727d2c4fe416c7e13469c1e)
 > - **An approved upgrade the Gate refused:** [2e59f216](https://stellar.expert/explorer/testnet/tx/2e59f2162197c9f14fc0f42660fe6649bcf86f3921c752b7b9bbc23689d725ed)
 > - **Check every example without a network:** `./reproduce.sh`
 > - **Stellar tools:** Soroban host, Passkey Kit, Reflector, Stellar RPC, Freighter, SEP-48 and SEP-49. [What each one does](#stellar-pieces-used)
@@ -161,13 +162,14 @@ The report hash in a proposal names the report the proposer used. It does not pr
 
 | What happened | Result | Transaction |
 |---|---|---|
+| The ordinary way: a pool upgraded alone, then a call to its token. The [same call](https://stellar.expert/explorer/testnet/tx/3ef69ba1d443ef97ae30474cfc598b8832ae282632435f896bb769a06cc2e6ad) worked just before | **Failed**, `trying to invoke non-existent contract function` | [37d39646](https://stellar.expert/explorer/testnet/tx/37d3964631f75532fbef07f8ea9cc0a267594cca5727d2c4fe416c7e13469c1e) |
 | A pool and its token upgraded together | Applied | [7aa99f11](https://stellar.expert/explorer/testnet/tx/7aa99f116f5f7a6a500f48d3431e2e4fa5b78c8edeff6a26263c2a3ef2f90e9a) |
 | Two upgrades proposed | Open | [fb05a85f](https://stellar.expert/explorer/testnet/tx/fb05a85f8bf5e4ee7026a695732e60af06c28290c387ee4043c8a68af724599b) |
 | Approved from a Passkey Kit wallet, after a rehearsal in the browser | Approved | [7af79455](https://stellar.expert/explorer/testnet/tx/7af794559c935b05f9a500d83ce70283be5c2444adf0873294be6358c669b201) |
 | Both upgrades of that proposal | Applied | [3338517b](https://stellar.expert/explorer/testnet/tx/3338517b03fec868d7181124cb6ca0147797c801391c9860f5e242434ec10cef) |
 | An approved upgrade, after the contract had moved to other code | **Failed, error 9 `CodeMoved`** | [2e59f216](https://stellar.expert/explorer/testnet/tx/2e59f2162197c9f14fc0f42660fe6649bcf86f3921c752b7b9bbc23689d725ed) |
 
-`./txs.sh` reads all five back from the network and checks the results. [Gate CAUXY...TMYH](https://stellar.expert/explorer/testnet/contract/CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH) has a proposal open. Rehearse it yourself:
+`./txs.sh` reads them back from the network and checks the results. [Gate CAUXY...TMYH](https://stellar.expert/explorer/testnet/contract/CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH) has a proposal open. Rehearse it yourself:
 
 ```sh
 prova proposal CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH 2 --network testnet
@@ -179,9 +181,9 @@ For a struct that changed shape or a storage key that was removed, Prova writes 
 
 ## Why we think it is needed
 
-Between 14 and 20 December 2026, 78 mainnet contracts moved to different code. [SEP-49](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0049.md) recommends checking storage consistency before an upgrade. The tools we found cover parts of it, see [the comparison](#next-to-other-tools).
+Between 14 December 2026 and 05:09 UTC on the 19th, 78 mainnet contracts moved to different code. [SEP-49](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0049.md) recommends checking storage consistency before an upgrade. The tools we found cover parts of it, see [the comparison](#next-to-other-tools).
 
-We rehearsed each of those 78 upgrades alone, with calls that need no arguments, 578 in all. None broke. The trouble we found sat between contracts, in the pool above. The stored-data examples are our own demo contract. The site lets you open and re-run every one of the 78. We could also compare 408 functions that ask for a signature, in 77 of these contracts. All of them still ask after the upgrade.
+We rehearsed each of those 78 upgrades alone, with calls that need no arguments, 578 in all. 515 gave the same answer, 16 worked again, 3 changed, and 44 could not be compared. None broke. The pool above was upgraded 45 seconds after this list ends and is not in it. Its trouble sits between contracts, so it only shows when the tokens are rehearsed with it. The stored-data examples are our own demo contract. The site lets you open and re-run every one of the 78. We could also compare 408 functions that ask for a signature, in 77 of these contracts. All of them still ask after the upgrade.
 
 ## Next to other tools
 

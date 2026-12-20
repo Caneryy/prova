@@ -30,7 +30,7 @@
 
 <main>
 <section id="watch">
- <div class="words wide"><h2>The whole thing in a minute and a half</h2><p>It plays by itself. What says Live is computed in your browser as you watch. What says Recorded links to the transaction.</p></div>
+ <div class="words wide"><h2>The whole thing in under two minutes</h2><p>It plays by itself. What says Live is computed in your browser as you watch. What says Recorded links to the transaction.</p></div>
  <div id="demo"></div>
  <p><a class="more flat" href="demo.html">Open the demo on its own page</a></p>
 </section>
@@ -75,7 +75,8 @@
  <ol class="path"><li><h3>Rehearse the plan</h3><p>All contracts at once, on live data. You see which calls break after each step.</p></li><li><h3>Let reviewers repeat it</h3><p>The proposal lives on the ledger and names exact code. Each reviewer runs it in their own browser before approving.</p></li><li><h3>Apply it in one go</h3><p>After the waiting time, every step runs in one transaction. If a contract's code has moved since, the Gate refuses.</p></li></ol>
  <div class="proofs"><div id="receipt"></div>
  <div class="words"><h3>Two contracts, one transaction</h3><p>A reviewer rehearsed this proposal in a browser and approved it with a fingerprint through Passkey Kit. Both contracts changed together.</p>
- <h3>And one that was refused</h3><p>This upgrade had its approval. Then the contract moved to other code, so the Gate would not apply it.</p><p class="aside">Both are on testnet. A virtual fingerprint reader signed the recorded run.</p></div></div>
+ <h3>The same pair without it</h3><p>We upgraded the pool of a second pair alone. The token's next call failed on the ledger, as the rehearsal says it would.</p>
+ <h3>And one that was refused</h3><p>This upgrade had its approval. Then the contract moved to other code, so the Gate would not apply it.</p><p class="aside">All of it is on testnet, with demo contracts. A virtual fingerprint reader signed the recorded run.</p></div></div>
  <p><a class="btn" href="gate.html#plan">Try a plan</a> <a class="more" href="gate.html?gate=CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH&proposal=2">Open a live proposal</a></p>
 </section>
 
@@ -93,7 +94,8 @@
  <div class="term"><div class="bar"><code>prova check --id CA746... --wasm savings_v2.wasm</code><button type="button" id="copy">Copy install</button></div>
 <pre><b class="bad">6 calls would break</b>
 CA746...QYLI on testnet
-7 calls compared: 6 broken, 1 same
+7 calls compared: 6 broken, 0 losing data,
+0 unguarded, 0 changed, 1 same
 
   <b class="bad">BREAKS</b> CA746...QYLI.balance
          The stored entry Saver(GATT3...KZYZ)
@@ -101,7 +103,7 @@ CA746...QYLI on testnet
          was: 650000000
 
 <b>Not covered</b>
-  2 of 4 functions were not exercised: save, upgrade.</pre>
+  1 of 4 functions were not exercised: upgrade.</pre>
  <div class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M8 8l8 8M16 8l-8 8"/></svg><span><b>Upgrade rehearsal</b> Exit code 1, merge blocked</span></div></div>
 </section>
 
@@ -117,7 +119,7 @@ CA746...QYLI on testnet
 
 <section id="compare">
  <div class="words wide"><h2>Where it fits next to what you already do</h2><p>Keep your tests and your testnet run. This covers the part they do not.</p></div>
- <div class="scroll"><table class="versus"><thead><tr><td></td><th scope="col">Unit tests</th><th scope="col">Fork tests you write</th><th scope="col">Comparing two WASM files</th><th scope="col">Prova</th></tr></thead><tbody>
+ <div class="scroll"><table class="versus" id="versus"><thead><tr><td></td><th scope="col">Unit tests</th><th scope="col">Fork tests you write</th><th scope="col">Comparing two WASM files</th><th scope="col">Prova</th></tr></thead><tbody>
  <tr><th scope="row">Meets data that is already stored</th><td>No</td><td>Yes</td><td>Some tools sample it</td><td>Yes</td></tr>
  <tr><th scope="row">Finds the calls for you</th><td>No</td><td>No</td><td>Does not run calls</td><td>Yes, those it can find</td></tr>
  <tr><th scope="row">Tries every moment between linked upgrades</th><td>No</td><td>If you write each one</td><td>No</td><td>Yes</td></tr>

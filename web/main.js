@@ -131,6 +131,7 @@ $("drop").ondragover = e => { e.preventDefault(); if (now === "own") $("drop").c
 $("drop").ondrop = e => { e.preventDefault(); $("drop").classList.remove("over"); if (now === "own") load(e.dataTransfer.files[0]); };
 const at = e => { const b = e.target.closest?.("#ticks button"); if (b) show(+b.dataset.i); }; for (const n of ["click", "focusin", "mouseover"]) $("ticks").addEventListener(n, at);
 for (const a of all('a[href="#bench"]')) a.addEventListener("click", e => { e.preventDefault(); $("top").scrollIntoView(); pick("own"); $("addr").focus({ preventScroll: true }); });
+{ const heads = [...document.querySelectorAll("#versus thead th")]; const name = () => document.querySelectorAll("#versus tbody tr").forEach(r => [...r.querySelectorAll("td")].forEach((d, i) => (d.dataset.c = heads[i].textContent))); name(); for (const h of heads) new MutationObserver(name).observe(h, { childList: true, characterData: true, subtree: true }); }
 $("receipt").innerHTML = receipt(true); window.demo = mount($("demo"));
 const bar = () => document.querySelector("nav").classList.toggle("on", scrollY > 40); addEventListener("scroll", bar, { passive: true }); bar();
 
@@ -169,7 +170,7 @@ if (!calm) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disc
 const kind = u => (u.broken || u.lost ? "broken" : u.changed ? "changed" : u.calls && u.calls > u.inconclusive ? "" : "none");
 const days = Map.groupBy ? Map.groupBy(week, u => u.at.slice(0, 10)) : week.reduce((m, u) => m.set(u.at.slice(0, 10), [...(m.get(u.at.slice(0, 10)) ?? []), u]), new Map());
 const total = week.reduce((n, u) => n + (u.calls || 0), 0), broke = week.filter(u => kind(u) === "broken").length;
-$("weeksay").innerHTML = `<p>${week.length} contracts moved to different code between 14 and 20 December 2026. We rehearsed each one alone, ${total} calls in all, and ${broke || "none"} broke. The trouble on the 19th sat between contracts. It only showed once we rehearsed the pool together with its tokens.</p><p>We also compared who has to sign. We could compare 408 functions that ask for a signature, in 77 of these contracts. All of them still ask after the upgrade.<br><span class="aside">These runs used calls without arguments, on the data of 20 December.</span></p>`;
+$("weeksay").innerHTML = `<p>${week.length} contracts moved to different code between 14 December 2026 and the early morning of the 19th. We rehearsed each one alone, ${total} calls in all. None broke, and ${week.reduce((n, u) => n + u.inconclusive, 0)} could not be compared. The pool above was upgraded 45 seconds after this list ends. It is not in it, and its trouble only shows when its tokens are rehearsed with it.</p><p>We also compared who has to sign. We could compare 408 functions that ask for a signature, in 77 of these contracts. All of them still ask after the upgrade.<br><span class="aside">These runs used calls without arguments, on the data of 20 December.</span></p>`;
 $("days").innerHTML = [...days].map(([d, us]) => `<div class="day"><div>${us.map(u => `<button type="button" class="${kind(u)}" data-u="${week.indexOf(u)}" aria-label="Contract ${esc(short(u.id))}, upgraded ${d}"></button>`).join("")}</div><span>${+d.slice(8)} December</span></div>`).join("");
 let chosen;
 function swatch(i) {
