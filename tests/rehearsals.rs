@@ -72,12 +72,16 @@ fn the_suggested_fix_holds() {
     let broken = savings(include_bytes!("../fixtures/savings_v2.wasm"));
     let pasted = include_str!("../demo/v2-suggested/src/suggested.rs");
     let body = broken.fixes[0].replace("todo!(\"choose a value for entries stored before this upgrade\")", "0").replace("fn load_saver", "pub fn load_saver");
-    assert!(pasted.ends_with(&body), "the pasted code is no longer what Prova suggests");
+    // cargo fmt lays the pasted file out again, so only the code is compared.
+    let code = |t: &str| t.chars().filter(|c| !c.is_whitespace() && *c != ',').collect::<String>();
+    assert!(code(pasted).ends_with(&code(&body)), "the pasted code is no longer what Prova suggests");
     let r = savings(include_bytes!("../fixtures/savings_v2_suggested.wasm"));
     assert_eq!((r.count(Status::Same), r.exit_code()), (r.findings.len(), 0));
 }
 
-fn plan(state: &str, upgrades: Vec<(&str, Option<Vec<u8>>, Vec<u8>)>) -> PlanReport {
+type Step<'a> = (&'a str, Option<Vec<u8>>, Vec<u8>);
+
+fn plan(state: &str, upgrades: Vec<Step>) -> PlanReport {
     let o = PlanOptions { upgrades: upgrades.into_iter().map(|(id, old, new)| Upgrade { id: id.into(), old, new }).collect(), ..Default::default() };
     rehearse_plan(&Fork::load(state).unwrap(), &o, &|_| {}, &|_, _, _| {}).unwrap()
 }

@@ -39,11 +39,7 @@ pub fn recent(fork: &Fork, id: &ScAddress, ledgers: u32, limit: usize) -> Result
     if let Some(s) = &fork.saved {
         for r in &s.replays {
             let args = r.args.iter().map(|a| ScVal::from_xdr_base64(a, Limits::none())).collect::<Result<_, _>>();
-            let call = Call {
-                contract: r.contract.parse().map_err(|_| "bad contract in saved state")?,
-                function: r.function.clone(),
-                args: args.map_err(|e| e.to_string())?,
-            };
+            let call = Call { contract: r.contract.parse().map_err(|_| "bad contract in saved state")?, function: r.function.clone(), args: args.map_err(|e| e.to_string())? };
             found.replays.push(Replay { call, tx: r.tx.clone() });
         }
         found.transactions_seen = s.transactions_seen;
@@ -65,11 +61,14 @@ pub fn recent(fork: &Fork, id: &ScAddress, ledgers: u32, limit: usize) -> Result
     let mut pages = 0;
     while end > stop && hashes.len() < limit * 6 && pages < 60 {
         let start = end.saturating_sub(2000).max(stop);
-        let r = fork.rpc.call("getEvents", json!({
-            "startLedger": start, "endLedger": end,
-            "filters": [{"type": "contract", "contractIds": [id.to_string()]}],
-            "pagination": {"limit": 1000}
-        }))?;
+        let r = fork.rpc.call(
+            "getEvents",
+            json!({
+                "startLedger": start, "endLedger": end,
+                "filters": [{"type": "contract", "contractIds": [id.to_string()]}],
+                "pagination": {"limit": 1000}
+            }),
+        )?;
         pages += 1;
         for e in r["events"].as_array().into_iter().flatten().rev() {
             let h = e["txHash"].as_str().unwrap_or("").to_string();
@@ -160,14 +159,16 @@ pub fn last_upgrade(fork: &Fork, id: &ScAddress) -> Result<(String, String, Stri
     let mut end = fork.ledger.sequence_number;
     while end > oldest {
         let start = end.saturating_sub(9000).max(oldest);
-        let r = fork.rpc.call("getEvents", json!({
-            "startLedger": start, "endLedger": end,
-            "filters": [{"type": "system", "contractIds": [id.to_string()]}],
-            "pagination": {"limit": 1000}
-        }))?;
+        let r = fork.rpc.call(
+            "getEvents",
+            json!({
+                "startLedger": start, "endLedger": end,
+                "filters": [{"type": "system", "contractIds": [id.to_string()]}],
+                "pagination": {"limit": 1000}
+            }),
+        )?;
         for e in r["events"].as_array().into_iter().flatten().rev() {
-            let topics: Vec<ScVal> = e["topic"].as_array().into_iter().flatten()
-                .filter_map(|t| ScVal::from_xdr_base64(t.as_str()?, Limits::none()).ok()).collect();
+            let topics: Vec<ScVal> = e["topic"].as_array().into_iter().flatten().filter_map(|t| ScVal::from_xdr_base64(t.as_str()?, Limits::none()).ok()).collect();
             let [ScVal::Symbol(name), a, b] = &topics[..] else { continue };
             if name.to_string() != "executable_update" {
                 continue;

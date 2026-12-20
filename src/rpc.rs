@@ -43,13 +43,8 @@ impl Rpc {
             let r = self.call("getLedgerEntries", json!({ "keys": b64 }))?;
             let mut found = std::collections::HashMap::new();
             for e in r["entries"].as_array().into_iter().flatten() {
-                let data = LedgerEntryData::from_xdr_base64(e["xdr"].as_str().unwrap_or(""), Limits::none())
-                    .map_err(|e| format!("bad ledger entry: {e}"))?;
-                let entry = LedgerEntry {
-                    last_modified_ledger_seq: e["lastModifiedLedgerSeq"].as_u64().unwrap_or(0) as u32,
-                    data,
-                    ext: LedgerEntryExt::V0,
-                };
+                let data = LedgerEntryData::from_xdr_base64(e["xdr"].as_str().unwrap_or(""), Limits::none()).map_err(|e| format!("bad ledger entry: {e}"))?;
+                let entry = LedgerEntry { last_modified_ledger_seq: e["lastModifiedLedgerSeq"].as_u64().unwrap_or(0) as u32, data, ext: LedgerEntryExt::V0 };
                 let live = e["liveUntilLedgerSeq"].as_u64().map(|x| x as u32);
                 found.insert(e["key"].as_str().unwrap_or("").to_string(), (entry, live));
             }

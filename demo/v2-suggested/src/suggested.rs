@@ -12,11 +12,7 @@ pub struct SaverV1 {
 
 impl From<SaverV1> for Saver {
     fn from(old: SaverV1) -> Self {
-        Saver {
-            balance: old.balance,
-            since: old.since,
-            tier: 0,
-        }
+        Saver { balance: old.balance, since: old.since, tier: 0 }
     }
 }
 

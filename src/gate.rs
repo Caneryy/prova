@@ -136,11 +136,7 @@ pub fn plan(fork: &Rc<Fork>, p: &Proposal) -> Result<(crate::plan::PlanOptions, 
     }
     let moved = p.steps.iter().any(|s| s.before.is_some() && s.before != s.live);
     let calls: Vec<Call> = p.steps.iter().map(|s| s.call.clone()).collect();
-    let dry = if moved {
-        Err("A contract no longer runs the code this proposal replaces.".into())
-    } else {
-        fork.run(&Rc::new(Overrides::new()), &calls)?.result.map(|_| ())
-    };
+    let dry = if moved { Err("A contract no longer runs the code this proposal replaces.".into()) } else { fork.run(&Rc::new(Overrides::new()), &calls)?.result.map(|_| ()) };
     if dry.is_ok() {
         o.steps = Some(calls);
     }

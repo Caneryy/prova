@@ -22,15 +22,19 @@ fn ty(t: &ScSpecTypeDef) -> String {
         T::Map(m) => format!("Map<{}, {}>", ty(&m.key_type), ty(&m.value_type)),
         T::Tuple(t) => format!("({},)", t.value_types.iter().map(ty).collect::<Vec<_>>().join(", ")),
         T::Udt(u) => u.name.to_string(),
-        other => format!("{}", other.name()),
+        other => other.name().to_string(),
     }
 }
 
 fn fields(wasm: &[u8], name: &str) -> Vec<(String, String)> {
-    soroban_spec::read::from_wasm(wasm).unwrap_or_default().iter().find_map(|e| match e {
-        ScSpecEntry::UdtStructV0(s) if s.name.to_string() == name => Some(s.fields.iter().map(|f| (f.name.to_string(), ty(&f.type_))).collect()),
-        _ => None,
-    }).unwrap_or_default()
+    soroban_spec::read::from_wasm(wasm)
+        .unwrap_or_default()
+        .iter()
+        .find_map(|e| match e {
+            ScSpecEntry::UdtStructV0(s) if s.name.to_string() == name => Some(s.fields.iter().map(|f| (f.name.to_string(), ty(&f.type_))).collect()),
+            _ => None,
+        })
+        .unwrap_or_default()
 }
 
 pub fn suggest(old: &[u8], new: &[u8], cause: &Cause) -> Option<String> {
@@ -41,17 +45,20 @@ pub fn suggest(old: &[u8], new: &[u8], cause: &Cause) -> Option<String> {
                 return None;
             }
             let list = |f: &[(String, String)]| f.iter().map(|(n, t)| format!("    pub {n}: {t},\n")).collect::<String>();
-            let build: String = is.iter().map(|(n, ty)| {
-                let before = was.iter().find(|(m, _)| m == n);
-                match before {
-                    Some((_, b)) if b == ty => format!("            {n}: old.{n},\n"),
-                    Some((_, b)) => format!("            {n}: todo!(\"turn the old {b} into {ty}\"),\n"),
-                    None => format!("            {n}: todo!(\"choose a value for entries stored before this upgrade\"),\n"),
-                }
-            }).collect();
+            let build: String = is
+                .iter()
+                .map(|(n, ty)| {
+                    let before = was.iter().find(|(m, _)| m == n);
+                    match before {
+                        Some((_, b)) if b == ty => format!("            {n}: old.{n},\n"),
+                        Some((_, b)) => format!("            {n}: todo!(\"turn the old {b} into {ty}\"),\n"),
+                        None => format!("            {n}: todo!(\"choose a value for entries stored before this upgrade\"),\n"),
+                    }
+                })
+                .collect();
             let _ = missing;
             Some(format!(
-"/// {t} as it is stored today.
+                "/// {t} as it is stored today.
 #[contracttype]
 #[derive(Clone)]
 pub struct {t}V1 {{
@@ -70,17 +77,21 @@ fn load_{}<K: IntoVal<Env, Val>>(env: &Env, new_key: &K, old_key: &K) -> Option<
     let s = env.storage().persistent();
     s.get(new_key).or_else(|| s.get::<K, {t}V1>(old_key).map(Into::into))
 }}
-", list(&was), t.to_lowercase()))
+",
+                list(&was),
+                t.to_lowercase()
+            ))
         }
         Cause::LostEntry { key_type, case, .. } => Some(format!(
-"// Keep the case in {key_type}, so the old entries can still be found:
+            "// Keep the case in {key_type}, so the old entries can still be found:
 //     {case}(...),
 // Then read the new key first and fall back to the old one.
 fn load<V: TryFromVal<Env, Val>>(env: &Env, new_key: &{key_type}, old_key: &{key_type}) -> Option<V> {{
     let s = env.storage().persistent();
     s.get(new_key).or_else(|| s.get(old_key))
 }}
-")),
+"
+        )),
         _ => None,
     }
 }

@@ -139,11 +139,7 @@ pub fn rehearse(fork: &Rc<Fork>, c: &Options, say: &dyn Fn(&str), step: &dyn Fn(
             archived += live.is_some_and(|l| l < seq) as usize;
         }
     }
-    let tried: BTreeSet<_> = findings
-        .iter()
-        .filter(|f| f.contract == c.id && f.status != Status::Inconclusive)
-        .map(|f| f.function.clone())
-        .collect();
+    let tried: BTreeSet<_> = findings.iter().filter(|f| f.contract == c.id && f.status != Status::Inconclusive).map(|f| f.function.clone()).collect();
     let names: BTreeSet<String> = calls::functions(&old).iter().map(|f| f.name.to_string()).filter(|n| !n.starts_with("__")).collect();
     let sha = |w: &[u8]| hex::encode(Sha256::digest(w));
     let report = Report {
@@ -169,12 +165,15 @@ pub fn rehearse(fork: &Rc<Fork>, c: &Options, say: &dyn Fn(&str), step: &dyn Fn(
         transactions_seen: found.transactions_seen,
         replayed: found.replays.len(),
         replay_truncated: found.truncated,
-        fixes: findings.iter().filter(|f| matches!(f.status, Status::Broken | Status::Lost)).filter_map(|f| crate::fix::suggest(&old, &new, f.cause.as_ref()?)).fold(vec![], |mut v, s| {
-            if !v.contains(&s) {
-                v.push(s);
-            }
-            v
-        }),
+        fixes: findings.iter().filter(|f| matches!(f.status, Status::Broken | Status::Lost)).filter_map(|f| crate::fix::suggest(&old, &new, f.cause.as_ref()?)).fold(
+            vec![],
+            |mut v, s| {
+                if !v.contains(&s) {
+                    v.push(s);
+                }
+                v
+            },
+        ),
         findings,
     };
     Ok((report, found))
@@ -182,7 +181,13 @@ pub fn rehearse(fork: &Rc<Fork>, c: &Options, say: &dyn Fn(&str), step: &dyn Fn(
 
 /// Runs one call on both sides and says what became of it. `types` lists the contracts whose code changes.
 pub fn compare(
-    fork: &Rc<Fork>, before: &Rc<Overrides>, after: &Rc<Overrides>, setup: &[Call], call: Call, source: String, types: &[(ScAddress, Types, Types)],
+    fork: &Rc<Fork>,
+    before: &Rc<Overrides>,
+    after: &Rc<Overrides>,
+    setup: &[Call],
+    call: Call,
+    source: String,
+    types: &[(ScAddress, Types, Types)],
 ) -> Result<(Finding, Vec<LedgerKey>), String> {
     let a = fork.run(before, std::slice::from_ref(&call))?;
     let mut steps = setup.to_vec();

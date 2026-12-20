@@ -2,10 +2,7 @@
 //! Prova Gate. Make it the admin of your contracts, and an upgrade can only happen this way:
 //! someone proposes exact code, reviewers approve it, a delay passes, and every step is applied
 //! in one transaction. Not audited.
-use soroban_sdk::{
-    contract, contracterror, contractevent, contractimpl, contracttype, panic_with_error, Address, BytesN, Env,
-    Executable, String, Symbol, Val, Vec,
-};
+use soroban_sdk::{contract, contracterror, contractevent, contractimpl, contracttype, panic_with_error, Address, BytesN, Env, Executable, String, Symbol, Val, Vec};
 
 #[contracterror]
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -234,12 +231,20 @@ impl Gate {
 fn reviewer(env: &Env, who: &Address) -> Result<Rules, Error> {
     who.require_auth();
     let rules = Gate::rules(env.clone());
-    if rules.reviewers.contains(who) { Ok(rules) } else { Err(Error::NotReviewer) }
+    if rules.reviewers.contains(who) {
+        Ok(rules)
+    } else {
+        Err(Error::NotReviewer)
+    }
 }
 
 fn open(env: &Env, id: u32) -> Result<Proposal, Error> {
     let p = Gate::proposal(env.clone(), id)?;
-    if p.state == State::Open { Ok(p) } else { Err(Error::NotOpen) }
+    if p.state == State::Open {
+        Ok(p)
+    } else {
+        Err(Error::NotOpen)
+    }
 }
 
 fn save(env: &Env, id: u32, p: &Proposal) {

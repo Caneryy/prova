@@ -64,11 +64,19 @@ pub struct Report {
 }
 
 fn short(s: &str) -> String {
-    if s.len() == 56 && s.is_ascii() { format!("{}...{}", &s[..5], &s[52..]) } else { s.into() }
+    if s.len() == 56 && s.is_ascii() {
+        format!("{}...{}", &s[..5], &s[52..])
+    } else {
+        s.into()
+    }
 }
 
 fn cut(s: &str, n: usize) -> String {
-    if s.chars().count() > n { s.chars().take(n).collect::<String>() + "..." } else { s.into() }
+    if s.chars().count() > n {
+        s.chars().take(n).collect::<String>() + "..."
+    } else {
+        s.into()
+    }
 }
 
 impl Cause {
@@ -174,8 +182,16 @@ impl Report {
     pub fn print(&self) {
         println!("{}", self.verdict());
         println!("{} on {} at ledger {}", self.contract, self.network, self.ledger);
-        println!("{} calls compared: {} broken, {} losing data, {} changed, {} same, {} fixed, {} inconclusive\n", self.findings.len(),
-            self.count(Status::Broken), self.count(Status::Lost), self.count(Status::Changed), self.count(Status::Same), self.count(Status::Fixed), self.count(Status::Inconclusive));
+        println!(
+            "{} calls compared: {} broken, {} losing data, {} changed, {} same, {} fixed, {} inconclusive\n",
+            self.findings.len(),
+            self.count(Status::Broken),
+            self.count(Status::Lost),
+            self.count(Status::Changed),
+            self.count(Status::Same),
+            self.count(Status::Fixed),
+            self.count(Status::Inconclusive)
+        );
         if let Some(e) = &self.setup_error {
             println!("  migration: {e}\n");
         }
@@ -213,7 +229,13 @@ impl Report {
         if self.failed() && self.findings.iter().any(|f| self.fails(f)) {
             s += "| Call | Why | Found by |\n|---|---|---|\n";
             for f in self.findings.iter().filter(|f| self.fails(f)) {
-                s += &format!("| `{}.{}` | {} | {} |\n", short(&f.contract), f.function, md(&f.cause.as_ref().map(|c| c.text()).unwrap_or_else(|| format!("{} is now {}", f.before, f.after))), md(&f.source));
+                s += &format!(
+                    "| `{}.{}` | {} | {} |\n",
+                    short(&f.contract),
+                    f.function,
+                    md(&f.cause.as_ref().map(|c| c.text()).unwrap_or_else(|| format!("{} is now {}", f.before, f.after))),
+                    md(&f.source)
+                );
             }
             s += "\n";
         }
@@ -247,14 +269,40 @@ mod tests {
 
     fn report(statuses: &[Status]) -> Report {
         let finding = |s: &Status| Finding {
-            contract: "C".into(), function: "f".into(), args: vec![], source: "</script><b>|`x".into(), status: *s,
-            before: "1".into(), after: "2".into(), cause: (*s == Status::Broken).then(|| Cause::Other { message: "a|b <img>".into() }),
+            contract: "C".into(),
+            function: "f".into(),
+            args: vec![],
+            source: "</script><b>|`x".into(),
+            status: *s,
+            before: "1".into(),
+            after: "2".into(),
+            cause: (*s == Status::Broken).then(|| Cause::Other { message: "a|b <img>".into() }),
         };
         Report {
-            title: "t".into(), strict: false, fixes: vec![], contract: "C".into(), network: "testnet".into(), ledger: 1, rehearsed_at: 0, old_hash: "a".into(), new_hash: "b".into(),
-            assumed: vec![], after_upgrade: vec![], setup_error: None, type_changes: vec![], removed_functions: vec![], stale_entries: vec![],
-            functions_total: 1, untested: vec![], dependents: vec![], data_entries: 0, archived: 0, transactions_seen: 0, replayed: 0,
-            replay_truncated: false, findings: statuses.iter().map(finding).collect(),
+            title: "t".into(),
+            strict: false,
+            fixes: vec![],
+            contract: "C".into(),
+            network: "testnet".into(),
+            ledger: 1,
+            rehearsed_at: 0,
+            old_hash: "a".into(),
+            new_hash: "b".into(),
+            assumed: vec![],
+            after_upgrade: vec![],
+            setup_error: None,
+            type_changes: vec![],
+            removed_functions: vec![],
+            stale_entries: vec![],
+            functions_total: 1,
+            untested: vec![],
+            dependents: vec![],
+            data_entries: 0,
+            archived: 0,
+            transactions_seen: 0,
+            replayed: 0,
+            replay_truncated: false,
+            findings: statuses.iter().map(finding).collect(),
         }
     }
 

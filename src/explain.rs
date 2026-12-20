@@ -8,18 +8,44 @@ use std::collections::{BTreeMap, BTreeSet};
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Cause {
     /// A stored value still has the old field set of a type the candidate changed.
-    StoredShape { contract: String, entry: String, type_name: String, missing: Vec<String>, unexpected: Vec<String> },
+    StoredShape {
+        contract: String,
+        entry: String,
+        type_name: String,
+        missing: Vec<String>,
+        unexpected: Vec<String>,
+    },
     /// The old code read this entry, and the new code has no key that could find it.
-    LostEntry { contract: String, entry: String, key_type: String, case: String },
+    LostEntry {
+        contract: String,
+        entry: String,
+        key_type: String,
+        case: String,
+    },
     /// A stored value uses an enum case the candidate no longer has.
-    RemovedCase { contract: String, entry: String, type_name: String, case: String },
+    RemovedCase {
+        contract: String,
+        entry: String,
+        type_name: String,
+        case: String,
+    },
     /// Something called a function that the contract no longer has.
-    MissingFunction { contract: String, function: String },
+    MissingFunction {
+        contract: String,
+        function: String,
+    },
     /// The contract returned one of its own error codes.
-    ContractError { message: String },
+    ContractError {
+        message: String,
+    },
     /// The answer moved by a whole power of ten, which is what a wrong number of decimals does.
-    Scaled { zeros: u32, larger: bool },
-    Other { message: String },
+    Scaled {
+        zeros: u32,
+        larger: bool,
+    },
+    Other {
+        message: String,
+    },
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -77,11 +103,7 @@ fn changes(old: &Names, new: &Names) -> Vec<TypeChange> {
     old.iter()
         .filter_map(|(n, a)| {
             let b = new.get(n)?;
-            (a != b).then(|| TypeChange {
-                name: n.clone(),
-                removed: a.difference(b).cloned().collect(),
-                added: b.difference(a).cloned().collect(),
-            })
+            (a != b).then(|| TypeChange { name: n.clone(), removed: a.difference(b).cloned().collect(), added: b.difference(a).cloned().collect() })
         })
         .collect()
 }
@@ -90,7 +112,7 @@ fn changes(old: &Names, new: &Names) -> Vec<TypeChange> {
 pub fn show(v: &ScVal) -> String {
     match v {
         ScVal::Symbol(s) => s.to_string(),
-        ScVal::String(s) => format!("\"{}\"", s.to_string()),
+        ScVal::String(s) => format!("\"{}\"", **s),
         ScVal::Address(a) => a.to_string(),
         ScVal::Vec(Some(v)) => {
             let parts: Vec<_> = v.iter().map(show).collect();
@@ -113,7 +135,11 @@ pub fn show(v: &ScVal) -> String {
         ScVal::LedgerKeyContractInstance => "contract instance".into(),
         other => {
             let s = format!("{other:?}");
-            if s.chars().count() > 80 { s.chars().take(80).collect::<String>() + "..." } else { s }
+            if s.chars().count() > 80 {
+                s.chars().take(80).collect::<String>() + "..."
+            } else {
+                s
+            }
         }
     }
 }
@@ -239,6 +265,25 @@ pub fn from_events(events: &[ContractEvent], fallback: &str) -> Cause {
     Cause::Other { message: fallback.to_string() }
 }
 
+/// Both answers are numbers and one is the other with zeros added or dropped.
+pub fn scaled(before: &ScVal, after: &ScVal) -> Option<Cause> {
+    let n = |v: &ScVal| match v {
+        ScVal::I128(p) => Some(i128::from(p).unsigned_abs()),
+        ScVal::U128(p) => Some(u128::from(p)),
+        ScVal::U64(n) => Some(*n as u128),
+        ScVal::I64(n) => Some(n.unsigned_abs() as u128),
+        _ => None,
+    };
+    let (a, b) = (n(before)? as f64, n(after)? as f64);
+    // Small numbers reach a power of ten by chance.
+    if a < 1000.0 || b < 1000.0 {
+        return None;
+    }
+    let power = (b / a).log10();
+    let zeros = power.round();
+    ((power - zeros).abs() < 0.002 && zeros.abs() >= 2.0).then_some(Cause::Scaled { zeros: zeros.abs() as u32, larger: zeros > 0.0 })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -284,29 +329,12 @@ mod tests {
         let err = ScVal::Symbol("error".try_into().unwrap());
         let text = |s: &str| ScVal::String(ScString(s.try_into().unwrap()));
         let events = [
-            ev(vec![err.clone(), ScVal::Error(ScError::WasmVm(ScErrorCode::MissingValue))],
-               vec![text("trying to invoke non-existent contract function"), ScVal::Symbol("price".try_into().unwrap())]),
+            ev(
+                vec![err.clone(), ScVal::Error(ScError::WasmVm(ScErrorCode::MissingValue))],
+                vec![text("trying to invoke non-existent contract function"), ScVal::Symbol("price".try_into().unwrap())],
+            ),
             ev(vec![err, ScVal::Error(ScError::Contract(10))], vec![text("failing with contract error"), ScVal::U32(10)]),
         ];
         assert!(matches!(from_events(&events, "x"), Cause::MissingFunction { function, .. } if function == "price"));
     }
-}
-
-/// Both answers are numbers and one is the other with zeros added or dropped.
-pub fn scaled(before: &ScVal, after: &ScVal) -> Option<Cause> {
-    let n = |v: &ScVal| match v {
-        ScVal::I128(p) => Some(i128::from(p).unsigned_abs()),
-        ScVal::U128(p) => Some(u128::from(p)),
-        ScVal::U64(n) => Some(*n as u128),
-        ScVal::I64(n) => Some(n.unsigned_abs() as u128),
-        _ => None,
-    };
-    let (a, b) = (n(before)? as f64, n(after)? as f64);
-    // Small numbers reach a power of ten by chance.
-    if a < 1000.0 || b < 1000.0 {
-        return None;
-    }
-    let power = (b / a).log10();
-    let zeros = power.round();
-    ((power - zeros).abs() < 0.002 && zeros.abs() >= 2.0).then_some(Cause::Scaled { zeros: zeros.abs() as u32, larger: zeros > 0.0 })
 }

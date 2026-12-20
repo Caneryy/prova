@@ -1,13 +1,27 @@
 extern crate std;
 use super::*;
-use soroban_sdk::{testutils::{Address as _, Ledger as _}, vec, IntoVal};
+use soroban_sdk::{
+    testutils::{Address as _, Ledger as _},
+    vec, IntoVal,
+};
 
-mod pool { soroban_sdk::contractimport!(file = "../fixtures/pool_v1.wasm"); }
-mod token { soroban_sdk::contractimport!(file = "../fixtures/token_v1.wasm"); }
+mod pool {
+    soroban_sdk::contractimport!(file = "../fixtures/pool_v1.wasm");
+}
+mod token {
+    soroban_sdk::contractimport!(file = "../fixtures/token_v1.wasm");
+}
 const POOL2: &[u8] = include_bytes!("../../fixtures/pool_v2.wasm");
 const TOKEN2: &[u8] = include_bytes!("../../fixtures/token_v2.wasm");
 
-struct World { env: Env, gate: GateClient<'static>, a: Address, b: Address, pool: Address, token: Address }
+struct World {
+    env: Env,
+    gate: GateClient<'static>,
+    a: Address,
+    b: Address,
+    pool: Address,
+    token: Address,
+}
 
 fn world() -> World {
     let env = Env::default();
@@ -25,10 +39,18 @@ impl World {
         let h = self.env.deployer().upload_contract_wasm(wasm);
         Step { contract: c.clone(), function: Symbol::new(&self.env, "upgrade"), args: vec![&self.env, h.into_val(&self.env)], before: code(c), after: Some(h) }
     }
-    fn both(&self) -> Vec<Step> { vec![&self.env, self.step(&self.pool, POOL2), self.step(&self.token, TOKEN2)] }
-    fn propose(&self, steps: Vec<Step>) -> u32 { self.gate.propose(&self.a, &steps, &BytesN::from_array(&self.env, &[1; 32]), &String::from_str(&self.env, "")) }
-    fn pass(&self, s: u64) { self.env.ledger().with_mut(|l| l.timestamp += s); }
-    fn supply(&self) -> Option<i128> { token::Client::new(&self.env, &self.token).try_total_supply().ok().and_then(|r| r.ok()) }
+    fn both(&self) -> Vec<Step> {
+        vec![&self.env, self.step(&self.pool, POOL2), self.step(&self.token, TOKEN2)]
+    }
+    fn propose(&self, steps: Vec<Step>) -> u32 {
+        self.gate.propose(&self.a, &steps, &BytesN::from_array(&self.env, &[1; 32]), &String::from_str(&self.env, ""))
+    }
+    fn pass(&self, s: u64) {
+        self.env.ledger().with_mut(|l| l.timestamp += s);
+    }
+    fn supply(&self) -> Option<i128> {
+        token::Client::new(&self.env, &self.token).try_total_supply().ok().and_then(|r| r.ok())
+    }
 }
 
 #[test]

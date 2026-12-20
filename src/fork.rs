@@ -1,7 +1,12 @@
 //! A read-only fork of a live network. Entries load on first use; contract code can be swapped.
 use crate::rpc::{Entry, Rpc};
 use sha2::{Digest, Sha256};
-use soroban_env_host::{budget::Budget, storage::{SnapshotSource, Storage}, xdr::*, DiagnosticLevel, Host, HostError, InvocationResourceLimits, LedgerInfo};
+use soroban_env_host::{
+    budget::Budget,
+    storage::{SnapshotSource, Storage},
+    xdr::*,
+    DiagnosticLevel, Host, HostError, InvocationResourceLimits, LedgerInfo,
+};
 use std::{cell::RefCell, collections::HashMap, panic, rc::Rc};
 
 pub struct Fork {
@@ -54,11 +59,7 @@ pub struct Outcome {
 }
 
 pub fn instance_key(id: &ScAddress) -> LedgerKey {
-    LedgerKey::ContractData(LedgerKeyContractData {
-        contract: id.clone(),
-        key: ScVal::LedgerKeyContractInstance,
-        durability: ContractDataDurability::Persistent,
-    })
+    LedgerKey::ContractData(LedgerKeyContractData { contract: id.clone(), key: ScVal::LedgerKeyContractInstance, durability: ContractDataDurability::Persistent })
 }
 
 impl Fork {
@@ -113,9 +114,7 @@ impl Fork {
             .cache
             .borrow()
             .iter()
-            .map(|(k, e)| {
-                (k.to_xdr_base64(Limits::none()).unwrap(), e.as_ref().map(|e| e.0.to_xdr_base64(Limits::none()).unwrap()), e.as_ref().and_then(|e| e.1))
-            })
+            .map(|(k, e)| (k.to_xdr_base64(Limits::none()).unwrap(), e.as_ref().map(|e| e.0.to_xdr_base64(Limits::none()).unwrap()), e.as_ref().and_then(|e| e.1)))
             .collect();
         entries.sort();
         let replay = |r: &crate::calls::Replay| SavedReplay {
@@ -290,11 +289,7 @@ impl SnapshotSource for Source {
             for w in self.over.values() {
                 let h: [u8; 32] = Sha256::digest(w).into();
                 if c.hash.0 == h {
-                    let data = LedgerEntryData::ContractCode(ContractCodeEntry {
-                        ext: ContractCodeEntryExt::V0,
-                        hash: Hash(h),
-                        code: w.clone().try_into().unwrap(),
-                    });
+                    let data = LedgerEntryData::ContractCode(ContractCodeEntry { ext: ContractCodeEntryExt::V0, hash: Hash(h), code: w.clone().try_into().unwrap() });
                     let e = LedgerEntry { last_modified_ledger_seq: 0, data, ext: LedgerEntryExt::V0 };
                     return Ok(Some((Rc::new(e), Some(self.fork.ledger.sequence_number + 100_000))));
                 }

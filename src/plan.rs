@@ -86,7 +86,11 @@ impl PlanReport {
     }
 
     pub fn exit_code(&self) -> i32 {
-        if self.answer == Answer::Nothing { 2 } else { self.failed() as i32 }
+        if self.answer == Answer::Nothing {
+            2
+        } else {
+            self.failed() as i32
+        }
     }
 
     pub fn verdict(&self) -> &'static str {
@@ -124,7 +128,10 @@ impl PlanReport {
             }
         }
         let bad: Vec<_> = self.findings.iter().filter(|f| f.bad()).collect();
-        s += &format!("\n  With all upgrades in place: {}\n", if bad.is_empty() { "nothing breaks".into() } else { format!("{} calls break, lose data or come out wrong", bad.len()) });
+        s += &format!(
+            "\n  With all upgrades in place: {}\n",
+            if bad.is_empty() { "nothing breaks".into() } else { format!("{} calls break, lose data or come out wrong", bad.len()) }
+        );
         for f in bad {
             s += &format!("    {}.{}: {}\n", f.contract, f.function, f.cause.as_ref().map(|c| c.text()).unwrap_or_default());
         }
@@ -163,9 +170,8 @@ pub fn rehearse_plan(fork: &Rc<Fork>, o: &PlanOptions, say: &dyn Fn(&str), step:
             None => fork.live_wasm(id)?.ok_or(format!("{} is a built-in asset contract, it has no code to upgrade", u.id))?,
         });
     }
-    let state = |on: &dyn Fn(usize) -> bool| -> Rc<Overrides> {
-        Rc::new((0..n).map(|i| (ids[i].clone(), if on(i) { o.upgrades[i].new.clone() } else { old[i].clone() })).collect())
-    };
+    let state =
+        |on: &dyn Fn(usize) -> bool| -> Rc<Overrides> { Rc::new((0..n).map(|i| (ids[i].clone(), if on(i) { o.upgrades[i].new.clone() } else { old[i].clone() })).collect()) };
 
     let mut plan: Vec<(Call, String)> = vec![];
     for (i, id) in ids.iter().enumerate() {
@@ -274,7 +280,11 @@ pub fn rehearse_plan(fork: &Rc<Fork>, o: &PlanOptions, say: &dyn Fn(&str), step:
                 }
             }
         }
-        if order.is_some() { Answer::OtherOrder } else { Answer::OneTransaction }
+        if order.is_some() {
+            Answer::OtherOrder
+        } else {
+            Answer::OneTransaction
+        }
     };
     let sha = |w: &[u8]| hex::encode(Sha256::digest(w));
     Ok(PlanReport {
