@@ -14,6 +14,12 @@ jobs:
       - run: ./reproduce.sh
       - run: cargo test --locked
         working-directory: gate
+  # Takes one rule out of the Gate at a time. A test has to fail each time.
+  every-gate-rule-has-a-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./mutants.sh
   # Builds the engine and the page, then opens every example in a browser. One test signs with a virtual fingerprint reader on testnet.
   site:
     runs-on: ubuntu-latest
