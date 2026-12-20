@@ -173,3 +173,191 @@ fn only_the_gate_can_upgrade() {
     w.env.set_auths(&[]);
     assert!(pool::Client::new(&w.env, &w.pool).try_upgrade(&h).is_err());
 }
+
+#[test]
+fn refuses_a_proposal_about_code_that_no_longer_runs() {
+    let w = world();
+    let mut s = w.step(&w.pool, POOL2);
+    s.before = s.after.clone();
+    assert_eq!(w.gate.try_propose(&w.a, &vec![&w.env, s], &BytesN::from_array(&w.env, &[0; 32]), &String::from_str(&w.env, "")), Err(Ok(Error::CodeMoved)));
+    assert_eq!(w.gate.count(), 0);
+}
+
+/// Contracts that a step could call, and that try something the reviewers did not approve.
+mod tricks {
+    use super::super::*;
+    #[contract]
+    pub struct Again;
+    #[contractimpl]
+    impl Again {
+        pub fn go(env: Env, gate: Address, id: u32) {
+            super::GateClient::new(&env, &gate).apply(&id);
+        }
+    }
+    #[contract]
+    pub struct Smuggler;
+    #[contractimpl]
+    impl Smuggler {
+        pub fn go(env: Env, pool: Address, wasm: BytesN<32>) {
+            super::pool::Client::new(&env, &pool).upgrade(&wasm);
+        }
+    }
+}
+
+fn make_gate(reviewers: u32, twice: bool, approvals: u32, delay: u64, window: u64) -> bool {
+    let env = Env::default();
+    let mut list = Vec::new(&env);
+    for _ in 0..reviewers {
+        list.push_back(Address::generate(&env));
+    }
+    if twice {
+        list.push_back(list.get(0).unwrap());
+    }
+    let rules = Rules { reviewers: list, approvals, delay, window };
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| env.register(Gate, (rules,)))).is_ok()
+}
+
+#[test]
+fn rules_that_protect_nothing_are_refused() {
+    assert!(make_gate(20, false, 20, 0, 1));
+    assert!(!make_gate(2, false, 0, 100, 1000), "no approvals");
+    assert!(!make_gate(2, false, 3, 100, 1000), "more approvals than reviewers");
+    assert!(!make_gate(1, true, 2, 100, 1000), "one reviewer counted twice");
+    assert!(!make_gate(21, false, 2, 100, 1000), "too many reviewers");
+    assert!(!make_gate(2, false, 2, 100, 0), "no time to apply");
+    assert!(!make_gate(2, false, 2, u64::MAX, 1), "a time that wraps around");
+}
+
+#[test]
+fn applies_in_the_first_and_the_last_second_and_not_after() {
+    for (wait, result) in [(99, Err(Ok(Error::TooEarly))), (100, Ok(Ok(()))), (1100, Ok(Ok(()))), (1101, Err(Ok(Error::Expired)))] {
+        let w = world();
+        let id = w.propose(w.both());
+        w.gate.approve(&w.b, &id);
+        w.pass(wait);
+        assert_eq!(w.gate.try_apply(&id), result, "after {wait} seconds");
+    }
+}
+
+#[test]
+fn every_decision_needs_the_signature_of_its_reviewer() {
+    let w = world();
+    let (id, steps, before) = (w.propose(w.both()), w.both(), code(&w.pool));
+    w.env.set_auths(&[]);
+    assert!(w.gate.try_propose(&w.a, &steps, &BytesN::from_array(&w.env, &[0; 32]), &String::from_str(&w.env, "")).is_err());
+    assert!(w.gate.try_approve(&w.b, &id).is_err());
+    assert!(w.gate.try_cancel(&w.b, &id).is_err());
+    assert_eq!(w.gate.proposal(&id).approvals.len(), 1);
+    assert_eq!(code(&w.pool), before);
+}
+
+#[test]
+fn anyone_may_apply_what_was_approved() {
+    let w = world();
+    let id = w.propose(w.both());
+    w.gate.approve(&w.b, &id);
+    w.pass(100);
+    w.env.set_auths(&[]);
+    w.gate.apply(&id);
+    assert_eq!(w.supply(), Some(4_200_000));
+}
+
+#[test]
+fn a_closed_or_unknown_proposal_stays_closed() {
+    let w = world();
+    let id = w.propose(w.both());
+    w.gate.approve(&w.b, &id);
+    w.gate.cancel(&w.a, &id);
+    w.pass(100);
+    assert_eq!(w.gate.try_apply(&id), Err(Ok(Error::NotOpen)));
+    assert_eq!(w.gate.try_cancel(&w.a, &id), Err(Ok(Error::NotOpen)));
+    assert_eq!(w.gate.try_apply(&(id + 1)), Err(Ok(Error::NoSuchProposal)));
+}
+
+#[test]
+fn a_step_cannot_apply_the_proposal_again() {
+    let w = world();
+    let again = w.env.register(tricks::Again, ());
+    let mut steps = w.both();
+    steps.push_back(Step { contract: again, function: Symbol::new(&w.env, "go"), args: vec![&w.env, w.gate.address.to_val(), 1u32.into_val(&w.env)], before: None, after: None });
+    let (id, before) = (w.propose(steps), code(&w.pool));
+    assert_eq!(id, 1);
+    w.gate.approve(&w.b, &id);
+    w.pass(100);
+    assert!(w.gate.try_apply(&id).is_err());
+    assert_eq!(code(&w.pool), before);
+}
+
+#[test]
+fn a_called_contract_cannot_upgrade_in_the_name_of_the_gate() {
+    let w = world();
+    let smuggler = w.env.register(tricks::Smuggler, ());
+    let h = w.env.deployer().upload_contract_wasm(POOL2);
+    let step = Step { contract: smuggler, function: Symbol::new(&w.env, "go"), args: vec![&w.env, w.pool.to_val(), h.into_val(&w.env)], before: None, after: None };
+    let (id, before) = (w.propose(vec![&w.env, step]), code(&w.pool));
+    w.gate.approve(&w.b, &id);
+    w.pass(100);
+    w.env.set_auths(&[]);
+    assert!(w.gate.try_apply(&id).is_err());
+    assert_eq!(code(&w.pool), before);
+}
+
+/// 60 runs of 25 random actions. A second, simpler model of the rules decides what each `apply` must do.
+#[test]
+fn in_any_order_code_moves_only_when_every_rule_holds() {
+    let mut seed = 20_261_220u64;
+    let mut next = |n: u64| {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        seed % n
+    };
+    let (mut applied, mut refused) = (0, 0);
+    for _ in 0..60 {
+        let w = world();
+        let start = code(&w.pool);
+        let (mut now, mut moved) = (0u64, false);
+        // For each proposal: when it was made, who approved, whether it is open.
+        let mut model: std::vec::Vec<(u64, [bool; 2], bool)> = std::vec![];
+        for _ in 0..25 {
+            let pick = if model.is_empty() { 0 } else { next(model.len() as u64) as usize };
+            match next(6) {
+                0 if !moved => {
+                    w.propose(w.both());
+                    model.push((now, [true, false], true));
+                }
+                1 | 2 if !model.is_empty() => {
+                    let who = next(2) as usize;
+                    let m = &mut model[pick];
+                    let ok = w.gate.try_approve([&w.a, &w.b][who], &(pick as u32 + 1)).is_ok();
+                    assert_eq!(ok, m.2 && !m.1[who]);
+                    m.1[who] |= ok;
+                }
+                3 => {
+                    let s = next(300);
+                    now += s;
+                    w.pass(s);
+                }
+                4 if next(4) == 0 && !model.is_empty() => {
+                    assert_eq!(w.gate.try_cancel(&w.b, &(pick as u32 + 1)).is_ok(), model[pick].2);
+                    model[pick].2 = false;
+                }
+                _ if !model.is_empty() => {
+                    let m = &mut model[pick];
+                    let allowed = m.2 && m.1 == [true, true] && now >= m.0 + 100 && now <= m.0 + 1100 && !moved;
+                    assert_eq!(w.gate.try_apply(&(pick as u32 + 1)).is_ok(), allowed);
+                    if allowed {
+                        (m.2, moved) = (false, true);
+                        applied += 1;
+                    } else {
+                        refused += 1;
+                    }
+                }
+                _ => {}
+            }
+            assert_eq!(code(&w.pool) != start, moved);
+            assert_eq!(w.supply(), Some(4_200_000));
+        }
+    }
+    assert!(applied > 10 && refused > 100, "the runs reached too little: {applied} applied, {refused} refused");
+}
