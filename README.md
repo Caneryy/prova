@@ -76,6 +76,17 @@ There is also a GitHub Action, and tools for an AI assistant that can rehearse b
 
 New to contracts? Read [the guide without code](docs/GUIDE.md), also [in Turkish](docs/GUIDE.tr.md) and [in Spanish](docs/GUIDE.es.md).
 
+## How to run
+
+The site is already built in the repository, so a clone and Python are enough:
+
+```sh
+git clone https://github.com/Caneryy/prova && cd prova
+python3 -m http.server -d site       # then open http://localhost:8000
+```
+
+No account, key or environment variable is needed. With Rust, `cargo test` checks the engine and `./reproduce.sh` runs every example, both without a network. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
+
 ## What is new here
 
 Comparing two versions of a contract is not our idea, and neither is running a fork. Each way is good at something:
