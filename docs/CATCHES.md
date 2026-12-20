@@ -41,7 +41,9 @@ Prova compares the signatures that real calls need. Functions nobody called late
 
 **A contract that depends on yours.** On 19 December 2026 a lending protocol on mainnet upgraded its pool and removed a function that its ten token contracts still called. Two tokens were upgraded in the same ledger as the pool. The other eight followed 5 ledgers later, about 25 seconds. Prova shows that `total_supply` fails in all ten when the new pool meets their old code.
 
-We worked the timing out from public upgrade events and code. We did not look for failed transactions, and we do not claim anyone lost money.
+The same protocol changed three other pools that night, each together with its tokens in one transaction. This one took two.
+
+We worked the timing out from public upgrade events and code. Then we read every transaction in ledgers 66073128 to 66073133. Apart from the two upgrades, none touched the pool or its tokens, so nobody ran into the gap.
 
 ## A start for the fix
 
@@ -52,6 +54,8 @@ For a struct that changed shape or a storage key that was removed, Prova writes 
 Between 14 December 2026 and 05:09 UTC on the 19th, 78 mainnet contracts moved to different code. [SEP-49](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0049.md) recommends checking storage consistency before an upgrade. The tools we found cover parts of it, see [the comparison](../README.md#what-is-new-here).
 
 We rehearsed each of those 78 upgrades alone, with calls that need no arguments, 578 in all. 515 gave the same answer, 16 worked again, 3 changed, and 44 could not be compared. None broke. The pool above was upgraded 45 seconds after this list ends and is not in it. Its trouble sits between contracts, so it only shows when the tokens are rehearsed with it. The stored-data examples are our own demo contract. The site lets you open and re-run every one of the 78. We could also compare 408 functions that ask for a signature, in 77 of these contracts. All of them still ask after the upgrade.
+
+We also looked for contracts that are broken today because of somebody else's upgrade. On 20 December we called every function without arguments in 400 contracts that were active that week. We found none that fails because a contract it depends on changed.
 
 ## Limits
 

@@ -6,7 +6,7 @@ Adı, dikilen kıyafetin bitmeden giyilip denenmesinden ve sahne provasından ge
 
 **Sitede ne görüyorum?** Her iplik, iki sürüme de sorulan bir soru. Sağlam iplik, ikisinin aynı cevabı verdiğini gösterir. Kopuk iplik, yeni sürümün hata verdiğini.
 
-**19 Aralık'ta ne oldu?** Bir kredi havuzu, on başka programın kullandığı bir fonksiyonu artık içermeyen bir sürümle değiştirildi. Bu programların ikisi aynı anda değişti, sekizi 25 saniye sonra. Kimsenin para kaybettiğini söylemiyoruz.
+**19 Aralık'ta ne oldu?** Bir kredi havuzu, on başka programın kullandığı bir fonksiyonu artık içermeyen bir sürümle değiştirildi. Bu programların ikisi aynı anda değişti, sekizi 25 saniye sonra. Ondan sonra yeniden çalıştı ve bu boşluğa kimse denk gelmedi. Programlardan biri başkasına ait olsaydı, sahibi fark edene kadar bozuk kalırdı.
 
 **Benim programımın kullandığı bir programı başkası değiştirirse?** [Nöbet sayfasında](https://prova-two-rho.vercel.app/watch.html?lang=tr) Prova'ya kendi programının adresini ver. Neye bağlı olduğunu bulur ve her yeni sürümü seninkiyle birlikte dener. İstersen altı saatte bir yeniden bakar.
 

@@ -6,7 +6,7 @@
 
 **¿Qué veo en la página?** Cada hilo es una pregunta hecha a las dos versiones. Un hilo entero significa que ambas respondieron lo mismo. Un hilo cortado, que la nueva falló.
 
-**¿Qué pasó el 19 de diciembre?** Un pool de préstamos se sustituyó por una versión que ya no tenía una función que usaban otros diez programas. Dos de ellos cambiaron en el mismo momento. Los otros ocho, 25 segundos después. No decimos que alguien perdiera dinero.
+**¿Qué pasó el 19 de diciembre?** Un pool de préstamos se sustituyó por una versión que ya no tenía una función que usaban otros diez programas. Dos de ellos cambiaron en el mismo momento. Los otros ocho, 25 segundos después. Después volvió a funcionar, y nadie se topó con el hueco. Si uno de esos programas hubiera sido de otra persona, habría seguido roto hasta que su dueño lo notara.
 
 **¿Y si otro sustituye un programa que usa el mío?** Dale a Prova la dirección del tuyo en [la página Vigía](https://prova-two-rho.vercel.app/watch.html?lang=es). Encuentra de qué programas depende y prueba cada versión nueva con el tuyo. Puede volver a mirar cada seis horas.
 
