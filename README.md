@@ -4,9 +4,27 @@
 
 **Rehearse a Soroban upgrade on real ledger state, let reviewers repeat it, and ship exactly that code in one transaction.**
 
-When you upgrade a Soroban contract, the code changes and the stored data stays. Unit tests start from an empty ledger. They cannot tell you whether the new code can read what is already there, or whether another contract still calls the function you just removed.
+> **For judges**
+>
+> - **Watch it, touch nothing:** [prova-two-rho.vercel.app/demo.html](https://prova-two-rho.vercel.app/demo.html), a minute and a half. Parts marked Live are computed in your browser while you watch.
+> - **Two contracts upgraded in one testnet transaction, approved with a passkey:** [3338517b](https://stellar.expert/explorer/testnet/tx/3338517b03fec868d7181124cb6ca0147797c801391c9860f5e242434ec10cef)
+> - **An approved upgrade the Gate refused:** [2e59f216](https://stellar.expert/explorer/testnet/tx/2e59f2162197c9f14fc0f42660fe6649bcf86f3921c752b7b9bbc23689d725ed)
+> - **Check every example without a network:** `./reproduce.sh`
+> - **Stellar tools:** Soroban host, Passkey Kit, Reflector, Stellar RPC, Freighter, SEP-48 and SEP-49. [What each one does](#stellar-pieces-used)
 
-Prova copies the live state it needs to your machine, runs real calls on the old and the new code, and shows which ones break and why. Rehearsing needs no wallet and sends nothing to the network.
+![A rehearsal snaps six threads, then a reviewer approves with a fingerprint and two contracts change in one transaction](docs/prova.gif)
+
+<sub>Cut from one run on testnet. The waits are left out; the whole run took 78 seconds. A virtual fingerprint reader signed it.</sub>
+
+## The problem
+
+On 19 December 2026 a lending protocol on Stellar mainnet upgraded its pool. The new code no longer had a function that its ten token contracts still called. Two tokens were upgraded in the same ledger. The other eight followed 25 seconds later.
+
+Nothing in a normal test run shows this. When you upgrade a Soroban contract, its code changes and its stored data stays, and other contracts keep calling it. Unit tests start from an empty ledger. They cannot tell you whether the new code can read what is already there, or who still needs the function you removed.
+
+## What Prova does
+
+It copies the live state it needs to your machine, runs real calls on the old and the new code, and shows which ones break and why. Then it ships several contracts in one transaction, exactly as they were rehearsed. Rehearsing needs no wallet and sends nothing to the network.
 
 | Part | What it does |
 |---|---|
@@ -16,14 +34,22 @@ Prova copies the live state it needs to your machine, runs real calls on the old
 | `prova proposal` | Rehearses a proposal waiting in a Gate, using its exact calls |
 | [The site](site) | All of this in a browser, with a fingerprint or Freighter for approving |
 
-![A rehearsal snaps six threads, then a reviewer approves with a fingerprint and two contracts change in one transaction](docs/prova.gif)
+```mermaid
+flowchart LR
+  N[Stellar network<br/>code, data, recent calls] -->|read only| E[Prova engine<br/>old code and new code<br/>on the same data]
+  E --> R[What breaks, and why]
+  R --> P[Proposal in a Gate<br/>exact code, by hash]
+  V[Reviewers repeat<br/>the rehearsal] -->|fingerprint| P
+  P -->|one transaction, or none| C[Your contracts]
+```
 
-<sub>Cut from one run on testnet. The waits are left out; the whole run took 78 seconds.</sub>
+[ARCHITECTURE.md](ARCHITECTURE.md) explains each part, the rules of the Gate, and the test behind every rule.
 
-- **Watch it:** [the demo plays by itself](https://prova-two-rho.vercel.app/demo.html), in about 80 seconds. What says Live is computed in your browser.
-- **Try it:** [prova-two-rho.vercel.app](https://prova-two-rho.vercel.app). No install, no wallet.
-- **Walk the whole path:** open [Plans and Gate](https://prova-two-rho.vercel.app/gate.html) and press "Try the whole path in a minute". You approve a real testnet upgrade with your fingerprint.
-- **Check it:** [every claim has a command](#check-it-yourself).
+## Who it is for
+
+- **A team about to upgrade a contract people already use.** Run it before the upgrade, or on every pull request.
+- **Reviewers and signers.** Repeat the rehearsal in your own browser before you approve. You do not have to trust the report you were sent.
+- **Anyone who depends on someone else's contract.** Rehearse their new code against your contract while the waiting time runs.
 
 *Prova* is Turkish for rehearsal and Portuguese for proof. Built for the Build Your Bridge hackathon, Open / Builder Tools.
 
@@ -131,7 +157,21 @@ Any reviewer can stop a proposal. The rules are fixed when the Gate is created.
 
 The report hash in a proposal names the report the proposer used. It does not prove the report is right, so reviewers rehearse again instead of trusting it.
 
-On testnet, [Gate CAUXY...TMYH](https://stellar.expert/explorer/testnet/contract/CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH) upgraded a pool and its token in [one transaction](https://stellar.expert/explorer/testnet/tx/7aa99f116f5f7a6a500f48d3431e2e4fa5b78c8edeff6a26263c2a3ef2f90e9a). Proposal 2 is still open. Rehearse it with `prova proposal CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH 2 --network testnet`.
+### On testnet
+
+| What happened | Result | Transaction |
+|---|---|---|
+| A pool and its token upgraded together | Applied | [7aa99f11](https://stellar.expert/explorer/testnet/tx/7aa99f116f5f7a6a500f48d3431e2e4fa5b78c8edeff6a26263c2a3ef2f90e9a) |
+| Two upgrades proposed | Open | [fb05a85f](https://stellar.expert/explorer/testnet/tx/fb05a85f8bf5e4ee7026a695732e60af06c28290c387ee4043c8a68af724599b) |
+| Approved from a Passkey Kit wallet, after a rehearsal in the browser | Approved | [7af79455](https://stellar.expert/explorer/testnet/tx/7af794559c935b05f9a500d83ce70283be5c2444adf0873294be6358c669b201) |
+| Both upgrades of that proposal | Applied | [3338517b](https://stellar.expert/explorer/testnet/tx/3338517b03fec868d7181124cb6ca0147797c801391c9860f5e242434ec10cef) |
+| An approved upgrade, after the contract had moved to other code | **Failed, error 9 `CodeMoved`** | [2e59f216](https://stellar.expert/explorer/testnet/tx/2e59f2162197c9f14fc0f42660fe6649bcf86f3921c752b7b9bbc23689d725ed) |
+
+`./txs.sh` reads all five back from the network and checks the results. [Gate CAUXY...TMYH](https://stellar.expert/explorer/testnet/contract/CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH) has a proposal open. Rehearse it yourself:
+
+```sh
+prova proposal CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH 2 --network testnet
+```
 
 ## A start for the fix
 
@@ -197,6 +237,7 @@ None of this needs an account or money of yours.
 | Every example gives the stated result, without a network | `./reproduce.sh` |
 | The same on live data | `./reproduce.sh --live` |
 | The Gate refuses early, thinly approved, repeated and outdated upgrades, and applies two at once | `./gate-proof.sh` |
+| The transactions above are on the ledger, with those results | `./txs.sh` |
 | The contracts on testnet are built from this source | `./verify.sh` |
 | The site works on a desktop and a phone, and a fingerprint can approve and apply | `cd web && npm ci && npm test` |
 | The engine and the Gate do what they say | `cargo test` and `cd gate && cargo test` |
@@ -217,6 +258,40 @@ CI runs all of these except the live ones in `reproduce.sh` and `gate-proof.sh`.
 - Entries load one by one while the network moves on, so a busy contract's state can span a few ledgers.
 - The explanations cover structs and enum cases. Any other change that breaks a call is still caught, with the host's own error.
 - Lost data is recognised for entries stored under their own key. For values inside instance storage, a different answer is listed as changed.
+
+## What is real, what is recorded, what is missing
+
+| | |
+|---|---|
+| **Real** | The engine, the Soroban host, the mainnet contracts and their data, the Gate and its testnet transactions, the passkey approval, Reflector's price |
+| **Saved** | The examples and the demo run on ledger data we saved, so they work without a network. The calculation itself happens in your browser. "Run the rehearsal" reads the network |
+| **Recorded** | The Gate part of the demo. Its transactions are linked, and you can repeat it with the practice Gate |
+| **Made for the demo** | The savings, vault, pool and token contracts on testnet, and their mistakes. Only the pool of 19 December is someone else's real upgrade |
+| **Signed by a machine** | The recorded passkey run used a virtual fingerprint reader |
+| **Missing** | An audit, a Gate on mainnet, and users. Nobody outside this project has used Prova yet |
+
+## What comes next
+
+1. An audit of the Gate, and then mainnet.
+2. Your own rules: "this total must not change", checked on both versions.
+3. Reading every entry a contract has stored, not only those the calls touch.
+4. A package to install without building it.
+
+## What was built when
+
+Everything was built during the hackathon, on 20 December 2026: first the engine and the command, then the browser engine and the site, then plans, the Gate and the proposal page, then Reflector and Passkey Kit, and last the signature check and the demo. [CHANGELOG.md](CHANGELOG.md) has the list, including the mistakes we fixed.
+
+## Where things are
+
+| Folder | Content |
+|---|---|
+| [`src`](src) | The engine and the command. The same code runs in the browser |
+| [`gate`](gate) | The Gate contract and its tests |
+| [`demo`](demo) | The contracts the examples use, old and new versions |
+| [`fixtures`](fixtures) | Their built code, and saved ledger data |
+| [`web`](web), [`site`](site) | Source of the site, and the built site |
+| [`tests`](tests) | Whole rehearsals on saved data |
+| [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md) | How it works, what it protects, how to work on it |
 
 ## Stellar pieces used
 

@@ -159,7 +159,7 @@ $("grid").innerHTML = `<span class="h"></span>` + secs.map((_, i) => `<span clas
 function ledger(i) {
   $("led").value = i; all("#grid [data-l]").forEach(s => { s.classList.toggle("seen", +s.dataset.l <= i); s.classList.toggle("now", +s.dataset.l === i); });
   const l = first + i, torn = l < pool.ledger ? 0 : pool.tokens.filter(t => t.ledger > l).length;
-  $("clock").textContent = `Ledger ${l}: ${l < pool.ledger ? "everything on old code" : torn ? `${torn} tokens do not fit` : "all ten fit again"}`;
+  $("clock").textContent = `Ledger ${l}: ${l < pool.ledger ? "everything on old code" : torn ? `${torn} tokens call a missing function` : "all ten work again"}`;
 }
 let reel; const playback = () => { clearInterval(reel); let i = 0; ledger(0); reel = setInterval(() => (++i > 7 ? clearInterval(reel) : ledger(i)), 650); };
 $("led").oninput = e => { clearInterval(reel); ledger(+e.target.value); }; $("play").onclick = playback; ledger(3);

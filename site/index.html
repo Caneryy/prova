@@ -30,7 +30,7 @@
 
 <main>
 <section id="watch">
- <div class="words wide"><h2>The whole thing in about a minute</h2><p>It plays by itself. What says Live is computed in your browser as you watch. What says Recorded links to the transaction.</p></div>
+ <div class="words wide"><h2>The whole thing in a minute and a half</h2><p>It plays by itself. What says Live is computed in your browser as you watch. What says Recorded links to the transaction.</p></div>
  <div id="demo"></div>
  <p><a class="more flat" href="demo.html">Open the demo on its own page</a></p>
 </section>
@@ -62,9 +62,9 @@
 </section>
 
 <section id="mainnet">
- <div class="words wide"><h2>On 19 December, eight tokens spent 25 seconds with a pool they no longer fit</h2>
+ <div class="words wide"><h2>On 19 December, eight tokens depended on a missing function for 25 seconds</h2>
  <p>A lending protocol on mainnet removed one function from its pool. Its ten tokens called that function to work out their total supply. Two were upgraded together with the pool. Eight followed five ledgers later.</p></div>
- <div class="seam"><div id="grid" role="img" aria-label="Ten tokens across eight ledgers. Eight of them do not fit the pool from ledger 66073128 to 66073132."></div>
+ <div class="seam"><div id="grid" role="img" aria-label="Ten tokens across eight ledgers. Eight of them call a missing function from ledger 66073128 to 66073132."></div>
   <div class="scrub"><button type="button" class="btn small" id="play">Play it back</button><input type="range" id="led" min="0" max="7" step="1" value="3" aria-label="Ledger"><output id="clock"></output></div></div>
  <div class="proof"><p>We ran the new pool with each old token: <code>total_supply</code> failed in all ten. The timing comes from public upgrade events. We did not look for failed transactions, and we are not saying anyone lost money.</p>
  <ul><li><a href="https://stellar.expert/explorer/public/tx/0cbddd5f9c9fff1d79fe7e0cb92408f995dc94e7d2d436604b84c8c68c1b296a">The pool and two tokens, 05:10:02 UTC</a></li><li><a href="https://stellar.expert/explorer/public/tx/c72293357b6076fa60fbcf7f9dc3e41d8cb54adb4c7f411cf421f518c0e64512">The other eight, 05:10:27 UTC</a></li><li><button type="button" data-x="pool" class="link">Rehearse it yourself</button></li></ul></div>
@@ -110,7 +110,7 @@ CA746...QYLI on testnet
  <dl><div><dt>The Soroban host</dt><dd>The network's own engine, running in your browser as WebAssembly. Old and new code meet the same data.</dd></div>
  <div><dt>Passkey Kit</dt><dd>Reviewers approve with a fingerprint or face, from a smart wallet.</dd></div>
  <div><dt>Reflector</dt><dd>Its price feed runs inside the rehearsal, which is how a wrong decimal gets caught.</dd></div>
- <div><dt>Our Gate contract</dt><dd>Holds the approvals and the waiting time, and applies up to ten steps in one transaction.</dd></div>
+ <div><dt>Our Gate contract</dt><dd>Holds the approvals and the waiting time, and applies every step in one transaction.</dd></div>
  <div><dt>Stellar RPC</dt><dd>Code, stored data, events and recent transactions, read straight from the network.</dd></div>
  <div><dt>SEP-48 and SEP-49</dt><dd>Contract specs name the field that no longer fits. The upgrade standard asks for this check.</dd></div></dl>
 </section>
