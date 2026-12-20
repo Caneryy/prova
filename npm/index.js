@@ -23,10 +23,10 @@ function run(job, code, onCall) {
 
 const source = new_ => (typeof new_ === "string" ? [{ hash: new_ }, undefined] : [{}, new Uint8Array(new_)]);
 
-/** Rehearses one upgrade. `code` is the new WASM as bytes, or the hash of code that is already uploaded. */
-export function check({ id, code, network = "mainnet", rpc, state, baseline, call = [], keep = [], dependent = [], afterUpgrade = [], replay = 25, onCall }) {
+/** Rehearses one upgrade. `code` is the new WASM as bytes, or the hash of code that is already uploaded. `assume` runs other contracts with the code you name, as { address: hash }, on both sides. */
+export function check({ id, code, network = "mainnet", rpc, state, baseline, call = [], keep = [], dependent = [], assume = {}, afterUpgrade = [], replay = 25, onCall }) {
   const [where, wasm] = source(code);
-  return run({ id, network, rpc, state, baseline, call, keep, dependent, after_upgrade: afterUpgrade, replay, full: true, ...where }, wasm, onCall);
+  return run({ id, network, rpc, state, baseline, call, keep, dependent, assume: Object.entries(assume).map(x => x.join("=")), after_upgrade: afterUpgrade, replay, full: true, ...where }, wasm, onCall);
 }
 
 /** Finds the last upgrade of a contract and rehearses it again. */
