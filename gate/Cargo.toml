@@ -1,0 +1,25 @@
+[workspace]
+
+[package]
+name = "prova-gate"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = "26.1"
+
+[dev-dependencies]
+soroban-sdk = { version = "26.1", features = ["testutils"] }
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+strip = "symbols"
+panic = "abort"
+codegen-units = 1
+lto = true

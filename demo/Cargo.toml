@@ -1,5 +1,5 @@
 [workspace]
-members = ["v1", "v2", "v2-fixed", "v2-renamed"]
+members = ["v1", "v2", "v2-fixed", "v2-renamed", "v2-suggested", "pool-v1", "pool-v2", "token-v1", "token-v2"]
 resolver = "2"
 
 [workspace.package]

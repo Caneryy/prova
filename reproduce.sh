@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Re-runs the four rehearsals shown on the site, on the saved copy of the data in fixtures/state.
+# Re-runs the rehearsals shown on the site, on the saved copy of the data in fixtures/state.
 # ./reproduce.sh --live reads testnet and mainnet instead. Read-only: no wallet, no keys, nothing is sent.
 set -u
 cd "$(dirname "$0")"
@@ -19,4 +19,15 @@ expect 1 "One new field, unit test passes, real savers unreadable" $savings --id
 expect 1 "One renamed storage key, nothing fails, balances read as zero" $savings --id CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI --wasm fixtures/savings_v2_renamed.wasm $SAVERS
 expect 0 "Same feature with old savers converted" $savings --id CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI --wasm fixtures/savings_v2_fixed.wasm $SAVERS
 expect 1 "Mainnet pool drops a function its ten tokens still call" $(cat fixtures/state/mainnet-pool.args) $pool
+plan() { # expected exit code, name, options
+  local want=$1 name=$2; shift 2
+  echo; echo "== $name"
+  ./target/release/prova plan "$@" | head -4
+  local got=${PIPESTATUS[0]}
+  if [ $got = "$want" ]; then echo "-- as expected (exit $got)"; else echo "-- UNEXPECTED exit $got, wanted $want"; fail=1; fi
+}
+expect 0 "The broken version with the fix Prova suggested" $savings --id CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI --wasm fixtures/savings_v2_suggested.wasm $SAVERS
+[ "${1:-}" = --live ] && where="" || where="--state fixtures/state/mainnet-plan.json"
+plan 1 "Mainnet pool and ten tokens, one at a time" $(cat fixtures/state/mainnet-plan.args) $where
+plan 0 "The same eleven upgrades in one transaction" $(cat fixtures/state/mainnet-plan.args) $where --atomic
 exit $fail

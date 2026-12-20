@@ -1,5 +1,5 @@
 //! Whole rehearsals on saved ledger data, so they need no network.
-use prova::{fork::Fork, rehearse::*, report::*};
+use prova::{fork::Fork, plan::*, rehearse::*, report::*};
 
 const SAVINGS: &str = include_str!("../fixtures/state/savings.json");
 const POOL: &str = include_str!("../fixtures/state/mainnet-pool.json");
@@ -64,4 +64,52 @@ fn an_entry_missing_from_saved_data_is_an_error_and_not_a_break() {
         ..Default::default()
     };
     assert!(rehearse(&Fork::load(SAVINGS).unwrap(), &o, &|_| {}, &|_, _, _| {}).is_err());
+}
+
+/// demo/v2-suggested is the broken version with Prova's own suggestion pasted in and its one gap filled.
+#[test]
+fn the_suggested_fix_holds() {
+    let broken = savings(include_bytes!("../fixtures/savings_v2.wasm"));
+    let pasted = include_str!("../demo/v2-suggested/src/suggested.rs");
+    let body = broken.fixes[0].replace("todo!(\"choose a value for entries stored before this upgrade\")", "0").replace("fn load_saver", "pub fn load_saver");
+    assert!(pasted.ends_with(&body), "the pasted code is no longer what Prova suggests");
+    let r = savings(include_bytes!("../fixtures/savings_v2_suggested.wasm"));
+    assert_eq!((r.count(Status::Same), r.exit_code()), (r.findings.len(), 0));
+}
+
+fn plan(state: &str, upgrades: Vec<(&str, Option<Vec<u8>>, Vec<u8>)>) -> PlanReport {
+    let o = PlanOptions { upgrades: upgrades.into_iter().map(|(id, old, new)| Upgrade { id: id.into(), old, new }).collect(), ..Default::default() };
+    rehearse_plan(&Fork::load(state).unwrap(), &o, &|_| {}, &|_, _, _| {}).unwrap()
+}
+
+const DEMO: &str = include_str!("../fixtures/state/demo-plan.json");
+const DEMO_POOL: &str = "CDLDUCHY6YMK6PHDUUWXU3OKFEA6AT5YWOEYZSFNLY7JQDPX526EPJTX";
+const DEMO_TOKEN: &str = "CABL4F4HG4MBCW6UW2QIEG3MJXFHKJ3E6VGPKVNJ5MBMVTD5RZQ72VEC";
+
+#[test]
+fn a_linked_pair_needs_one_transaction() {
+    let (pool, token) = (include_bytes!("../fixtures/pool_v2.wasm").to_vec(), include_bytes!("../fixtures/token_v2.wasm").to_vec());
+    let r = plan(DEMO, vec![(DEMO_POOL, None, pool), (DEMO_TOKEN, None, token)]);
+    assert_eq!((r.answer, r.searched_all, r.exit_code()), (Answer::OneTransaction, true, 1));
+    assert_eq!(r.stages[0].broken[0].function, "total_supply");
+}
+
+#[test]
+fn the_pool_alone_breaks_nothing_it_can_see() {
+    let r = plan(DEMO, vec![(DEMO_POOL, None, include_bytes!("../fixtures/pool_v2.wasm").to_vec())]);
+    assert_eq!((r.answer, r.exit_code()), (Answer::AnyStep, 0));
+}
+
+#[test]
+fn the_mainnet_plan_has_no_safe_order() {
+    let fork = Fork::load(include_str!("../fixtures/state/mainnet-plan.json")).unwrap();
+    let args = include_str!("../fixtures/state/mainnet-plan.args");
+    let upgrades = args.split_whitespace().filter(|a| *a != "--step").map(|a| {
+        let (id, c) = a.split_once('=').unwrap();
+        let (old, new) = c.split_once("..").unwrap();
+        (id, Some(uploaded(&fork, old).unwrap()), uploaded(&fork, new).unwrap())
+    });
+    let r = plan(include_str!("../fixtures/state/mainnet-plan.json"), upgrades.collect());
+    assert_eq!((r.upgrades.len(), r.answer, r.searched_all), (11, Answer::OneTransaction, true));
+    assert_eq!(r.stages.iter().map(|s| s.broken.len()).collect::<Vec<_>>(), [20, 18, 16, 14, 12, 10, 8, 6, 4, 2]);
 }

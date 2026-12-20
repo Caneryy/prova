@@ -181,6 +181,11 @@ impl Fork {
         self.prefetch(&codes)
     }
 
+    /// Hash of the code this contract runs, if it is plain WASM.
+    pub fn live_hash(&self, id: &ScAddress) -> Result<Option<String>, String> {
+        Ok(self.live_wasm(id)?.map(|w| hex::encode(Sha256::digest(w))))
+    }
+
     /// WASM the network runs for this contract now. `None` for built-in asset contracts.
     pub fn live_wasm(&self, id: &ScAddress) -> Result<Option<Vec<u8>>, String> {
         let (entry, _) = self.get(&instance_key(id))?.ok_or(format!("contract {id} not found on this network"))?;

@@ -14,7 +14,7 @@ pub enum Status {
     Inconclusive,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Clone)]
 pub struct Finding {
     pub contract: String,
     pub function: String,
@@ -51,6 +51,8 @@ pub struct Report {
     pub transactions_seen: usize,
     pub replayed: usize,
     pub replay_truncated: bool,
+    /// Rust to start a fix from, one per kind of problem.
+    pub fixes: Vec<String>,
     pub findings: Vec<Finding>,
 }
 
@@ -180,6 +182,10 @@ impl Report {
                 println!("         {}", c.text());
             }
         }
+        for f in &self.fixes {
+            println!("\nA starting point for a fix:\n");
+            f.lines().for_each(|l| println!("  {l}"));
+        }
         println!("\nNot covered:");
         for g in self.gaps() {
             println!("  {}", cut(&g, 400));
@@ -233,7 +239,7 @@ mod tests {
             before: "1".into(), after: "2".into(), cause: (*s == Status::Broken).then(|| Cause::Other { message: "a|b <img>".into() }),
         };
         Report {
-            title: "t".into(), strict: false, contract: "C".into(), network: "testnet".into(), ledger: 1, rehearsed_at: 0, old_hash: "a".into(), new_hash: "b".into(),
+            title: "t".into(), strict: false, fixes: vec![], contract: "C".into(), network: "testnet".into(), ledger: 1, rehearsed_at: 0, old_hash: "a".into(), new_hash: "b".into(),
             assumed: vec![], after_upgrade: vec![], setup_error: None, type_changes: vec![], removed_functions: vec![], stale_entries: vec![],
             functions_total: 1, untested: vec![], dependents: vec![], data_entries: 0, archived: 0, transactions_seen: 0, replayed: 0,
             replay_truncated: false, findings: statuses.iter().map(finding).collect(),

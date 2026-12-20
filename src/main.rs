@@ -1,5 +1,5 @@
 use clap::{Args, Parser, Subcommand};
-use prova::{calls, fork::Fork, rehearse::*};
+use prova::{calls, fork::Fork, gate, plan::*, rehearse::*};
 use std::{fs, path::PathBuf, process::exit, rc::Rc};
 
 /// Rehearse a Soroban contract upgrade against real ledger state before you ship it.
@@ -16,6 +16,112 @@ enum Command {
     Check(Check),
     /// Find the last upgrade of a contract and rehearse it again: the code before it against the code after it.
     Last(Last),
+    /// Rehearse several upgrades that belong together, and every state on the way.
+    Plan(Plan),
+    /// Rehearse a proposal waiting in a Prova Gate.
+    Proposal(ProposalArgs),
+}
+
+#[derive(Args)]
+struct Plan {
+    /// One upgrade as ID=NEW or ID=OLD..NEW, in the order you want to do them. CODE is a file or a hash. Repeatable.
+    #[arg(long, required = true)]
+    step: Vec<String>,
+    /// Another contract to keep working. Repeatable.
+    #[arg(long)]
+    dependent: Vec<String>,
+    /// All steps run in one transaction, so states on the way do not count as a failure.
+    #[arg(long)]
+    atomic: bool,
+    /// Recent transactions to replay for each contract.
+    #[arg(long, default_value_t = 0)]
+    replay: usize,
+    #[arg(long)]
+    title: Option<String>,
+    #[command(flatten)]
+    net: Net,
+}
+
+#[derive(Args)]
+struct ProposalArgs {
+    /// Address of the Gate.
+    gate: String,
+    /// Number of the proposal.
+    number: u32,
+    #[command(flatten)]
+    net: Net,
+}
+
+#[derive(Args)]
+struct Net {
+    #[arg(long, default_value = "mainnet")]
+    network: String,
+    #[arg(long)]
+    rpc_url: Option<String>,
+    #[arg(long, conflicts_with = "state")]
+    save_state: Option<PathBuf>,
+    #[arg(long)]
+    state: Option<PathBuf>,
+    #[arg(long)]
+    json: Option<PathBuf>,
+}
+
+impl Net {
+    fn fork(&self) -> Result<Rc<Fork>, String> {
+        match &self.state {
+            Some(p) => Fork::load(&fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?),
+            None => connect(&self.network, &self.rpc_url),
+        }
+    }
+
+    fn finish(&self, fork: &Fork, r: &PlanReport) -> Result<i32, String> {
+        let write = |p: &Option<PathBuf>, s: String| p.as_ref().map_or(Ok(()), |p| fs::write(p, s).map_err(|e| format!("{}: {e}", p.display())));
+        if self.save_state.is_some() {
+            write(&self.save_state, fork.save(&self.network, &Default::default()))?;
+        }
+        println!("{}", r.text());
+        write(&self.json, serde_json::to_string_pretty(&r.json()).unwrap())?;
+        Ok(r.exit_code())
+    }
+}
+
+fn plan(p: Plan) -> Result<i32, String> {
+    let fork = p.net.fork()?;
+    let mut o = PlanOptions { dependent: p.dependent, atomic: p.atomic, replay: p.replay, ledgers: 17280, title: p.title.unwrap_or_default(), ..Default::default() };
+    o.network = fork.saved.as_ref().map(|s| s.network.clone()).unwrap_or(p.net.network.clone());
+    for s in &p.step {
+        let (id, c) = s.split_once('=').ok_or("--step needs ID=NEW or ID=OLD..NEW")?;
+        // A path may contain "..", so only split when the left side is a code hash.
+        let (old, new) = match c.split_once("..") {
+            Some((a, b)) if is_hash(a) => (Some(code(&fork, a)?), b),
+            _ => (None, c),
+        };
+        o.upgrades.push(Upgrade { id: id.into(), old, new: code(&fork, new)? });
+    }
+    let r = rehearse_plan(&fork, &o, &|_| {}, &|_, _, _| {})?;
+    p.net.finish(&fork, &r)
+}
+
+fn proposal(a: ProposalArgs) -> Result<i32, String> {
+    let fork = a.net.fork()?;
+    let p = gate::proposal(&fork, &a.gate, a.number)?;
+    let g = gate::gate(&fork, &a.gate)?;
+    println!("Proposal {} is {}, with {} of {} approvals.", p.id, p.state, p.approvals.len(), g.approvals);
+    for s in &p.steps {
+        println!("  {}.{}({})", s.contract, s.function, s.args.join(", "));
+    }
+    let (mut o, dry) = gate::plan(&fork, &p)?;
+    o.network = a.net.network.clone();
+    match &dry {
+        Ok(()) => println!("The steps themselves run.\n"),
+        Err(e) => println!("The steps do not run today: {e}\n"),
+    }
+    if o.upgrades.is_empty() {
+        return Err("this proposal upgrades nothing".into());
+    }
+    let r = rehearse_plan(&fork, &o, &|_| {}, &|_, _, _| {})?;
+    let exit = a.net.finish(&fork, &r)?;
+    Ok(if dry.is_err() && p.state == "open" { 1 } else { exit })
 }
 
 #[derive(Args)]
@@ -93,6 +199,8 @@ fn main() {
     let done = match Cli::parse().command {
         Command::Check(c) => check(c),
         Command::Last(l) => last(l),
+        Command::Plan(p) => plan(p),
+        Command::Proposal(p) => proposal(p),
     };
     match done {
         Ok(code) => exit(code),

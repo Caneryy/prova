@@ -1,5 +1,5 @@
 //! The same engine in a browser worker. JSON in, JSON lines out, no bindings generator.
-use crate::{calls, fork::Fork, rehearse::*};
+use crate::{calls, fork::Fork, gate, plan::*, rehearse::*};
 use serde_json::{json, Value};
 
 #[link(wasm_import_module = "prova")]
@@ -73,7 +73,6 @@ fn start(job: &[u8], wasm: Vec<u8>) -> Result<(), String> {
         title: j["title"].as_str().unwrap_or("Rehearsed in the browser").into(),
         ..Default::default()
     };
-    let id = address(&o.id)?;
     stage("Connecting to the network");
     let fork = match j["state"].as_str() {
         Some(t) => Fork::load(t)?,
@@ -82,6 +81,44 @@ fn start(job: &[u8], wasm: Vec<u8>) -> Result<(), String> {
             None => default_rpc(&o.network)?,
         })?,
     };
+    let call = |n: usize, total: usize, f: &crate::report::Finding| say(json!({ "call": f, "why": f.cause.as_ref().map(|c| c.text()), "n": n, "total": total }));
+    match j["kind"].as_str() {
+        Some("gate") => {
+            let g = gate::gate(&fork, &s("gate"))?;
+            stage("Reading the proposals");
+            // Newest first. A Gate with a long history shows its latest twenty.
+            let all = (1..=g.count).rev().take(20).map(|i| gate::proposal(&fork, &g.id, i)).collect::<Result<Vec<_>, _>>()?;
+            say(json!({ "done": { "gate": g, "proposals": all, "now": fork.ledger.timestamp } }));
+            return Ok(());
+        }
+        Some("proposal") => {
+            let p = gate::proposal(&fork, &s("gate"), j["number"].as_u64().unwrap_or(0) as u32)?;
+            let (mut po, dry) = gate::plan(&fork, &p)?;
+            if po.upgrades.is_empty() {
+                return Err("this proposal upgrades nothing".into());
+            }
+            po.network = o.network;
+            let r = rehearse_plan(&fork, &po, &stage, &call)?;
+            say(json!({ "done": { "plan": r.json(), "dry": dry.err() } }));
+            return Ok(());
+        }
+        Some("plan") => {
+            let mut po = PlanOptions { network: o.network, dependent: o.dependent, ledgers: 17280, replay: j["replay"].as_u64().unwrap_or(0) as usize, ..Default::default() };
+            // Uploaded files arrive as one block, each step says which part is its own.
+            for u in j["upgrades"].as_array().into_iter().flatten() {
+                let text = |k: &str| u[k].as_str().unwrap_or("");
+                let at = |k: &str| u[k].as_u64().unwrap_or(0) as usize;
+                let old = if text("old").is_empty() { None } else { Some(uploaded(&fork, text("old"))?) };
+                let new = if text("hash").is_empty() { wasm.get(at("from")..at("to")).ok_or("a file is missing")?.to_vec() } else { uploaded(&fork, text("hash"))? };
+                po.upgrades.push(Upgrade { id: text("id").into(), old, new });
+            }
+            let r = rehearse_plan(&fork, &po, &stage, &call)?;
+            say(json!({ "done": { "plan": r.json() } }));
+            return Ok(());
+        }
+        _ => {}
+    }
+    let id = address(&o.id)?;
     let hash = s("hash");
     o.new = if j["last"] == true {
         stage("Looking for the last upgrade");
@@ -101,7 +138,7 @@ fn start(job: &[u8], wasm: Vec<u8>) -> Result<(), String> {
         let (id, hash) = a.split_once('=').ok_or("assume needs ID=HASH")?;
         o.assume.push((id.into(), uploaded(&fork, hash)?));
     }
-    let (report, _) = rehearse(&fork, &o, &stage, &|n, total, f| say(json!({ "call": f, "why": f.cause.as_ref().map(|c| c.text()), "n": n, "total": total })))?;
-    say(json!({ "done": { "verdict": report.verdict(), "failed": report.failed(), "html": report.html(), "ledger": report.ledger } }));
+    let (report, _) = rehearse(&fork, &o, &stage, &call)?;
+    say(json!({ "done": { "verdict": report.verdict(), "failed": report.failed(), "html": report.html(), "fixes": report.fixes, "ledger": report.ledger } }));
     Ok(())
 }

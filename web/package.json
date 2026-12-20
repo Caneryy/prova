@@ -1,12 +1,18 @@
 {
   "private": true,
   "type": "module",
-  "scripts": { "build": "esbuild main.js --bundle --minify --format=esm --target=es2022 --outfile=../site/app.js --loader:.woff2=file --asset-names=fonts/[name]" },
+  "scripts": {
+    "build": "esbuild main.js gate.js --bundle --splitting --minify --format=esm --target=es2022 --outdir=../site --entry-names=[name] --chunk-names=chunks/[name]-[hash] --loader:.woff2=file --asset-names=fonts/[name]"
+  },
   "dependencies": {
     "@fontsource-variable/funnel-display": "5.3.1",
     "@fontsource-variable/funnel-sans": "5.3.1",
     "@fontsource-variable/spline-sans-mono": "5.3.1",
+    "@stellar/freighter-api": "6.0.2",
+    "@stellar/stellar-sdk": "17.5.0",
     "three": "0.187.0"
   },
-  "devDependencies": { "esbuild": "0.28.2" }
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
 }

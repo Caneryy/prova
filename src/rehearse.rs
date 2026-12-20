@@ -108,7 +108,8 @@ pub fn rehearse(fork: &Rc<Fork>, c: &Options, say: &dyn Fn(&str), step: &dyn Fn(
     let mut once = std::collections::HashSet::new();
     plan.retain(|(c, _)| once.insert(c.clone()));
 
-    let (so, sn) = (Types::read(&old), Types::read(&new));
+    let types = [(id.clone(), Types::read(&old), Types::read(&new))];
+    let (so, sn) = (&types[0].1, &types[0].2);
     let mut reads: BTreeSet<LedgerKey> = BTreeSet::new();
     let mut findings = vec![];
     let mut setup_error = None;
@@ -120,61 +121,15 @@ pub fn rehearse(fork: &Rc<Fork>, c: &Options, say: &dyn Fn(&str), step: &dyn Fn(
     }
     let total = plan.len();
     for (call, source) in plan {
-        let a = fork.run(&before, std::slice::from_ref(&call))?;
-        let mut steps = setup.clone();
-        steps.push(call.clone());
-        let b = fork.run(&after, &steps)?;
-        reads.extend(a.reads.iter().chain(&b.reads).cloned());
-        let (status, cause) = match (&a.result, &b.result) {
-            (Ok(x), Ok(y)) if x == y => (Status::Same, None),
-            (Ok(_), Ok(_)) => {
-                // The old code read an entry the new code cannot look up. It is lost data only if
-                // hiding that entry from the old code gives the new answer. Otherwise something else changed too.
-                let mut cause = None;
-                let mut hidden = vec![];
-                for k in &a.reads {
-                    let instance = matches!(k, LedgerKey::ContractData(d) if d.key == ScVal::LedgerKeyContractInstance);
-                    let lost = explain::stale_entries(fork, &id, std::slice::from_ref(k), &so, &sn).into_iter().find(|c| matches!(c, Cause::LostEntry { .. }));
-                    if !instance && lost.is_some() {
-                        hidden.push(k.clone());
-                        cause = cause.or(lost);
-                    }
-                }
-                let same = !hidden.is_empty() && fork.run_without(&before, std::slice::from_ref(&call), hidden)?.result == b.result;
-                (if same { Status::Lost } else { Status::Changed }, cause)
-            }
-            (Err(_), Err(_)) => (Status::Inconclusive, None),
-            (Err(_), Ok(_)) => (Status::Fixed, None),
-            (Ok(_), Err(e)) => {
-                let event = explain::from_events(&b.events, e);
-                let stale = explain::stale_entries(fork, &id, &b.reads, &so, &sn);
-                let cause = match event {
-                    Cause::Other { .. } => stale.into_iter().next().unwrap_or(event),
-                    c => c,
-                };
-                (Status::Broken, Some(cause))
-            }
-        };
-        let text = |r: &Result<ScVal, String>| match r {
-            Ok(v) => explain::show(v),
-            Err(e) => e.clone(),
-        };
-        findings.push(Finding {
-            contract: call.contract.to_string(),
-            function: call.function,
-            args: call.args.iter().map(explain::show).collect(),
-            source,
-            status,
-            before: text(&a.result),
-            after: text(&b.result),
-            cause,
-        });
+        let (finding, read) = compare(fork, &before, &after, &setup, call, source, &types)?;
+        reads.extend(read);
+        findings.push(finding);
         step(findings.len(), total, findings.last().unwrap());
     }
 
     reads.extend(found.touched.iter().cloned());
     let all: Vec<LedgerKey> = reads.iter().cloned().collect();
-    let stale_entries = explain::stale_entries(fork, &id, &all, &so, &sn);
+    let stale_entries = explain::stale_entries(fork, &id, &all, so, sn);
     let seq = fork.ledger.sequence_number;
     let mut archived = 0;
     let mut data_entries = 0;
@@ -203,7 +158,7 @@ pub fn rehearse(fork: &Rc<Fork>, c: &Options, say: &dyn Fn(&str), step: &dyn Fn(
         assumed: c.assume.iter().map(|(i, w)| format!("{i}={}", sha(w))).collect(),
         after_upgrade: c.after_upgrade.clone(),
         setup_error,
-        type_changes: explain::type_changes(&so, &sn),
+        type_changes: explain::type_changes(so, sn),
         removed_functions: names.difference(&kept).cloned().collect(),
         stale_entries,
         functions_total: names.len(),
@@ -214,7 +169,67 @@ pub fn rehearse(fork: &Rc<Fork>, c: &Options, say: &dyn Fn(&str), step: &dyn Fn(
         transactions_seen: found.transactions_seen,
         replayed: found.replays.len(),
         replay_truncated: found.truncated,
+        fixes: findings.iter().filter(|f| matches!(f.status, Status::Broken | Status::Lost)).filter_map(|f| crate::fix::suggest(&old, &new, f.cause.as_ref()?)).fold(vec![], |mut v, s| {
+            if !v.contains(&s) {
+                v.push(s);
+            }
+            v
+        }),
         findings,
     };
     Ok((report, found))
+}
+
+/// Runs one call on both sides and says what became of it. `types` lists the contracts whose code changes.
+pub fn compare(
+    fork: &Rc<Fork>, before: &Rc<Overrides>, after: &Rc<Overrides>, setup: &[Call], call: Call, source: String, types: &[(ScAddress, Types, Types)],
+) -> Result<(Finding, Vec<LedgerKey>), String> {
+    let a = fork.run(before, std::slice::from_ref(&call))?;
+    let mut steps = setup.to_vec();
+    steps.push(call.clone());
+    let b = fork.run(after, &steps)?;
+    let stale = |keys: &[LedgerKey]| types.iter().flat_map(|(id, so, sn)| explain::stale_entries(fork, id, keys, so, sn)).collect::<Vec<_>>();
+    let (status, cause) = match (&a.result, &b.result) {
+        (Ok(x), Ok(y)) if x == y => (Status::Same, None),
+        (Ok(_), Ok(_)) => {
+            // The old code read an entry the new code cannot look up. It is lost data only if
+            // hiding that entry from the old code gives the new answer. Otherwise something else changed too.
+            let mut cause = None;
+            let mut hidden = vec![];
+            for k in &a.reads {
+                let instance = matches!(k, LedgerKey::ContractData(d) if d.key == ScVal::LedgerKeyContractInstance);
+                let lost = stale(std::slice::from_ref(k)).into_iter().find(|c| matches!(c, Cause::LostEntry { .. }));
+                if !instance && lost.is_some() {
+                    hidden.push(k.clone());
+                    cause = cause.or(lost);
+                }
+            }
+            let same = !hidden.is_empty() && fork.run_without(before, std::slice::from_ref(&call), hidden)?.result == b.result;
+            (if same { Status::Lost } else { Status::Changed }, cause)
+        }
+        (Err(_), Err(_)) => (Status::Inconclusive, None),
+        (Err(_), Ok(_)) => (Status::Fixed, None),
+        (Ok(_), Err(e)) => {
+            let cause = match explain::from_events(&b.events, e) {
+                Cause::Other { message } => stale(&b.reads).into_iter().next().unwrap_or(Cause::Other { message }),
+                c => c,
+            };
+            (Status::Broken, Some(cause))
+        }
+    };
+    let text = |r: &Result<ScVal, String>| match r {
+        Ok(v) => explain::show(v),
+        Err(e) => e.clone(),
+    };
+    let finding = Finding {
+        contract: call.contract.to_string(),
+        function: call.function,
+        args: call.args.iter().map(explain::show).collect(),
+        source,
+        status,
+        before: text(&a.result),
+        after: text(&b.result),
+        cause,
+    };
+    Ok((finding, a.reads.into_iter().chain(b.reads).collect()))
 }

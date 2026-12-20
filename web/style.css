@@ -67,3 +67,5 @@ section{padding-block:76px}.field,.rename,#ci,.honest,.proof{grid-template-colum
 @media(max-width:1000px){#days{justify-content:flex-start}.day>div{grid-template-rows:repeat(5,34px);gap:5px}.day button{width:34px;height:34px}#swatch .btn{margin:10px 0 0;display:block}}
 section{overflow-x:clip}
 @media(max-width:1000px){.pick button:first-child{margin-left:0}#result{background:var(--sky);box-shadow:0 0 0 20px var(--sky)}}
+#gate{background:var(--sky)}.path{list-style:none;counter-reset:p;margin:50px 0 44px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.path li{counter-increment:p;border-top:4px dashed var(--navy);padding:26px 40px 0 0;position:relative}.path li:before{content:counter(p);position:absolute;top:-21px;left:0;width:38px;height:38px;border-radius:19px;background:var(--navy);color:var(--toile);font:600 20px/38px var(--head);text-align:center}.path li:last-child{border-top-style:solid}.path h3{font:600 27px/1.1 var(--head);letter-spacing:-.03em;margin:10px 0 10px}.more{display:inline-block;margin:14px 0 0 26px}
+@media(max-width:1000px){.path{grid-template-columns:minmax(0,1fr);gap:34px}.more{display:block;margin-left:0}}

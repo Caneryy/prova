@@ -1,10 +1,18 @@
 # Prova
 
-**Run your new Soroban contract code against real ledger state before you ship it.**
+**Rehearse a Soroban upgrade on real ledger state, let reviewers repeat it, and ship exactly that code in one transaction.**
 
 When you upgrade a Soroban contract, the code changes and the stored data stays. Unit tests start from an empty ledger. They cannot tell you whether the new code can read what is already there, or whether another contract still calls the function you just removed.
 
-Prova copies the live state it needs to your machine, runs real calls on the old and the new code, and shows which ones break and why. It needs no wallet and sends nothing to the network.
+Prova copies the live state it needs to your machine, runs real calls on the old and the new code, and shows which ones break and why. Rehearsing needs no wallet and sends nothing to the network.
+
+| Part | What it does |
+|---|---|
+| `prova check` | Rehearses one upgrade and, for some breaks, writes Rust to start the fix from |
+| `prova plan` | Rehearses several linked upgrades and every state on the way. Says whether they can go one by one |
+| [Gate](gate/src/lib.rs) | A Soroban contract that applies an approved plan in one transaction, or not at all. Testnet only, not audited |
+| `prova proposal` | Rehearses a proposal waiting in a Gate, using its exact calls |
+| [The site](site) | All of this in a browser, with Freighter for proposing, approving and applying |
 
 *Prova* is Turkish for rehearsal and Portuguese for proof. Built for the Build Your Bridge hackathon, Open / Builder Tools.
 
@@ -16,7 +24,7 @@ In a browser, with nothing to install: open the site, pick an example or paste a
 python3 -m http.server -d site
 ```
 
-On the command line you need Rust. This re-runs the four examples on the site from saved ledger data. Add `--live` to read the networks instead:
+On the command line you need Rust. This re-runs the examples on the site from saved ledger data. Add `--live` to read the networks instead:
 
 ```sh
 ./reproduce.sh
@@ -59,6 +67,46 @@ Prova checks the cause before it says this. It hides the entry from the old code
 **A contract that depends on yours.** On 19 December 2026 a lending protocol on mainnet upgraded its pool and removed a function that its ten token contracts still called. Two tokens were upgraded in the same ledger as the pool. The other eight followed 5 ledgers later, about 25 seconds. Prova shows that `total_supply` fails in all ten when the new pool meets their old code.
 
 We worked the timing out from public upgrade events and code. We did not look for failed transactions, and we do not claim anyone lost money.
+
+## Several contracts at once
+
+```sh
+prova plan --step POOL=pool_v2.wasm --step TOKEN=token_v2.wasm
+```
+
+Prova runs the calls with everything upgraded, then after each step. If calls break on the way, it looks for another order. The answer is one of these:
+
+- The order works, one step at a time.
+- Another order works, and here it is.
+- No order works, so ship them in one transaction.
+- The new code breaks even when everything is upgraded.
+
+On the mainnet pool and its ten tokens, 157 calls, the answer is one transaction. Every order passes through a state where `total_supply` fails. `./reproduce.sh` repeats this offline.
+
+## The Gate
+
+The Gate becomes the admin of your contracts. An upgrade then goes through four steps:
+
+1. A reviewer proposes the steps. Each upgrade names the code it replaces and the code it brings, by hash.
+2. Other reviewers open the proposal, rehearse it themselves and approve.
+3. A waiting time passes. Anyone who depends on you can rehearse the new code against their own contract in the meantime.
+4. Anyone calls `apply`. Every step runs in one transaction. If one fails, none happen.
+
+It refuses to apply when:
+
+- approvals are missing, the waiting time is not over, or the proposal has expired
+- a contract no longer runs the code that was rehearsed
+- a step brings other code than approved, or changes code without saying so
+
+Any reviewer can stop a proposal. The rules are fixed when the Gate is created.
+
+The report hash in a proposal names the report the proposer used. It does not prove the report is right, so reviewers rehearse again instead of trusting it.
+
+On testnet, [Gate CAUXY...TMYH](https://stellar.expert/explorer/testnet/contract/CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH) upgraded a pool and its token in [one transaction](https://stellar.expert/explorer/testnet/tx/7aa99f116f5f7a6a500f48d3431e2e4fa5b78c8edeff6a26263c2a3ef2f90e9a). Proposal 2 is still open. Rehearse it with `prova proposal CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH 2 --network testnet`.
+
+## A start for the fix
+
+For a struct that changed shape or a storage key that was removed, Prova writes the Rust that reads old entries: the old struct, the conversion, and a loader that falls back to the old key. It leaves a `todo!()` where only you can choose a value. [`demo/v2-suggested`](demo/v2-suggested/src) is the broken demo with that output pasted in and one `todo!()` filled. It passes the rehearsal. The loader assumes persistent storage.
 
 ## Why we think it is needed
 
@@ -106,12 +154,15 @@ The job fails when a call would break, and the summary lists the reasons. [Our o
 - It checks the entries those calls read, not everything a contract has stored.
 - Replays run on today's state, with signatures assumed valid. Old transactions can fail for reasons of their own and are then marked inconclusive.
 - Recent transactions are found through contract events, so a contract that emits none needs `--call` or `--dependent`.
+- The Gate has not been audited. Whoever controls enough reviewer keys controls your contracts.
+- A plan's states on the way are made by swapping code. The end state of a Gate proposal is made by running its real calls.
+- The search for another order stops after 60 states and says so when it does.
 - Entries load one by one while the network moves on, so a busy contract's state can span a few ledgers.
 - The explanations cover structs and enum cases. Any other change that breaks a call is still caught, with the host's own error.
 - Lost data is recognised for entries stored under their own key. For values inside instance storage, a different answer is listed as changed.
 
 ## Stellar pieces used
 
-Stellar RPC (`getLedgerEntries`, `getEvents`, `getTransaction`), the Soroban host 30, contract specs (SEP-48), and the code references added in protocol 30.
+A Soroban contract (the Gate) with contract authorization and atomic cross-contract calls, Freighter and the Stellar JavaScript SDK, Stellar RPC (`getLedgerEntries`, `getEvents`, `getTransaction`), the Soroban host 30, contract specs (SEP-48), and the code references added in protocol 30.
 
 MIT licensed.

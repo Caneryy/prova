@@ -1,0 +1,82 @@
+{
+  "answer": "one_transaction",
+  "atomic": false,
+  "findings": [
+    {
+      "after": "4000000",
+      "args": [],
+      "before": "4000000",
+      "cause": null,
+      "contract": "CDLDUCHY6YMK6PHDUUWXU3OKFEA6AT5YWOEYZSFNLY7JQDPX526EPJTX",
+      "function": "supplied",
+      "source": "argument-free function",
+      "status": "same",
+      "why": null
+    },
+    {
+      "after": "CDLDUCHY6YMK6PHDUUWXU3OKFEA6AT5YWOEYZSFNLY7JQDPX526EPJTX",
+      "args": [],
+      "before": "CDLDUCHY6YMK6PHDUUWXU3OKFEA6AT5YWOEYZSFNLY7JQDPX526EPJTX",
+      "cause": null,
+      "contract": "CABL4F4HG4MBCW6UW2QIEG3MJXFHKJ3E6VGPKVNJ5MBMVTD5RZQ72VEC",
+      "function": "pool",
+      "source": "argument-free function",
+      "status": "same",
+      "why": null
+    },
+    {
+      "after": "4200000",
+      "args": [],
+      "before": "4200000",
+      "cause": null,
+      "contract": "CABL4F4HG4MBCW6UW2QIEG3MJXFHKJ3E6VGPKVNJ5MBMVTD5RZQ72VEC",
+      "function": "total_supply",
+      "source": "argument-free function",
+      "status": "same",
+      "why": null
+    }
+  ],
+  "ledger": 6348469,
+  "network": "testnet",
+  "order": null,
+  "searched_all": true,
+  "stages": [
+    {
+      "broken": [
+        {
+          "after": "Error(WasmVm, MissingValue)",
+          "args": [],
+          "before": "4200000",
+          "cause": {
+            "contract": "CDLDUCHY6YMK6PHDUUWXU3OKFEA6AT5YWOEYZSFNLY7JQDPX526EPJTX",
+            "function": "index",
+            "kind": "missing_function"
+          },
+          "contract": "CABL4F4HG4MBCW6UW2QIEG3MJXFHKJ3E6VGPKVNJ5MBMVTD5RZQ72VEC",
+          "function": "total_supply",
+          "source": "argument-free function",
+          "status": "broken",
+          "why": "CDLDU...PJTX no longer has the function index."
+        }
+      ],
+      "contract": "CDLDUCHY6YMK6PHDUUWXU3OKFEA6AT5YWOEYZSFNLY7JQDPX526EPJTX"
+    }
+  ],
+  "summary": {
+    "failed": true,
+    "verdict": "Upgrade them in one transaction"
+  },
+  "title": "Demo pool and token",
+  "upgrades": [
+    {
+      "contract": "CDLDUCHY6YMK6PHDUUWXU3OKFEA6AT5YWOEYZSFNLY7JQDPX526EPJTX",
+      "new_hash": "d6dbdf7fe9d06ecc85016e1d829a0d8ce11f7e7fa27eb58d480e63ea1a108424",
+      "old_hash": "f634474c91753f7a2d9b5397ac37eaf1d0ab1139327cd58b42e0f6f9ce202eae"
+    },
+    {
+      "contract": "CABL4F4HG4MBCW6UW2QIEG3MJXFHKJ3E6VGPKVNJ5MBMVTD5RZQ72VEC",
+      "new_hash": "1be7d8b50356c53fa8466206c773d2ac472ff6c8a35ab03c4bf86b7f6b750364",
+      "old_hash": "dd7c4f85d7e607bea4f284cfdf9271a25c974b7e37cd1fb06affce6f5d4744b5"
+    }
+  ]
+}

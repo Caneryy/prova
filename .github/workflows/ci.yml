@@ -6,6 +6,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cargo test --locked
+      - run: cargo test --locked
+        working-directory: gate
   # The fixed upgrade has to pass against savers that really exist on testnet.
   good-upgrade:
     runs-on: ubuntu-latest

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prova Gate: upgrade several contracts in one go</title>
+<meta name="description" content="Rehearse an upgrade plan on live data, let reviewers repeat it, and apply every step in one Stellar transaction.">
+<meta name="theme-color" content="#b7dabb">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='14' rx='3' fill='%234a1414'/><rect y='19' width='32' height='13' rx='3' fill='%23f8fcac' stroke='%234a1414'/><path d='M8 8v17M16 8v17M24 8v17' stroke='%23c94e4e' stroke-width='3' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="gate.css"></head><body>
+<a class="skip" href="#sheet">Skip to the plan</a>
+<nav><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="14" rx="3" fill="#4a1414"/><rect x=".75" y="18.75" width="30.5" height="12.5" rx="3" fill="#f8fcac" stroke="#4a1414" stroke-width="1.5"/><path d="M8 8v17M16 8v17M24 8v17" stroke="#c94e4e" stroke-width="3" stroke-linecap="round"/></svg>Prova</a>
+<div><a class="nav-app" href="index.html#why">Why upgrades break</a><a class="nav-app" href="index.html#ci">Command line</a></div><button type="button" class="btn small" id="wallet" data-connect>Connect wallet</button></nav>
+<p id="walletsay" role="status"></p>
+<main class="app">
+<h1>Rehearse it, approve it, apply it all at once</h1>
+<p class="lead">Contracts that call each other have to change together. Try the plan on live data, let your reviewers repeat it in their own browser, then let the Gate apply exactly that code in one transaction.</p>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="plan" aria-controls="tab-plan">Plan an upgrade</button><button type="button" role="tab" data-tab="gate" aria-controls="tab-gate">Proposals</button><button type="button" role="tab" data-tab="new" aria-controls="tab-new">New Gate</button></div>
+<div class="sheet" id="sheet">
+<section id="tab-plan" role="tabpanel">
+ <div class="pick" role="group" aria-label="Choose a plan"><button type="button" data-sample="demo">Demo pool and token</button><button type="button" data-sample="mainnet">Mainnet pool and ten tokens</button><button type="button" data-sample="own">Your contracts</button></div>
+ <p id="planabout"></p>
+ <form id="planform" autocomplete="off"><ol id="rows"></ol>
+ <div class="bar2"><button type="button" id="addrow">Add a contract</button><select id="pnet" aria-label="Network"><option>testnet</option><option>mainnet</option></select><label><input type="checkbox" id="replay">Replay recent transactions too</label><button class="btn">Run the rehearsal</button></div></form>
+ <div id="planout" aria-live="polite"></div>
+ <div id="propose" class="form" hidden><p>These contracts must have the Gate as their admin. Your wallet signs the proposal, and you get the report as a file.</p><label><span>Gate address</span><input spellcheck="false" id="togate"></label><button type="button" class="btn" data-go>Propose this plan</button><p id="proposesay" class="aside" role="status"></p></div>
+</section>
+<section id="tab-gate" role="tabpanel" hidden>
+ <form id="openform" class="bar2"><label style="flex:1"><span class="sr">Gate address</span><input spellcheck="false" id="gateaddr" placeholder="Gate address, C..."></label><button class="btn">Open this Gate</button></form>
+ <div id="gateout" aria-live="polite"></div><div class="table"><div id="proposals"></div><div id="proposal"></div></div>
+</section>
+<section id="tab-new" role="tabpanel" hidden>
+ <form id="newform" class="newgrid" autocomplete="off"><div><h2>Set the rules once</h2>
+ <label><span>Reviewers, one address per line</span><textarea id="reviewers" spellcheck="false"></textarea></label>
+ <div class="three"><label><span>Approvals needed</span><input id="need" type="number" min="1" max="20" value="1" required></label><label><span>Waiting time, hours</span><input id="delay" type="number" min="0" max="8760" step="any" value="24" required></label><label><span>Then open for, days</span><input id="window" type="number" min="1" max="90" value="7" required></label></div>
+ <button class="btn">Create the Gate on testnet</button><p id="newsay" class="aside" role="status"></p></div>
+ <div><h2>What the Gate checks</h2><p>The rules cannot change later. To leave, propose a step that hands the admin role to someone else, and wait like any other proposal.</p><p>It refuses to apply when a contract no longer runs the code you rehearsed, or when a step brings different code than was approved. If one step fails, none of them happen.</p><p><b>The Gate has not been audited, so this page only creates it on testnet.</b></p></div></form>
+</section>
+</div></main>
+<footer><span>Prova does not say an upgrade is safe. It shows what it found, and what it did not try.</span><a href="index.html">Back to the start</a></footer>
+<script type="module" src="gate.js"></script></body></html>
