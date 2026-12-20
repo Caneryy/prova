@@ -1,0 +1,23 @@
+name: Evidence
+# Once a day: are the transactions, the contracts and the links in the README still what we say?
+on:
+  schedule: [{ cron: "17 5 * * *" }]
+  workflow_dispatch:
+  push:
+    paths: [txs.sh, .github/workflows/evidence.yml]
+permissions:
+  contents: read
+jobs:
+  testnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./txs.sh
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: The package on the site finds the break and the proposal
+        run: |
+          P=https://prova-two-rho.vercel.app/prova-cli.tgz
+          npx --yes $P proposal CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH 2 --network testnet
+          code=0; npx --yes $P check --id CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI --wasm fixtures/savings_v2.wasm --network testnet --call balance:GATT3QH4FSAQXI4SRB5LJTNECCGZLSAVPV7CWFMSL237ZJLR4T4KKZYZ || code=$?
+          test $code = 1

@@ -21,6 +21,9 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 24 }
       - run: ./build-site.sh
+      - run: node --test npm/test.mjs
+      - run: npm audit && npm audit --prefix passkey
+        working-directory: web
       - run: npx playwright install --with-deps --only-shell chromium
         working-directory: web
       - run: npm test

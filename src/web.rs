@@ -82,6 +82,9 @@ fn start(job: &[u8], wasm: Vec<u8>) -> Result<(), String> {
             None => default_rpc(&o.network)?,
         })?,
     };
+    if let Some(s) = &fork.saved {
+        o.network = s.network.clone();
+    }
     let call = |n: usize, total: usize, f: &crate::report::Finding| say(json!({ "call": f, "why": f.cause.as_ref().map(|c| c.text()), "n": n, "total": total }));
     match j["kind"].as_str() {
         Some("gate") => {
@@ -100,11 +103,18 @@ fn start(job: &[u8], wasm: Vec<u8>) -> Result<(), String> {
             }
             po.network = o.network;
             let r = rehearse_plan(&fork, &po, &stage, &call)?;
-            say(json!({ "done": { "plan": r.json(), "dry": dry.err() } }));
+            say(json!({ "done": { "plan": r.json(), "dry": dry.err(), "text": r.text(), "exit": r.exit_code() } }));
             return Ok(());
         }
         Some("plan") => {
-            let mut po = PlanOptions { network: o.network, dependent: o.dependent, ledgers: 17280, replay: j["replay"].as_u64().unwrap_or(0) as usize, ..Default::default() };
+            let mut po = PlanOptions {
+                atomic: j["atomic"] == true,
+                network: o.network,
+                dependent: o.dependent,
+                ledgers: 17280,
+                replay: j["replay"].as_u64().unwrap_or(0) as usize,
+                ..Default::default()
+            };
             // Uploaded files arrive as one block, each step says which part is its own.
             for u in j["upgrades"].as_array().into_iter().flatten() {
                 let text = |k: &str| u[k].as_str().unwrap_or("");
@@ -114,7 +124,7 @@ fn start(job: &[u8], wasm: Vec<u8>) -> Result<(), String> {
                 po.upgrades.push(Upgrade { id: text("id").into(), old, new });
             }
             let r = rehearse_plan(&fork, &po, &stage, &call)?;
-            say(json!({ "done": { "plan": r.json() } }));
+            say(json!({ "done": { "plan": r.json(), "text": r.text(), "exit": r.exit_code() } }));
             return Ok(());
         }
         _ => {}
@@ -140,6 +150,10 @@ fn start(job: &[u8], wasm: Vec<u8>) -> Result<(), String> {
         o.assume.push((id.into(), uploaded(&fork, hash)?));
     }
     let (report, _) = rehearse(&fork, &o, &stage, &call)?;
+    if j["full"] == true {
+        say(json!({ "done": { "report": report.json(), "text": report.text(), "exit": report.exit_code(), "html": report.html() } }));
+        return Ok(());
+    }
     say(json!({ "done": { "verdict": report.verdict(), "failed": report.failed(), "html": report.html(), "fixes": report.fixes, "ledger": report.ledger } }));
     Ok(())
 }

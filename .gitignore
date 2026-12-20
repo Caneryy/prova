@@ -4,3 +4,5 @@ test_snapshots/
 node_modules/
 .vercel/
 test-results/
+npm/prova.wasm
+npm/LICENSE

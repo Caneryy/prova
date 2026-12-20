@@ -278,7 +278,7 @@ fn check(c: Check) -> Result<i32, String> {
     let (report, found) = rehearse(&fork, &options, &|_| {}, &|_, _, _| {})?;
     let write = |p: &Option<PathBuf>, s: &dyn Fn() -> String| p.as_ref().map_or(Ok(()), |p| fs::write(p, s()).map_err(|e| format!("{}: {e}", p.display())));
     write(&c.save_state, &|| fork.save(&options.network, &found))?;
-    report.print();
+    print!("{}", report.text());
     write(&c.json, &|| serde_json::to_string_pretty(&report.json()).unwrap())?;
     write(&c.html, &|| report.html())?;
     write(&c.markdown, &|| report.markdown())?;

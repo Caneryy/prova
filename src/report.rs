@@ -1,6 +1,10 @@
 use crate::explain::{Cause, TypeChange};
 use serde::Serialize;
 
+macro_rules! line {
+    ($($t:tt)*) => { format!($($t)*) + "\n" };
+}
+
 #[derive(Serialize, Clone, Copy, PartialEq, Debug)]
 #[serde(rename_all = "snake_case")]
 pub enum Status {
@@ -226,10 +230,12 @@ impl Report {
         g
     }
 
-    pub fn print(&self) {
-        println!("{}", self.verdict());
-        println!("{} on {} at ledger {}", self.contract, self.network, self.ledger);
-        println!(
+    /// What the command line shows.
+    pub fn text(&self) -> String {
+        let mut s = String::new();
+        s += &line!("{}", self.verdict());
+        s += &line!("{} on {} at ledger {}", self.contract, self.network, self.ledger);
+        s += &line!(
             "{} calls compared: {} broken, {} losing data, {} unguarded, {} changed, {} same, {} fixed, {} inconclusive\n",
             self.findings.len(),
             self.count(Status::Broken),
@@ -241,35 +247,36 @@ impl Report {
             self.count(Status::Inconclusive)
         );
         if let Some(e) = &self.setup_error {
-            println!("  migration: {e}\n");
+            s += &line!("  migration: {e}\n");
         }
         for f in self.findings.iter().filter(|f| f.status == Status::Broken) {
-            println!("  BREAKS {}.{}", short(&f.contract), f.function);
-            println!("         {}", f.cause.as_ref().map(|c| c.text()).unwrap_or_default());
-            println!("         was: {}", cut(&f.before, 100));
+            s += &line!("  BREAKS {}.{}", short(&f.contract), f.function);
+            s += &line!("         {}", f.cause.as_ref().map(|c| c.text()).unwrap_or_default());
+            s += &line!("         was: {}", cut(&f.before, 100));
         }
         for f in self.findings.iter().filter(|f| f.status == Status::Lost) {
-            println!("  LOSES DATA {}.{}: {} is now {}", short(&f.contract), f.function, cut(&f.before, 60), cut(&f.after, 60));
-            println!("         {}", f.cause.as_ref().map(|c| c.text()).unwrap_or_default());
+            s += &line!("  LOSES DATA {}.{}: {} is now {}", short(&f.contract), f.function, cut(&f.before, 60), cut(&f.after, 60));
+            s += &line!("         {}", f.cause.as_ref().map(|c| c.text()).unwrap_or_default());
         }
         for f in self.findings.iter().filter(|f| f.status == Status::Opened) {
-            println!("  OPENS {}.{}", short(&f.contract), f.function);
-            println!("         {}", f.cause.as_ref().map(|c| c.text()).unwrap_or_default());
+            s += &line!("  OPENS {}.{}", short(&f.contract), f.function);
+            s += &line!("         {}", f.cause.as_ref().map(|c| c.text()).unwrap_or_default());
         }
         for f in self.findings.iter().filter(|f| f.status == Status::Changed) {
-            println!("  CHANGED {}.{}: {} is now {}", short(&f.contract), f.function, cut(&f.before, 60), cut(&f.after, 60));
+            s += &line!("  CHANGED {}.{}: {} is now {}", short(&f.contract), f.function, cut(&f.before, 60), cut(&f.after, 60));
             if let Some(c) = &f.cause {
-                println!("         {}", c.text());
+                s += &line!("         {}", c.text());
             }
         }
         for f in &self.fixes {
-            println!("\nA starting point for a fix:\n");
-            f.lines().for_each(|l| println!("  {l}"));
+            s += &line!("\nA starting point for a fix:\n");
+            f.lines().for_each(|l| s += &line!("  {l}"));
         }
-        println!("\nNot covered:");
+        s += &line!("\nNot covered:");
         for g in self.gaps() {
-            println!("  {}", cut(&g, 400));
+            s += &line!("  {}", cut(&g, 400));
         }
+        s
     }
 
     pub fn markdown(&self) -> String {

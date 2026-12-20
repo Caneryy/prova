@@ -13,6 +13,7 @@ test("a reviewer signs in with a fingerprint, approves and applies", async ({ pa
   await expect(me).toHaveText(/^C[A-Z2-7]{4}\.\.\./, { timeout: 90_000 });
   await expect(proposal).toContainText("Needs 1 approval", { timeout: 120_000 });
   await expect(page.locator("[data-a=approve]")).toBeDisabled();
+  await expect(page.locator(".todo .ok")).toHaveText([/Sign in/]);
   await page.click("[data-a=run]");
   await expect(proposal).toContainText("No break found", { timeout: 60_000 });
   await page.click("[data-a=approve]");
@@ -20,6 +21,8 @@ test("a reviewer signs in with a fingerprint, approves and applies", async ({ pa
   await page.click("[data-a=apply]");
   await expect(page.locator(".state")).toHaveText("Applied", { timeout: 60_000 });
   await expect(proposal.locator(".steps em")).toHaveText(["runs the new code", "runs the new code"]);
+  await expect(page.locator(".todo .ok")).toHaveCount(4);
+  await page.screenshot({ path: process.env.SHOT || "test-results/todo.png" });
   const before = await me.textContent();
   await page.reload();
   await page.click("#wallet");

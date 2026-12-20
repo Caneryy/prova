@@ -1,0 +1,14 @@
+{
+  "name": "prova-cli",
+  "version": "0.2.0",
+  "description": "Rehearse a Soroban contract upgrade on real ledger data before you ship it. No Rust needed.",
+  "type": "module",
+  "bin": { "prova": "cli.js" },
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
+  "files": ["cli.js", "index.js", "index.d.ts", "mcp.js", "worker.js", "prova.wasm", "README.md", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/Caneryy/prova.git", "directory": "npm" },
+  "homepage": "https://prova-two-rho.vercel.app",
+  "keywords": ["stellar", "soroban", "upgrade", "smart-contracts", "testing"]
+}

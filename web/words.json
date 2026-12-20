@@ -89,7 +89,6 @@
 ["Then let it guard the merge", "Sonra merge'i korusun", "Y que vigile el merge"],
 ["The same engine is a command and a GitHub Action. It exits with an error when a call breaks or loses data, and says which stored entry is to blame.", "Aynı motor hem bir komut hem de GitHub Action. Çağrı bozulur veya veri kaybederse hatayla biter ve hangi kaydın sebep olduğunu söyler.", "El mismo motor es un comando y una GitHub Action. Termina con error si una llamada se rompe o pierde datos, y dice qué dato guardado es la causa."],
 ["No wallet, no keys. It never writes to the network.", "Cüzdan yok, anahtar yok. Ağa hiç yazmaz.", "Sin billetera ni claves. Nunca escribe en la red."],
-["Copy install", "Kurulumu kopyala", "Copiar instalación"],
 ["Copied", "Kopyalandı", "Copiado"],
 ["Upgrade rehearsal", "Güncelleme denemesi", "Ensayo de actualización"],
 ["Exit code 1, merge blocked", "Çıkış kodu 1, merge durduruldu", "Código de salida 1, merge bloqueado"],
@@ -459,5 +458,13 @@
 ["A rule of yours was not tested", "Bir kuralın test edilemedi", "Una de tus reglas no se probó"],
 ["1 call would go against your rules", "1 çağrı kuralına aykırı", "1 llamada iría contra tus reglas"],
 ["{} calls would go against your rules", "{} çağrı kurallarına aykırı", "{} llamadas irían contra tus reglas"],
-["Your rule \"{}\" does not allow this answer to change that much.", "\"{}\" kuralın bu cevabın bu kadar değişmesine izin vermiyor.", "Tu regla \"{}\" no permite que esta respuesta cambie tanto."]
+["Your rule \"{}\" does not allow this answer to change that much.", "\"{}\" kuralın bu cevabın bu kadar değişmesine izin vermiyor.", "Tu regla \"{}\" no permite que esta respuesta cambie tanto."],
+["It needs Node and nothing else. No wallet, no keys, and it never writes to the network.", "Yalnızca Node gerekir. Cüzdan yok, anahtar yok, ağa hiçbir şey yazmaz.", "Solo necesita Node. Sin wallet, sin claves, y nunca escribe en la red."],
+["An AI assistant can use it too. It can rehearse, and it cannot approve or sign.", "Yapay zeka asistanları da kullanabilir. Deneme yapabilir, onaylayamaz ve imzalayamaz.", "Un asistente de IA también puede usarlo. Puede ensayar, pero no aprobar ni firmar."],
+["Copy the command", "Komutu kopyala", "Copiar el comando"],
+["Sign in", "Giriş yap", "Inicia sesión"],
+["Both contracts run the new code", "İki kontrat da yeni kodu çalıştırıyor", "Ambos contratos ejecutan el código nuevo"],
+["done", "yapıldı", "hecho"],
+["not yet", "henüz değil", "todavía no"],
+["What you have done", "Yaptıkların", "Lo que has hecho"]
 ]

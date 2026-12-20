@@ -10,6 +10,7 @@
 > - **Two contracts upgraded in one testnet transaction, approved with a passkey:** [3338517b](https://stellar.expert/explorer/testnet/tx/3338517b03fec868d7181124cb6ca0147797c801391c9860f5e242434ec10cef)
 > - **The same pair without Prova, pool first:** the token's next call [failed on testnet](https://stellar.expert/explorer/testnet/tx/37d3964631f75532fbef07f8ea9cc0a267594cca5727d2c4fe416c7e13469c1e)
 > - **An approved upgrade the Gate refused:** [2e59f216](https://stellar.expert/explorer/testnet/tx/2e59f2162197c9f14fc0f42660fe6649bcf86f3921c752b7b9bbc23689d725ed)
+> - **One command, only Node needed:** `npx https://prova-two-rho.vercel.app/prova-cli.tgz last CDCXHEVRVWMRUHFLAPIINXTVD3BWHTZDOP4KFQZGSG72XKCNP2RVPQKU` rehearses the last upgrade of a mainnet contract again
 > - **Check every example without a network:** `./reproduce.sh`
 > - **Stellar tools:** Soroban host, Passkey Kit, Reflector, Stellar RPC, Freighter, SEP-48 and SEP-49. [What each one does](#stellar-pieces-used)
 
@@ -44,6 +45,8 @@ flowchart LR
   P -->|one transaction, or none| C[Your contracts]
 ```
 
+New to contracts? [The guide without code](docs/GUIDE.md), also [in Turkish](docs/GUIDE.tr.md) and [in Spanish](docs/GUIDE.es.md).
+
 [ARCHITECTURE.md](ARCHITECTURE.md) explains each part, the rules of the Gate, and the test behind every rule.
 
 ## Who it is for
@@ -62,13 +65,21 @@ In a browser, with nothing to install: open the site, pick an example or paste a
 python3 -m http.server -d site
 ```
 
-On the command line you need Rust. This re-runs the examples on the site from saved ledger data. Add `--live` to read the networks instead:
+On the command line, with Node and nothing else:
+
+```sh
+npx https://prova-two-rho.vercel.app/prova-cli.tgz check --id C... --wasm new.wasm
+```
+
+[docs/INTEGRATE.md](docs/INTEGRATE.md) has the library, the GitHub Action, the tools for an AI assistant, and what the Gate costs.
+
+With Rust, this re-runs the examples on the site from saved ledger data. Add `--live` to read the networks instead:
 
 ```sh
 ./reproduce.sh
 ```
 
-For your own contract:
+The native command, which also writes Markdown and replays more traffic:
 
 ```sh
 cargo install --path .
@@ -278,7 +289,7 @@ CI runs all of these except the live ones in `reproduce.sh` and `gate-proof.sh`.
 1. An audit of the Gate, and then mainnet.
 2. Richer rules, for example between two answers.
 3. Reading every entry a contract has stored, not only those the calls touch.
-4. A package to install without building it.
+4. The package on npm. Until then it installs from our site.
 
 ## What was built when
 
@@ -292,6 +303,8 @@ Everything was built during the hackathon, on 20 December 2026: first the engine
 | [`gate`](gate) | The Gate contract and its tests |
 | [`demo`](demo) | The contracts the examples use, old and new versions |
 | [`fixtures`](fixtures) | Their built code, and saved ledger data |
+| [`npm`](npm) | The same engine for Node: command, library and tools for an AI assistant |
+| [`docs`](docs) | [How to integrate](docs/INTEGRATE.md), and a guide without code in three languages |
 | [`web`](web), [`site`](site) | Source of the site, and the built site |
 | [`tests`](tests) | Whole rehearsals on saved data |
 | [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md) | How it works, what it protects, how to work on it |

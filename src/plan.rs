@@ -125,7 +125,12 @@ impl PlanReport {
             s += "\n  In one transaction nobody can call a contract between two steps. One at a time, this would happen:\n";
         }
         for (i, g) in self.stages.iter().enumerate() {
-            s += &format!("\n  After step {} ({}): {}\n", i + 1, g.contract, if g.broken.is_empty() { "nothing breaks".into() } else { format!("{} calls break", g.broken.len()) });
+            s += &format!(
+                "\n  After step {} ({}): {}\n",
+                i + 1,
+                g.contract,
+                if g.broken.is_empty() { "nothing breaks".into() } else { format!("{} call{}", g.broken.len(), if g.broken.len() == 1 { " breaks" } else { "s break" }) }
+            );
             for f in g.broken.iter().take(6) {
                 s += &format!("    {}.{}: {}\n", f.contract, f.function, f.cause.as_ref().map(|c| c.text()).unwrap_or_default());
             }
