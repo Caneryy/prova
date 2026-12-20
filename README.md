@@ -304,6 +304,7 @@ Everything was built during the hackathon, on 20 December 2026: first the engine
 | [`demo`](demo) | The contracts the examples use, old and new versions |
 | [`fixtures`](fixtures) | Their built code, and saved ledger data |
 | [`npm`](npm) | The same engine for Node: command, library and tools for an AI assistant |
+| [`examples`](examples) | Three small programs that CI runs |
 | [`docs`](docs) | [How to integrate](docs/INTEGRATE.md), and a guide without code in three languages |
 | [`web`](web), [`site`](site) | Source of the site, and the built site |
 | [`tests`](tests) | Whole rehearsals on saved data |

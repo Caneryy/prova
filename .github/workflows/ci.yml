@@ -22,6 +22,11 @@ jobs:
         with: { node-version: 24 }
       - run: ./build-site.sh
       - run: node --test npm/test.mjs
+      - name: The examples end as their README says
+        run: |
+          want() { local code=0; node examples/$2 $3 || code=$?; test $code = $1; }
+          want 1 before-you-upgrade.mjs; want 0 before-you-upgrade.mjs savings_v2_fixed.wasm
+          want 1 does-their-upgrade-break-me.mjs; want 0 watch-a-gate.mjs
       - run: npm audit && npm audit --prefix passkey
         working-directory: web
       - run: npx playwright install --with-deps --only-shell chromium
