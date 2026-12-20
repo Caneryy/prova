@@ -135,6 +135,9 @@
       "why": "The new code never finds the stored entry Saver(GBY2JZTVMN3FNXC77F2544PFM65OOGOTXPDJ5YBENLXS5CMXC4ILUHEX): Key no longer has Saver. The data is still on the ledger, but unused."
     }
   ],
+  "fixes": [
+    "// Keep the case in Key, so the old entries can still be found:\n//     Saver(...),\n// Then read the new key first and fall back to the old one.\nfn load<V: TryFromVal<Env, Val>>(env: &Env, new_key: &Key, old_key: &Key) -> Option<V> {\n    let s = env.storage().persistent();\n    s.get(new_key).or_else(|| s.get(old_key))\n}\n"
+  ],
   "functions_total": 4,
   "ledger": 6347341,
   "network": "testnet",

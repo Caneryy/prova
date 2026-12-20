@@ -153,6 +153,9 @@
       "why": "The stored entry Saver(GBY2JZTVMN3FNXC77F2544PFM65OOGOTXPDJ5YBENLXS5CMXC4ILUHEX) was written as the old Saver: it has no tier."
     }
   ],
+  "fixes": [
+    "/// Saver as it is stored today.\n#[contracttype]\n#[derive(Clone)]\npub struct SaverV1 {\n    pub balance: i128,\n    pub since: u64,\n}\n\nimpl From<SaverV1> for Saver {\n    fn from(old: SaverV1) -> Self {\n        Saver {\n            balance: old.balance,\n            since: old.since,\n            tier: todo!(\"choose a value for entries stored before this upgrade\"),\n        }\n    }\n}\n\n/// Write the new shape under a new key. An old entry is read in its old shape and converted.\n/// Use this wherever Saver is loaded, and save only to `new_key`.\nfn load_saver<K: IntoVal<Env, Val>>(env: &Env, new_key: &K, old_key: &K) -> Option<Saver> {\n    let s = env.storage().persistent();\n    s.get(new_key).or_else(|| s.get::<K, SaverV1>(old_key).map(Into::into))\n}\n"
+  ],
   "functions_total": 4,
   "ledger": 6347341,
   "network": "testnet",

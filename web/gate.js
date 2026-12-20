@@ -2,6 +2,9 @@ import "./style.css";
 import "./gate.css";
 import pool from "../site/data/pool.json";
 import demo from "../site/data/gate.json";
+import { start } from "./i18n.js";
+
+start();
 
 const $ = id => document.getElementById(id), all = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -9,7 +12,7 @@ const short = s => String(s).replace(/\b([CG][A-Z2-7]{4})[A-Z2-7]{47}([A-Z2-7]{4
 const names = new Map([[pool.id, "Pool"], ...pool.tokens.map(t => [t.id, t.symbol.replace("variableDebt", "debt ")]), ...Object.entries(demo.names)]);
 const name = id => names.get(id) ?? short(id), isC = s => /^C[A-Z2-7]{55}$/.test(s), bad = f => f.bad ?? (f.status === "broken" || f.status === "lost");
 const hex = async b => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].map(x => x.toString(16).padStart(2, "0")).join("");
-const span = s => (s <= 0 ? "no time" : s < 120 ? `${Math.round(s)} seconds` : s < 7200 ? `${Math.round(s / 60)} minutes` : s < 172800 ? `${Math.round(s / 3600)} hours` : `${Math.round(s / 86400)} days`);
+const span = s => (s < 120 ? `${Math.round(s)} seconds` : s < 7200 ? `${Math.round(s / 60)} minutes` : s < 172800 ? `${Math.round(s / 3600)} hours` : `${Math.round(s / 86400)} days`);
 
 let chain, me = null;
 const chainCode = async () => (chain ??= await import("./chain.js"));
@@ -103,7 +106,7 @@ async function open(id, pickId) {
   const mine = ++reading; gate = null; $("gateaddr").value = id; $("proposals").innerHTML = ""; $("proposal").innerHTML = ""; note("gateout", "Reading the Gate from testnet.");
   try { const g = await engine({ kind: "gate", network: "testnet", gate: id }); if (mine !== reading) return; gate = g; gate.seen = Date.now() / 1000; } catch (x) { if (mine === reading) note("gateout", x.message, "err"); return; }
   const g = gate.gate; tab("gate");
-  $("gateout").innerHTML = `<p class="rules"><b>${g.approvals} of ${g.reviewers.length}</b> reviewers must approve. Then it waits at least <b>${span(g.delay)}</b> from the proposal, and can be applied for <b>${span(g.window)}</b>.</p>`;
+  $("gateout").innerHTML = `<p class="rules">${g.approvals} of ${g.reviewers.length} reviewers must approve. ${g.delay ? `A proposal waits at least ${span(g.delay)}, then can be applied for ${span(g.window)}` : `A proposal can then be applied right away, for ${span(g.window)}`}.</p>`;
   if (!gate.proposals.length) return void ($("proposal").innerHTML = `<p class="note">No proposals yet. Rehearse a plan, then propose it here.</p>`);
   choose(gate.proposals.find(p => p.id === pickId)?.id ?? gate.proposals[0].id);
 }

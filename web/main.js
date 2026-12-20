@@ -2,6 +2,9 @@ import "./style.css";
 import { Fitting, TONES } from "./cloth.js";
 import week from "../site/data/week.json";
 import pool from "../site/data/pool.json";
+import { start, t } from "./i18n.js";
+
+start();
 
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -57,7 +60,7 @@ function finish(v, how, href) {
   ticks(); show(Math.max(b, l, 0)); cloth?.release();
 }
 function stop() { worker?.terminate(); worker = null; $("go").textContent = "Run the rehearsal"; }
-const dress = (id, name) => cloth?.label(now === "field" || now === "rename" || now === "safe" || now === "own" ? "Code running now" : "Code before", id ? short(id) : "Your contract", name, now === "own" ? "your .wasm" : "new code");
+const dress = (id, name) => cloth?.label(t(now === "pool" || now === "week" ? "Code before" : "Code running now"), id ? short(id) : t("Your contract"), t(name), t(now === "own" ? "your .wasm" : "new code"));
 
 let turn = 0;
 async function pick(name, custom) {
