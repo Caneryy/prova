@@ -14,6 +14,6 @@
 
 **Does Prova tell me an upgrade is safe?** No. It shows what it tried, what broke and what it did not try.
 
-**Where do I start?** [Watch the demo](https://prova-two-rho.vercel.app/demo.html). It plays by itself and takes under two minutes.
+**Where do I start?** [Watch the demo](https://prova-two-rho.vercel.app/demo.html). It plays by itself and takes about two minutes.
 
 [Türkçe](GUIDE.tr.md) | [Español](GUIDE.es.md)

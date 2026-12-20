@@ -10,7 +10,7 @@ Code on Stellar can be replaced. The data it wrote stays, and so do the contract
 
 > **For judges**
 >
-> - **Touch nothing:** [the demo plays by itself](https://prova-two-rho.vercel.app/demo.html), in under two minutes. Also as [a film](https://prova-two-rho.vercel.app/prova-demo.mp4).
+> - **Touch nothing:** [the demo plays by itself](https://prova-two-rho.vercel.app/demo.html), in about two minutes. Also as [a film](https://prova-two-rho.vercel.app/prova-demo.mp4).
 > - **See who broke a mainnet token:** [the Watch page](https://prova-two-rho.vercel.app/watch.html) opens with the answer.
 > - **Try it on any mainnet contract:** `npx https://prova-two-rho.vercel.app/prova-cli.tgz watch CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK`, or with another address
 > - **Proof on testnet:** [the pool upgraded alone, and its token fails](https://stellar.expert/explorer/testnet/tx/37d3964631f75532fbef07f8ea9cc0a267594cca5727d2c4fe416c7e13469c1e). [The same upgrade with Prova](https://stellar.expert/explorer/testnet/tx/3338517b03fec868d7181124cb6ca0147797c801391c9860f5e242434ec10cef). [An outdated upgrade, refused](https://stellar.expert/explorer/testnet/tx/2e59f2162197c9f14fc0f42660fe6649bcf86f3921c752b7b9bbc23689d725ed).
