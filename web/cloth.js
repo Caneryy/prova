@@ -112,13 +112,13 @@ function paintNew(c, label, sub) {
 
 export class Fitting {
   constructor(el, stage, { calm, pick } = {}) {
-    this.el = el; this.stage = stage; this.calm = calm; this.pick = pick; this.t = 0; this.threads = []; this.held = true; this.on = -1; this.visible = true; this.quiet = 0;
+    this.el = el; this.stage = stage; this.calm = calm; this.pick = pick; this.t = 0; this.threads = []; this.held = true; this.on = -1; this.visible = true; this.quiet = 0; this.less = 0;
     const r = (this.r = new WebGLRenderer({ canvas: el, alpha: true, antialias: true, powerPreference: "high-performance" }));
     r.shadowMap.enabled = true; r.shadowMap.type = PCFSoftShadowMap; r.outputColorSpace = SRGBColorSpace;
     const s = (this.scene = new Scene());
     this.camera = new PerspectiveCamera(26, 1, 0.1, 80);
     s.add(new HemisphereLight("#fffff2", "#9dbd9f", 1.5), new AmbientLight("#fff", 0.35));
-    const sun = new DirectionalLight("#fffbe8", 3.1); sun.position.set(-4.5, 6.5, 7.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 7; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
+    const sun = this.sun = new DirectionalLight("#fffbe8", 3.1); sun.position.set(-4.5, 6.5, 7.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 7; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
     Object.assign(sun.shadow.camera, { left: -6, right: 7, top: 5, bottom: -8, near: 1, far: 24 }); s.add(sun);
     const rim = new DirectionalLight("#e9ffe4", 1.1); rim.position.set(6, 1, 3); s.add(rim);
     const wall = new Mesh(new PlaneGeometry(60, 40), new ShadowMaterial({ color: "#2c4a2f", opacity: 0.3 })); wall.position.z = -0.95; wall.receiveShadow = true; s.add(wall);
@@ -221,10 +221,24 @@ export class Fitting {
     c.position.x += (this.mouse.x * 0.75 - 0.5 - c.position.x) * 0.05; c.position.y += (0.1 - this.mouse.y * 0.35 - c.position.y) * 0.05; c.lookAt(0, -0.1, 0);
     this.r.render(this.scene, c);
   }
+  // A machine without a graphics card gets fewer pixels, then no shadows, then fewer pictures, so the answers never wait for the cloth.
+  ease(ms) {
+    this.pace = this.pace ?? { n: -6, sum: 0 }; const p = this.pace;
+    if (++p.n > 0) p.sum += Math.min(ms, 500);
+    if (p.n < 10) return;
+    if (p.sum / p.n > 45 && this.less < 3) {
+      this.less++;
+      if (this.less === 2) this.sun.castShadow = false;
+      this.layout();
+    }
+    this.pace = { n: -2, sum: 0 };
+  }
   frame(now) {
     requestAnimationFrame(t => this.frame(t));
-    if (!this.visible || document.hidden) { this.last = now; return; }
-    let n = Math.max(1, Math.min(5, Math.round((now - this.last) / (1000 / 120))));
+    if (!this.visible || document.hidden) { this.last = now; this.pace = null; return; }
+    if (this.less === 3 && now - this.last < 240) return;
+    if (this.less < 3) this.ease(now - this.last);
+    let n = Math.max(1, Math.min(this.less === 3 ? 12 : 5, Math.round((now - this.last) / (1000 / 120))));
     this.last = now;
     for (; n > 0; n--) this.step();
     this.draw();
@@ -232,7 +246,7 @@ export class Fitting {
   layout() {
     const c = this.el.parentElement, w = c.clientWidth, h = c.clientHeight, s = this.stage.getBoundingClientRect(), o = c.getBoundingClientRect();
     if (!w || !h) return;
-    this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.setSize(w, h, false);
+    this.r.setPixelRatio(Math.min(devicePixelRatio, 2) * [1, 0.6, 0.5, 0.5][this.less]); this.r.setSize(w, h, false);
     const unit = Math.min(s.width / (W + 0.5), s.height / 5.1), view = h / unit;
     this.camera.aspect = w / h; this.camera.position.z = view / 2 / Math.tan((13 * Math.PI) / 180);
     const cx = s.left - o.left + s.width / 2, cy = s.top - o.top + s.height / 2;
