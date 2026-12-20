@@ -1,33 +1,34 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prova report</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#201c3a;--soft:#625d7d;--line:#d9d6e6;--wash:#f3f1f9;--cut:#b3123f;--hold:#14705f;--move:#9a5b00}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fff;font:400 17px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+:root{--ink:#17203f;--soft:#56618a;--line:#d5dbee;--wash:#eef1fb;--cut:#b3123f;--hold:#14705f;--move:#9a5b00}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fff;font:400 17px/1.5 "Familjen Grotesk",system-ui,sans-serif}
 main{max-width:1080px;margin:auto;padding:32px 24px 80px}a{color:inherit}:focus-visible{outline:3px solid var(--move);outline-offset:2px}
-h1{font-size:clamp(34px,6vw,64px);line-height:1;letter-spacing:-.03em;font-weight:750;margin:24px 0 12px;max-width:16ch}.cut h1{color:var(--cut)}.hold h1{color:var(--hold)}
+h1{font-size:clamp(34px,6vw,64px);line-height:1;letter-spacing:-.03em;font-weight:700;margin:24px 0 12px;max-width:16ch}.cut h1{color:var(--cut)}.hold h1{color:var(--hold)}
 h2{font-size:24px;margin:44px 0 12px;letter-spacing:-.01em}code{font:500 .86em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
-.sub{color:var(--soft);margin:0}svg{display:block;width:100%;height:auto;margin:28px 0 4px}svg text{font:500 13px "Bricolage Grotesque",sans-serif;fill:var(--soft)}
+.sub{color:var(--soft);margin:0}svg{display:block;width:100%;height:auto;margin:28px 0 4px}svg text{font:500 13px "Familjen Grotesk",sans-serif;fill:var(--soft)}
 article{border-top:1px solid var(--line);padding:18px 0}article h3{margin:0;font-size:19px}article p{margin:6px 0}
 .lanes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}.lanes div{background:var(--wash);padding:10px 14px;border-radius:4px;min-width:0}.lanes div.x{background:#fbe9ef}
 .lanes b{display:block;font-size:14px;color:var(--soft);font-weight:500}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:500}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 24px}dt{color:var(--soft)}dd{margin:0;min-width:0}summary{cursor:pointer;font-weight:600}
-.Broken{color:var(--cut)}.Changed{color:var(--move)}.Same{color:var(--hold)}
+.Loses,.Broken{color:var(--cut)}.Changed{color:var(--move)}.Same{color:var(--hold)}
 @media(max-width:640px){.lanes{grid-template-columns:1fr}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:8px}}
 </style></head><body><main id="m"></main><script type="application/json" id="d">__DATA__</script><script>
 const D=JSON.parse(document.getElementById('d').textContent),R=D.report,esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const short=s=>/^[CG][A-Z2-7]{55}$/.test(s)?s.slice(0,5)+'...'+s.slice(-4):s,name={broken:'Broken',changed:'Changed',same:'Same',fixed:'Fixed',inconclusive:'Inconclusive'};
+const short=s=>/^[CG][A-Z2-7]{55}$/.test(s)?s.slice(0,5)+'...'+s.slice(-4):s,name={broken:'Broken',lost:'Loses data',changed:'Changed',same:'Same',fixed:'Fixed',inconclusive:'Inconclusive'};
 const net=/^(mainnet|testnet)$/.test(R.network)?(R.network==='mainnet'?'public':'testnet'):null;
 const tx=s=>{const m=/^transaction ([0-9a-f]{64})$/.exec(s);return m?(net?`<a href="https://stellar.expert/explorer/${net}/tx/${m[1]}">a real transaction</a>`:'a real transaction'):esc(s)};
 const args=f=>f.args.length?'('+f.args.map(a=>esc(short(a)).slice(0,120)).join(', ')+')':'';
-function threads(){const F=[...R.findings].sort((a,b)=>(a.status==='broken')-(b.status==='broken')),n=F.length;if(!n)return'';const g=Math.min(24,980/n),x0=10,w=n*g+20;
- return `<svg viewBox="0 0 1032 190" role="img" aria-label="${n} calls, ${F.filter(f=>f.status==='broken').length} broken"><text x="0" y="14">Code running now</text><rect x="0" y="22" width="${w}" height="6" fill="#201c3a"/><rect x="0" y="162" width="${w}" height="6" fill="#201c3a"/><text x="0" y="186">After the upgrade</text>${F.map((f,i)=>{const x=x0+i*g+g/2,c={broken:'#b3123f',changed:'#9a5b00',inconclusive:'#c9c5da'}[f.status]||'#14705f';
- return f.status==='broken'?`<path d="M${x} 28V82q0 16 -${g*.3} 18" fill="none" stroke="${c}" stroke-width="3"/><path d="M${x} 162V142" stroke="${c}" stroke-width="3"/>`:`<path d="M${x} 28V162" stroke="${c}" stroke-width="2" ${f.status==='inconclusive'?'stroke-dasharray="3 5"':''}/>`}).join('')}</svg>`}
+const bad=f=>f.status==='broken'||f.status==='lost';
+function threads(){const F=[...R.findings].sort((a,b)=>bad(a)-bad(b)),n=F.length;if(!n)return'';g=980/Math.max(n,24),x0=10,w=n*g+20;
+ return `<svg viewBox="0 0 1032 190" role="img" aria-label="${n} calls, ${F.filter(bad).length} broken"><text x="0" y="14">Code running now</text><rect x="0" y="22" width="${w}" height="6" fill="#17203f"/><rect x="0" y="162" width="${w}" height="6" fill="#17203f"/><text x="0" y="186">After the upgrade</text>${F.map((f,i)=>{const x=x0+i*g+g/2,c={broken:'#b3123f',lost:'#b3123f',changed:'#9a5b00',inconclusive:'#c9c5da'}[f.status]||'#14705f';
+ return bad(f)?`<path d="M${x} 28V82q0 16 -${g*.3} 18" fill="none" stroke="${c}" stroke-width="3"/><path d="M${x} 162V142" stroke="${c}" stroke-width="3"/>`:`<path d="M${x} 28V162" stroke="${c}" stroke-width="2" ${f.status==='inconclusive'?'stroke-dasharray="3 5"':''}/>`}).join('')}</svg>`}
 const B=R.findings.map((f,i)=>({...f,why:D.causes[i]})),by=s=>B.filter(f=>f.status===s);
-const list=(a)=>a.map(f=>`<article><h3><code>${esc(short(f.contract))}.${esc(f.function)}${args(f)}</code></h3>${f.why?`<p>${esc(f.why)}</p>`:''}<p class="sub">Found by: ${tx(f.source)}</p><div class="lanes"><div><b>Now</b><code>${esc(f.before.slice(0,600))}</code></div><div class="${f.status==='broken'?'x':''}"><b>After the upgrade</b><code>${f.status==='broken'?'Fails':esc(f.after.slice(0,600))}</code></div></div></article>`).join('');
+const list=(a)=>a.map(f=>`<article><h3><code>${esc(short(f.contract))}.${esc(f.function)}${args(f)}</code></h3>${f.why?`<p>${esc(f.why)}</p>`:''}<p class="sub">Found by: ${tx(f.source)}</p><div class="lanes"><div><b>Now</b><code>${esc(f.before.slice(0,600))}</code></div><div class="${bad(f)?'x':''}"><b>After the upgrade</b><code>${f.status==='broken'?'Fails':esc(f.after.slice(0,600))}</code></div></div></article>`).join('');
 document.title=D.verdict+' | Prova';const m=document.getElementById('m');m.className=D.failed?'cut':D.empty?'':'hold';
 m.innerHTML=`<p class="sub">Prova. ${esc(R.title)}</p><h1>${esc(D.verdict)}</h1><p class="sub">${B.length} calls ran on real ${esc(R.network)} state at ledger ${R.ledger}, once with the code running now and once with the new code.</p>${threads()}
-${R.setup_error?`<h2>Migration step</h2><p>${esc(R.setup_error)}</p>`:''}${by('broken').length?`<h2>What breaks</h2>${list(by('broken'))}`:''}${by('changed').length?`<h2>Different answers</h2><p class="sub">These still work but return something else. Check that you meant it.</p>${list(by('changed'))}`:''}
+${R.setup_error?`<h2>Migration step</h2><p>${esc(R.setup_error)}</p>`:''}${by('broken').length?`<h2>What breaks</h2>${list(by('broken'))}`:''}${by('lost').length?`<h2>What loses data</h2><p class="sub">These calls succeed, so nothing would alert you.</p>${list(by('lost'))}`:''}${D.stale.length?`<h2>Stored entries that no longer fit</h2><ul>${D.stale.slice(0,50).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${by('changed').length?`<h2>Different answers</h2><p class="sub">These still work but return something else. Check that you meant it.</p>${list(by('changed'))}`:''}
 <h2>What this did not cover</h2><ul>${D.gaps.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>
 ${R.type_changes.length||R.removed_functions.length?`<h2>What changed in the code</h2><ul>${R.type_changes.map(t=>`<li><code>${esc(t.name)}</code>${t.added.length?' gains '+esc(t.added.join(', ')):''}${t.removed.length?(t.added.length?' and':'')+' loses '+esc(t.removed.join(', ')):''}</li>`).join('')}${R.removed_functions.map(f=>`<li>Function <code>${esc(f)}</code> is gone</li>`).join('')}</ul>`:''}
 <h2>Details</h2><dl><dt>Contract</dt><dd>${net?`<a href="https://stellar.expert/explorer/${net}/contract/${esc(R.contract)}"><code>${esc(R.contract)}</code></a>`:`<code>${esc(R.contract)}</code>`}</dd><dt>Old code</dt><dd><code>${esc(R.old_hash)}</code></dd><dt>New code</dt><dd><code>${esc(R.new_hash)}</code></dd>${R.assumed.map(a=>`<dt>Assumed</dt><dd><code>${esc(a)}</code></dd>`).join('')}${R.dependents.length?`<dt>Contracts that call it</dt><dd><code>${esc(R.dependents.join(', '))}</code></dd>`:''}<dt>Rehearsed</dt><dd>${new Date(R.rehearsed_at*1000).toISOString().slice(0,16).replace('T',' ')} UTC</dd></dl>

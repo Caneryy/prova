@@ -1,7 +1,7 @@
 //! Turns a failed call into a reason a person can act on.
 use crate::fork::Fork;
 use serde::Serialize;
-use soroban_sdk::xdr::*;
+use soroban_env_host::xdr::*;
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -9,6 +9,10 @@ use std::collections::{BTreeMap, BTreeSet};
 pub enum Cause {
     /// A stored value still has the old field set of a type the candidate changed.
     StoredShape { contract: String, entry: String, type_name: String, missing: Vec<String>, unexpected: Vec<String> },
+    /// The old code read this entry, and the new code has no key that could find it.
+    LostEntry { contract: String, entry: String, key_type: String, case: String },
+    /// A stored value uses an enum case the candidate no longer has.
+    RemovedCase { contract: String, entry: String, type_name: String, case: String },
     /// Something called a function that the contract no longer has.
     MissingFunction { contract: String, function: String },
     /// The contract returned one of its own error codes.
@@ -23,9 +27,35 @@ pub struct TypeChange {
     pub added: Vec<String>,
 }
 
-type Structs = BTreeMap<String, BTreeSet<String>>;
+/// Field or case names, by type name.
+pub type Names = BTreeMap<String, BTreeSet<String>>;
 
-pub fn structs(wasm: &[u8]) -> Structs {
+pub struct Types {
+    pub structs: Names,
+    pub enums: Names,
+}
+
+impl Types {
+    pub fn read(wasm: &[u8]) -> Self {
+        Types { structs: structs(wasm), enums: enums(wasm) }
+    }
+}
+
+fn enums(wasm: &[u8]) -> Names {
+    let spec = soroban_spec::read::from_wasm(wasm).unwrap_or_default();
+    let case = |c: &ScSpecUdtUnionCaseV0| match c {
+        ScSpecUdtUnionCaseV0::VoidV0(v) => v.name.to_string(),
+        ScSpecUdtUnionCaseV0::TupleV0(t) => t.name.to_string(),
+    };
+    spec.iter()
+        .filter_map(|e| match e {
+            ScSpecEntry::UdtUnionV0(u) => Some((u.name.to_string(), u.cases.iter().map(case).collect())),
+            _ => None,
+        })
+        .collect()
+}
+
+fn structs(wasm: &[u8]) -> Names {
     let spec = soroban_spec::read::from_wasm(wasm).unwrap_or_default();
     spec.into_iter()
         .filter_map(|e| match e {
@@ -35,7 +65,13 @@ pub fn structs(wasm: &[u8]) -> Structs {
         .collect()
 }
 
-pub fn type_changes(old: &Structs, new: &Structs) -> Vec<TypeChange> {
+pub fn type_changes(old: &Types, new: &Types) -> Vec<TypeChange> {
+    let mut all = changes(&old.structs, &new.structs);
+    all.extend(changes(&old.enums, &new.enums));
+    all
+}
+
+fn changes(old: &Names, new: &Names) -> Vec<TypeChange> {
     old.iter()
         .filter_map(|(n, a)| {
             let b = new.get(n)?;
@@ -71,11 +107,34 @@ pub fn show(v: &ScVal) -> String {
         ScVal::Void => "none".into(),
         ScVal::U128(p) => (((p.hi as u128) << 64) | p.lo as u128).to_string(),
         ScVal::I128(p) => (((p.hi as i128) << 64) | p.lo as i128).to_string(),
+        ScVal::Bytes(b) => format!("0x{}", hex::encode(b.as_slice())),
         ScVal::LedgerKeyContractInstance => "contract instance".into(),
         other => {
             let s = format!("{other:?}");
             if s.chars().count() > 80 { s.chars().take(80).collect::<String>() + "..." } else { s }
         }
+    }
+}
+
+/// The enum a value belongs to in the old code, if that case is gone from every enum in the new code.
+fn removed_case(v: &ScVal, old: &Types, new: &Types) -> Option<(String, String)> {
+    let ScVal::Vec(Some(v)) = v else { return None };
+    let Some(ScVal::Symbol(s)) = v.first() else { return None };
+    let case = s.to_string();
+    if new.enums.values().any(|c| c.contains(&case)) {
+        return None;
+    }
+    old.enums.iter().find(|(_, c)| c.contains(&case)).map(|(n, _)| (n.clone(), case))
+}
+
+fn walk_cases(v: &ScVal, f: &mut impl FnMut(&ScVal)) {
+    match v {
+        ScVal::Map(Some(m)) => m.iter().for_each(|e| walk_cases(&e.val, f)),
+        ScVal::Vec(Some(x)) => {
+            f(v);
+            x.iter().for_each(|e| walk_cases(e, f));
+        }
+        _ => {}
     }
 }
 
@@ -93,28 +152,9 @@ fn walk(v: &ScVal, f: &mut impl FnMut(BTreeSet<String>)) {
     }
 }
 
-/// Entries of `target` among `keys` whose stored fields match the old type and not the new one.
-pub fn stale_entries(fork: &Fork, target: &ScAddress, keys: &[LedgerKey], old: &Structs, new: &Structs) -> Vec<Cause> {
+/// Entries of `target` among `keys` that the new code cannot find or cannot read.
+pub fn stale_entries(fork: &Fork, target: &ScAddress, keys: &[LedgerKey], old: &Types, new: &Types) -> Vec<Cause> {
     let mut out: Vec<Cause> = vec![];
-    let mut check = |entry: String, val: &ScVal| {
-        walk(val, &mut |have| {
-            for (name, a) in old {
-                let Some(b) = new.get(name) else { continue };
-                if a != b && have == *a {
-                    let c = Cause::StoredShape {
-                        contract: target.to_string(),
-                        entry: entry.clone(),
-                        type_name: name.clone(),
-                        missing: b.difference(a).cloned().collect(),
-                        unexpected: a.difference(b).cloned().collect(),
-                    };
-                    if !out.contains(&c) {
-                        out.push(c);
-                    }
-                }
-            }
-        })
-    };
     for k in keys {
         let LedgerKey::ContractData(d) = k else { continue };
         if d.contract != *target {
@@ -124,13 +164,46 @@ pub fn stale_entries(fork: &Fork, target: &ScAddress, keys: &[LedgerKey], old: &
         match &e.val {
             ScVal::ContractInstance(i) => {
                 for s in i.storage.iter().flat_map(|m| m.iter()) {
-                    check(show(&s.key), &s.val);
+                    check(target, &s.key, &s.val, old, new, &mut out);
                 }
             }
-            v => check(show(&e.key), v),
+            v => check(target, &e.key, v, old, new, &mut out),
         }
     }
     out
+}
+
+fn check(target: &ScAddress, key: &ScVal, val: &ScVal, old: &Types, new: &Types, out: &mut Vec<Cause>) {
+    let (contract, entry) = (target.to_string(), show(key));
+    let mut found = vec![];
+    if let Some((key_type, case)) = removed_case(key, old, new) {
+        found.push(Cause::LostEntry { contract: contract.clone(), entry: entry.clone(), key_type, case });
+    } else {
+        walk(val, &mut |have| {
+            for (name, a) in &old.structs {
+                let Some(b) = new.structs.get(name) else { continue };
+                if a != b && have == *a {
+                    found.push(Cause::StoredShape {
+                        contract: contract.clone(),
+                        entry: entry.clone(),
+                        type_name: name.clone(),
+                        missing: b.difference(a).cloned().collect(),
+                        unexpected: a.difference(b).cloned().collect(),
+                    });
+                }
+            }
+        });
+        walk_cases(val, &mut |v| {
+            if let Some((type_name, case)) = removed_case(v, old, new) {
+                found.push(Cause::RemovedCase { contract: contract.clone(), entry: entry.clone(), type_name, case });
+            }
+        });
+    }
+    for c in found {
+        if !out.contains(&c) {
+            out.push(c);
+        }
+    }
 }
 
 /// Reads the host's own diagnostic events. The innermost error is recorded first.
@@ -174,14 +247,28 @@ mod tests {
 
     #[test]
     fn sees_the_added_field() {
-        let c = type_changes(&structs(V1), &structs(V2));
+        let c = type_changes(&Types::read(V1), &Types::read(V2));
         assert_eq!(c.len(), 1);
         assert_eq!((c[0].name.as_str(), c[0].added.as_slice(), c[0].removed.len()), ("Saver", &["tier".to_string()][..], 0));
     }
 
     #[test]
+    fn a_renamed_key_loses_the_entry_but_a_kept_key_does_not() {
+        let renamed = Types::read(include_bytes!("../fixtures/savings_v2_renamed.wasm"));
+        let id: ScAddress = ScAddress::Contract(ContractId(Hash([1; 32])));
+        let key = ScVal::Vec(Some(vec![ScVal::Symbol("Saver".try_into().unwrap()), ScVal::Address(id.clone())].try_into().unwrap()));
+        let run = |new: &Types| {
+            let mut out = vec![];
+            check(&id, &key, &ScVal::U32(1), &Types::read(V1), new, &mut out);
+            out
+        };
+        assert!(matches!(&run(&renamed)[..], [Cause::LostEntry { case, .. }] if case == "Saver"));
+        assert!(run(&Types::read(FIXED)).is_empty());
+    }
+
+    #[test]
     fn same_code_has_no_type_changes() {
-        assert!(type_changes(&structs(FIXED), &structs(FIXED)).is_empty());
+        assert!(type_changes(&Types::read(FIXED), &Types::read(FIXED)).is_empty());
     }
 
     #[test]

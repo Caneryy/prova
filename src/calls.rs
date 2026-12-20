@@ -1,7 +1,7 @@
 //! Finds calls worth rehearsing: argument-free functions, and what people really called.
 use crate::fork::{Call, Fork};
 use serde_json::json;
-use soroban_sdk::xdr::*;
+use soroban_env_host::xdr::*;
 use std::collections::{BTreeSet, HashMap};
 
 pub fn functions(wasm: &[u8]) -> Vec<ScSpecFunctionV0> {
@@ -25,6 +25,8 @@ pub struct Replay {
 #[derive(Default)]
 pub struct Found {
     pub replays: Vec<Replay>,
+    /// Keys those transactions declared, read or not.
+    pub touched: Vec<LedgerKey>,
     pub transactions_seen: usize,
     /// The search stopped before covering the whole window.
     pub truncated: bool,
@@ -34,6 +36,21 @@ pub struct Found {
 /// transaction that reaches `id` through another contract rehearses that contract too.
 pub fn recent(fork: &Fork, id: &ScAddress, ledgers: u32, limit: usize) -> Result<Found, String> {
     let mut found = Found::default();
+    if let Some(s) = &fork.saved {
+        for r in &s.replays {
+            let args = r.args.iter().map(|a| ScVal::from_xdr_base64(a, Limits::none())).collect::<Result<_, _>>();
+            let call = Call {
+                contract: r.contract.parse().map_err(|_| "bad contract in saved state")?,
+                function: r.function.clone(),
+                args: args.map_err(|e| e.to_string())?,
+            };
+            found.replays.push(Replay { call, tx: r.tx.clone() });
+        }
+        found.transactions_seen = s.transactions_seen;
+        found.truncated = s.truncated;
+        found.touched = fork.keys();
+        return Ok(found);
+    }
     if limit == 0 {
         return Ok(found);
     }
@@ -97,7 +114,8 @@ pub fn recent(fork: &Fork, id: &ScAddress, ledgers: u32, limit: usize) -> Result
             found.replays.push(Replay { call, tx: h.clone() });
         }
     }
-    fork.prefetch(&footprints.into_iter().collect::<Vec<_>>())?;
+    found.touched = footprints.into_iter().collect();
+    fork.prefetch(&found.touched)?;
     Ok(found)
 }
 
@@ -133,4 +151,42 @@ pub fn parse(id: &ScAddress, text: &str) -> Result<Call, String> {
         })
         .collect::<Result<_, _>>()?;
     Ok(Call { contract: id.clone(), function: f.into(), args })
+}
+
+/// The newest upgrade that changed this contract's code, as (old hash, new hash, time), from RPC history.
+pub fn last_upgrade(fork: &Fork, id: &ScAddress) -> Result<(String, String, String), String> {
+    let health = fork.rpc.call("getHealth", json!({}))?;
+    let oldest = health["oldestLedger"].as_u64().unwrap_or(0) as u32 + 100;
+    let mut end = fork.ledger.sequence_number;
+    while end > oldest {
+        let start = end.saturating_sub(9000).max(oldest);
+        let r = fork.rpc.call("getEvents", json!({
+            "startLedger": start, "endLedger": end,
+            "filters": [{"type": "system", "contractIds": [id.to_string()]}],
+            "pagination": {"limit": 1000}
+        }))?;
+        for e in r["events"].as_array().into_iter().flatten().rev() {
+            let topics: Vec<ScVal> = e["topic"].as_array().into_iter().flatten()
+                .filter_map(|t| ScVal::from_xdr_base64(t.as_str()?, Limits::none()).ok()).collect();
+            let [ScVal::Symbol(name), a, b] = &topics[..] else { continue };
+            if name.to_string() != "executable_update" {
+                continue;
+            }
+            if let (Some(a), Some(b)) = (wasm_hash(a), wasm_hash(b)) {
+                if a != b {
+                    return Ok((a, b, e["ledgerClosedAt"].as_str().unwrap_or("").into()));
+                }
+            }
+        }
+        end = start;
+    }
+    Err("no upgrade of this contract in the history this RPC keeps (about 7 days)".into())
+}
+
+fn wasm_hash(v: &ScVal) -> Option<String> {
+    let ScVal::Vec(Some(v)) = v else { return None };
+    match v.get(1) {
+        Some(ScVal::Bytes(b)) if b.len() == 32 => Some(hex::encode(b.as_slice())),
+        _ => None,
+    }
 }

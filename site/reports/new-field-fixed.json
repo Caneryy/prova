@@ -1,151 +1,176 @@
 {
-  "title": "The same change, with old savers converted",
-  "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
-  "network": "testnet",
-  "ledger": 6347201,
-  "rehearsed_at": 1797759665,
-  "old_hash": "4939664b58dd4919319401a26ce848f2fde5b32c97c50718f2b9b133efe82655",
-  "new_hash": "558a820bad24641b3e14d302ccdee231b779a8f8480db84707a6e6083a43b5b2",
-  "assumed": [],
   "after_upgrade": [],
-  "setup_error": null,
-  "type_changes": [
-    {
-      "name": "Saver",
-      "removed": [],
-      "added": [
-        "tier"
-      ]
-    }
-  ],
-  "removed_functions": [],
-  "stale_entries": [
-    {
-      "kind": "stored_shape",
-      "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
-      "entry": "Saver(GATT3QH4FSAQXI4SRB5LJTNECCGZLSAVPV7CWFMSL237ZJLR4T4KKZYZ)",
-      "type_name": "Saver",
-      "missing": [
-        "tier"
-      ],
-      "unexpected": []
-    },
-    {
-      "kind": "stored_shape",
-      "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
-      "entry": "Saver(GBHP4NTM7C3IW4WHWX72I4BU6LL3HQLBQED4VDN55T6ZQ67ONAJLLOLW)",
-      "type_name": "Saver",
-      "missing": [
-        "tier"
-      ],
-      "unexpected": []
-    },
-    {
-      "kind": "stored_shape",
-      "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
-      "entry": "Saver(GBY2JZTVMN3FNXC77F2544PFM65OOGOTXPDJ5YBENLXS5CMXC4ILUHEX)",
-      "type_name": "Saver",
-      "missing": [
-        "tier"
-      ],
-      "unexpected": []
-    }
-  ],
-  "functions_total": 4,
-  "untested": [
-    "upgrade"
-  ],
-  "dependents": [],
-  "data_entries": 4,
   "archived": 0,
-  "transactions_seen": 6,
-  "replayed": 3,
-  "replay_truncated": false,
+  "assumed": [],
+  "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+  "data_entries": 4,
+  "dependents": [],
   "findings": [
     {
+      "after": "3900000000",
+      "args": [],
+      "before": "3900000000",
+      "cause": null,
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
       "function": "total",
-      "args": [],
       "source": "argument-free function",
       "status": "same",
-      "before": "3900000000",
-      "after": "3900000000",
-      "cause": null
+      "why": null
     },
     {
-      "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
-      "function": "balance",
+      "after": "650000000",
       "args": [
         "GATT3QH4FSAQXI4SRB5LJTNECCGZLSAVPV7CWFMSL237ZJLR4T4KKZYZ"
       ],
-      "source": "given with --call",
-      "status": "same",
       "before": "650000000",
-      "after": "650000000",
-      "cause": null
-    },
-    {
+      "cause": null,
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
       "function": "balance",
+      "source": "named by hand",
+      "status": "same",
+      "why": null
+    },
+    {
+      "after": "1300000000",
       "args": [
         "GBY2JZTVMN3FNXC77F2544PFM65OOGOTXPDJ5YBENLXS5CMXC4ILUHEX"
       ],
-      "source": "given with --call",
-      "status": "same",
       "before": "1300000000",
-      "after": "1300000000",
-      "cause": null
-    },
-    {
+      "cause": null,
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
       "function": "balance",
+      "source": "named by hand",
+      "status": "same",
+      "why": null
+    },
+    {
+      "after": "1950000000",
       "args": [
         "GBHP4NTM7C3IW4WHWX72I4BU6LL3HQLBQED4VDN55T6ZQ67ONAJLLOLW"
       ],
-      "source": "given with --call",
-      "status": "same",
       "before": "1950000000",
-      "after": "1950000000",
-      "cause": null
+      "cause": null,
+      "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "function": "balance",
+      "source": "named by hand",
+      "status": "same",
+      "why": null
     },
     {
-      "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
-      "function": "save",
+      "after": "2700000000",
       "args": [
         "GBHP4NTM7C3IW4WHWX72I4BU6LL3HQLBQED4VDN55T6ZQ67ONAJLLOLW",
         "750000000"
       ],
-      "source": "transaction 0945a00886693738b9fcdb425e7bec2c3b722c5f2cf3d65a6f45cb087987719d",
-      "status": "same",
       "before": "2700000000",
-      "after": "2700000000",
-      "cause": null
-    },
-    {
+      "cause": null,
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
       "function": "save",
+      "source": "transaction 0945a00886693738b9fcdb425e7bec2c3b722c5f2cf3d65a6f45cb087987719d",
+      "status": "same",
+      "why": null
+    },
+    {
+      "after": "3150000000",
       "args": [
         "GBHP4NTM7C3IW4WHWX72I4BU6LL3HQLBQED4VDN55T6ZQ67ONAJLLOLW",
         "1200000000"
       ],
-      "source": "transaction 6d401f87b84eeebe607b1d8ee70c53622f11e0ae1b3ab821144129c2c48c80a6",
-      "status": "same",
       "before": "3150000000",
-      "after": "3150000000",
-      "cause": null
-    },
-    {
+      "cause": null,
       "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
       "function": "save",
+      "source": "transaction 6d401f87b84eeebe607b1d8ee70c53622f11e0ae1b3ab821144129c2c48c80a6",
+      "status": "same",
+      "why": null
+    },
+    {
+      "after": "1800000000",
       "args": [
         "GBY2JZTVMN3FNXC77F2544PFM65OOGOTXPDJ5YBENLXS5CMXC4ILUHEX",
         "500000000"
       ],
+      "before": "1800000000",
+      "cause": null,
+      "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "function": "save",
       "source": "transaction 741b6ff5e0d16c7326c0bfde0d3e00bb22243281f95838920e7512088aa7fb0d",
       "status": "same",
-      "before": "1800000000",
-      "after": "1800000000",
-      "cause": null
+      "why": null
     }
+  ],
+  "functions_total": 4,
+  "ledger": 6347341,
+  "network": "testnet",
+  "new_hash": "558a820bad24641b3e14d302ccdee231b779a8f8480db84707a6e6083a43b5b2",
+  "old_hash": "4939664b58dd4919319401a26ce848f2fde5b32c97c50718f2b9b133efe82655",
+  "rehearsed_at": 1797760365,
+  "removed_functions": [],
+  "replay_truncated": false,
+  "replayed": 3,
+  "setup_error": null,
+  "stale_entries": [
+    {
+      "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "entry": "Saver(GATT3QH4FSAQXI4SRB5LJTNECCGZLSAVPV7CWFMSL237ZJLR4T4KKZYZ)",
+      "kind": "stored_shape",
+      "missing": [
+        "tier"
+      ],
+      "type_name": "Saver",
+      "unexpected": []
+    },
+    {
+      "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "entry": "Saver(GBHP4NTM7C3IW4WHWX72I4BU6LL3HQLBQED4VDN55T6ZQ67ONAJLLOLW)",
+      "kind": "stored_shape",
+      "missing": [
+        "tier"
+      ],
+      "type_name": "Saver",
+      "unexpected": []
+    },
+    {
+      "contract": "CA746VPEN3WF24DI7A4CFSCAGWDG4CTRSNMGCJJWOVL5GUEXL4WQQYLI",
+      "entry": "Saver(GBY2JZTVMN3FNXC77F2544PFM65OOGOTXPDJ5YBENLXS5CMXC4ILUHEX)",
+      "kind": "stored_shape",
+      "missing": [
+        "tier"
+      ],
+      "type_name": "Saver",
+      "unexpected": []
+    }
+  ],
+  "strict": false,
+  "summary": {
+    "failed": false,
+    "not_covered": [
+      "1 of 4 functions were not exercised: upgrade.",
+      "3 stored entries do not match the new types, yet no rehearsed call failed on them. Look at them before you upgrade.",
+      "Only entries these calls read were checked, not everything the contract has stored.",
+      "Replays run on today's state with signatures assumed valid. Who may call what is not tested."
+    ],
+    "verdict": "No break found in what was rehearsed"
+  },
+  "title": "The same change, with old savers converted",
+  "transactions_seen": 6,
+  "type_changes": [
+    {
+      "added": [
+        "tier"
+      ],
+      "name": "Saver",
+      "removed": []
+    },
+    {
+      "added": [
+        "SaverV2"
+      ],
+      "name": "Key",
+      "removed": []
+    }
+  ],
+  "untested": [
+    "upgrade"
   ]
 }

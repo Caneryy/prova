@@ -1,5 +1,5 @@
 [workspace]
-members = ["v1", "v2", "v2-fixed"]
+members = ["v1", "v2", "v2-fixed", "v2-renamed"]
 resolver = "2"
 
 [workspace.package]

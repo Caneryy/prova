@@ -1,7 +1,6 @@
 //! Minimal Stellar RPC client: retries on rate limits, paces requests, never writes to the network.
 use serde_json::{json, Value};
-use soroban_sdk::xdr::{LedgerEntry, LedgerEntryData, LedgerEntryExt, LedgerKey, Limits, ReadXdr, WriteXdr};
-use std::{thread::sleep, time::Duration};
+use soroban_env_host::xdr::{LedgerEntry, LedgerEntryData, LedgerEntryExt, LedgerKey, Limits, ReadXdr, WriteXdr};
 
 pub type Entry = (LedgerEntry, Option<u32>);
 
@@ -10,25 +9,28 @@ pub struct Rpc {
 }
 
 impl Rpc {
+    pub fn new(url: &str) -> Self {
+        Rpc { url: url.into() }
+    }
+
     pub fn call(&self, method: &str, params: Value) -> Result<Value, String> {
         let body = json!({"jsonrpc": "2.0", "id": 1, "method": method, "params": params});
         let mut last = String::new();
-        for attempt in 0..6u64 {
-            match ureq::post(&self.url).timeout(Duration::from_secs(60)).send_json(&body) {
-                Ok(r) => {
-                    let v: Value = r.into_json().map_err(|e| e.to_string())?;
+        for attempt in 0..6u32 {
+            match transport::post(&self.url, &body.to_string()) {
+                Ok((200, text)) => {
+                    let v: Value = serde_json::from_str(&text).map_err(|e| format!("{method}: {e}"))?;
                     if let Some(e) = v.get("error") {
                         return Err(format!("{method}: {}", e["message"].as_str().unwrap_or("RPC error")));
                     }
-                    sleep(Duration::from_millis(120));
+                    transport::pause(120);
                     return Ok(v["result"].clone());
                 }
-                Err(ureq::Error::Status(code, _)) if code != 429 && code < 500 => {
-                    return Err(format!("{method}: HTTP {code}"));
-                }
-                Err(e) => last = e.to_string(),
+                Ok((code, _)) if code != 429 && code < 500 => return Err(format!("{method}: HTTP {code}")),
+                Ok((code, _)) => last = format!("HTTP {code}"),
+                Err(e) => last = e,
             }
-            sleep(Duration::from_secs(2 * (attempt + 1)));
+            transport::pause(2000 * (attempt + 1));
         }
         Err(format!("{method}: gave up after 6 attempts ({last})"))
     }
@@ -56,5 +58,26 @@ impl Rpc {
             }
         }
         Ok(out)
+    }
+}
+
+#[cfg(target_family = "wasm")]
+use crate::web::transport;
+
+#[cfg(not(target_family = "wasm"))]
+mod transport {
+    use std::time::Duration;
+
+    pub fn post(url: &str, body: &str) -> Result<(u16, String), String> {
+        let sent = ureq::post(url).timeout(Duration::from_secs(60)).set("content-type", "application/json").send_string(body);
+        match sent {
+            Ok(r) => Ok((200, r.into_string().map_err(|e| e.to_string())?)),
+            Err(ureq::Error::Status(code, _)) => Ok((code, String::new())),
+            Err(e) => Err(e.to_string()),
+        }
+    }
+
+    pub fn pause(ms: u32) {
+        std::thread::sleep(Duration::from_millis(ms.into()));
     }
 }

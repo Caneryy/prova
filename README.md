@@ -10,7 +10,13 @@ Prova copies the live state it needs to your machine, runs real calls on the old
 
 ## Try it
 
-You need Rust. This re-runs the three examples on the site:
+In a browser, with nothing to install: open the site, pick an example or paste a contract address, and run it. The engine is the same Rust code compiled to WebAssembly. It talks to Stellar RPC directly, so there is no server and your file stays on your machine. To serve the site locally:
+
+```sh
+python3 -m http.server -d site
+```
+
+On the command line you need Rust. This re-runs the four examples on the site from saved ledger data. Add `--live` to read the networks instead:
 
 ```sh
 ./reproduce.sh
@@ -26,7 +32,7 @@ prova check --id C... --wasm target/wasm32v1-none/release/my_contract.wasm --htm
 | Exit code | Meaning |
 |---|---|
 | 0 | No break found in what was rehearsed |
-| 1 | A call that works today would fail |
+| 1 | A call that works today would fail or lose data. With `--strict`, also any different answer |
 | 2 | Nothing could be concluded, for example no call could be compared |
 
 ## What it catches
@@ -40,6 +46,15 @@ BREAKS CA746...QYLI.balance
 ```
 
 [`demo/v2-fixed`](demo/v2-fixed/src/lib.rs) converts old savers when they are read, and passes.
+
+**Data the new code no longer looks for.** [`demo/v2-renamed`](demo/v2-renamed/src/lib.rs) renames a storage key. Nothing fails, and every balance reads as zero:
+
+```
+LOSES DATA CA746...QYLI.balance: 650000000 is now 0
+       The new code never finds the stored entry Saver(GATT3...): Key no longer has Saver.
+```
+
+Prova checks the cause before it says this. It hides the entry from the old code, and reports lost data only if that produces the new answer.
 
 **A contract that depends on yours.** On 19 December 2026 a lending protocol on mainnet upgraded its pool and removed a function that its token contracts still called. Of the 16 tokens we checked, 8 were upgraded in the same ledger and 8 followed 5 ledgers later, about 25 seconds. Prova shows that `total_supply` fails when the new pool meets the old token code.
 
@@ -67,7 +82,11 @@ Calls come from functions without arguments, recent transactions with their real
 | `--call balance:G...` | Add a call. Arguments are addresses or base64 XDR |
 | `--after-upgrade migrate` | Run your migration on the new code first |
 | `--baseline CODE`, `--assume C...=CODE` | Rehearse a past or planned combination of versions |
+| `--strict` | Also fail when a call works but answers differently |
+| `--save-state FILE`, `--state FILE` | Save the data a rehearsal read, and repeat it offline |
 | `--rpc-url URL` | Use your own RPC endpoint |
+
+`prova last C...` finds a contract's most recent upgrade, within the week or so that RPC keeps, and rehearses it again.
 
 ## In CI
 
@@ -88,10 +107,11 @@ The job fails when a call would break, and the summary lists the reasons. [Our o
 - Replays run on today's state, with signatures assumed valid. Old transactions can fail for reasons of their own and are then marked inconclusive.
 - Recent transactions are found through contract events, so a contract that emits none needs `--call` or `--dependent`.
 - Entries load one by one while the network moves on, so a busy contract's state can span a few ledgers.
-- The stored-field explanation covers structs, not enums. An enum change that breaks a call is still caught, with the host's own error.
+- The explanations cover structs and enum cases. Any other change that breaks a call is still caught, with the host's own error.
+- Lost data is recognised for entries stored under their own key. For values inside instance storage, a different answer is listed as changed.
 
 ## Stellar pieces used
 
-Stellar RPC (`getLedgerEntries`, `getEvents`, `getTransaction`), the Soroban host and SDK 30, contract specs (SEP-48), and the code references added in protocol 30.
+Stellar RPC (`getLedgerEntries`, `getEvents`, `getTransaction`), the Soroban host 30, contract specs (SEP-48), and the code references added in protocol 30.
 
 MIT licensed.

@@ -5,6 +5,8 @@ use serde::Serialize;
 #[serde(rename_all = "snake_case")]
 pub enum Status {
     Broken,
+    /// The call still works but answers differently, because the new code no longer finds an entry.
+    Lost,
     Changed,
     Same,
     Fixed,
@@ -27,6 +29,8 @@ pub struct Finding {
 #[derive(Serialize)]
 pub struct Report {
     pub title: String,
+    /// Any different answer counts as a failure.
+    pub strict: bool,
     pub contract: String,
     pub network: String,
     pub ledger: u32,
@@ -71,6 +75,10 @@ impl Cause {
                 }
                 format!("The stored entry {entry} was written as the old {type_name}: {}.", why.join(" and "))
             }
+            Cause::LostEntry { entry, key_type, case, .. } => {
+                format!("The new code never finds the stored entry {entry}: {key_type} no longer has {case}. The data is still on the ledger, but unused.")
+            }
+            Cause::RemovedCase { entry, type_name, case, .. } => format!("The stored entry {entry} uses {type_name}::{case}, which the new code no longer has."),
             Cause::MissingFunction { contract, function } => format!("{} no longer has the function {function}.", short(contract)),
             Cause::ContractError { message } => format!("The new code stopped with {message}."),
             Cause::Other { message } => format!("{message}."),
@@ -83,8 +91,12 @@ impl Report {
         self.findings.iter().filter(|f| f.status == s).count()
     }
 
+    fn fails(&self, f: &Finding) -> bool {
+        matches!(f.status, Status::Broken | Status::Lost) || (self.strict && f.status == Status::Changed)
+    }
+
     pub fn failed(&self) -> bool {
-        self.setup_error.is_some() || self.count(Status::Broken) > 0
+        self.setup_error.is_some() || self.findings.iter().any(|f| self.fails(f))
     }
 
     pub fn exit_code(&self) -> i32 {
@@ -101,11 +113,18 @@ impl Report {
     }
 
     pub fn verdict(&self) -> String {
-        let b = self.count(Status::Broken);
+        let (b, l, c) = (self.count(Status::Broken), self.count(Status::Lost), self.count(Status::Changed));
+        let calls = |n: usize| format!("{n} call{}", if n == 1 { "" } else { "s" });
         if self.setup_error.is_some() {
             "The migration step fails".into()
+        } else if b > 0 && l > 0 {
+            format!("{} would break and {l} would lose data", calls(b))
         } else if b > 0 {
-            format!("{b} call{} would break", if b == 1 { "" } else { "s" })
+            format!("{} would break", calls(b))
+        } else if l > 0 {
+            format!("{} would lose data", calls(l))
+        } else if self.strict && c > 0 {
+            format!("{} would answer differently", calls(c))
         } else if self.empty() {
             "Nothing could be compared".into()
         } else {
@@ -130,6 +149,9 @@ impl Report {
         if self.archived > 0 {
             g.push(format!("{} of {} data entries are archived and may need restoring first.", self.archived, self.data_entries));
         }
+        if !self.stale_entries.is_empty() && !self.failed() {
+            g.push(format!("{} stored entries do not match the new types, yet no rehearsed call failed on them. Look at them before you upgrade.", self.stale_entries.len()));
+        }
         g.push("Only entries these calls read were checked, not everything the contract has stored.".into());
         g.push("Replays run on today's state with signatures assumed valid. Who may call what is not tested.".into());
         g
@@ -138,8 +160,8 @@ impl Report {
     pub fn print(&self) {
         println!("{}", self.verdict());
         println!("{} on {} at ledger {}", self.contract, self.network, self.ledger);
-        println!("{} calls compared: {} broken, {} changed, {} same, {} fixed, {} inconclusive\n", self.findings.len(),
-            self.count(Status::Broken), self.count(Status::Changed), self.count(Status::Same), self.count(Status::Fixed), self.count(Status::Inconclusive));
+        println!("{} calls compared: {} broken, {} losing data, {} changed, {} same, {} fixed, {} inconclusive\n", self.findings.len(),
+            self.count(Status::Broken), self.count(Status::Lost), self.count(Status::Changed), self.count(Status::Same), self.count(Status::Fixed), self.count(Status::Inconclusive));
         if let Some(e) = &self.setup_error {
             println!("  migration: {e}\n");
         }
@@ -148,8 +170,15 @@ impl Report {
             println!("         {}", f.cause.as_ref().map(|c| c.text()).unwrap_or_default());
             println!("         was: {}", cut(&f.before, 100));
         }
+        for f in self.findings.iter().filter(|f| f.status == Status::Lost) {
+            println!("  LOSES DATA {}.{}: {} is now {}", short(&f.contract), f.function, cut(&f.before, 60), cut(&f.after, 60));
+            println!("         {}", f.cause.as_ref().map(|c| c.text()).unwrap_or_default());
+        }
         for f in self.findings.iter().filter(|f| f.status == Status::Changed) {
             println!("  CHANGED {}.{}: {} is now {}", short(&f.contract), f.function, cut(&f.before, 60), cut(&f.after, 60));
+            if let Some(c) = &f.cause {
+                println!("         {}", c.text());
+            }
         }
         println!("\nNot covered:");
         for g in self.gaps() {
@@ -163,10 +192,10 @@ impl Report {
         if let Some(e) = &self.setup_error {
             s += &format!("Migration step: {}\n\n", md(e));
         }
-        if self.count(Status::Broken) > 0 {
-            s += "| Breaks | Why | Found by |\n|---|---|---|\n";
-            for f in self.findings.iter().filter(|f| f.status == Status::Broken) {
-                s += &format!("| `{}.{}` | {} | {} |\n", short(&f.contract), f.function, md(&f.cause.as_ref().map(|c| c.text()).unwrap_or_default()), md(&f.source));
+        if self.failed() && self.findings.iter().any(|f| self.fails(f)) {
+            s += "| Call | Why | Found by |\n|---|---|---|\n";
+            for f in self.findings.iter().filter(|f| self.fails(f)) {
+                s += &format!("| `{}.{}` | {} | {} |\n", short(&f.contract), f.function, md(&f.cause.as_ref().map(|c| c.text()).unwrap_or_else(|| format!("{} is now {}", f.before, f.after))), md(&f.source));
             }
             s += "\n";
         }
@@ -177,9 +206,19 @@ impl Report {
         s
     }
 
+    /// The report plus its verdict and the reason for each finding in words.
+    pub fn json(&self) -> serde_json::Value {
+        let mut v = serde_json::to_value(self).unwrap();
+        v["summary"] = serde_json::json!({ "verdict": self.verdict(), "failed": self.failed(), "not_covered": self.gaps() });
+        for (f, out) in self.findings.iter().zip(v["findings"].as_array_mut().unwrap()) {
+            out["why"] = f.cause.as_ref().map(|c| c.text()).into();
+        }
+        v
+    }
+
     pub fn html(&self) -> String {
         let data = serde_json::json!({ "report": self, "verdict": self.verdict(), "gaps": self.gaps(), "failed": self.failed(), "empty": self.empty(),
-            "causes": self.findings.iter().map(|f| f.cause.as_ref().map(|c| c.text())).collect::<Vec<_>>() });
+            "stale": self.stale_entries.iter().map(|c| c.text()).collect::<Vec<_>>(), "causes": self.findings.iter().map(|f| f.cause.as_ref().map(|c| c.text())).collect::<Vec<_>>() });
         include_str!("report.html").replace("__DATA__", &data.to_string().replace('<', "\\u003c"))
     }
 }
@@ -194,7 +233,7 @@ mod tests {
             before: "1".into(), after: "2".into(), cause: (*s == Status::Broken).then(|| Cause::Other { message: "a|b <img>".into() }),
         };
         Report {
-            title: "t".into(), contract: "C".into(), network: "testnet".into(), ledger: 1, rehearsed_at: 0, old_hash: "a".into(), new_hash: "b".into(),
+            title: "t".into(), strict: false, contract: "C".into(), network: "testnet".into(), ledger: 1, rehearsed_at: 0, old_hash: "a".into(), new_hash: "b".into(),
             assumed: vec![], after_upgrade: vec![], setup_error: None, type_changes: vec![], removed_functions: vec![], stale_entries: vec![],
             functions_total: 1, untested: vec![], dependents: vec![], data_entries: 0, archived: 0, transactions_seen: 0, replayed: 0,
             replay_truncated: false, findings: statuses.iter().map(finding).collect(),
@@ -207,6 +246,15 @@ mod tests {
         assert_eq!(report(&[Status::Same, Status::Broken]).exit_code(), 1);
         assert_eq!(report(&[]).exit_code(), 2);
         assert_eq!(report(&[Status::Inconclusive]).exit_code(), 2);
+    }
+
+    #[test]
+    fn lost_data_fails_and_strict_fails_on_any_change() {
+        assert_eq!(report(&[Status::Same, Status::Lost]).exit_code(), 1);
+        let mut r = report(&[Status::Changed]);
+        assert_eq!(r.exit_code(), 0);
+        r.strict = true;
+        assert_eq!(r.exit_code(), 1);
     }
 
     #[test]
