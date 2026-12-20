@@ -15,22 +15,26 @@ Code on Stellar can be replaced. The data it wrote stays, and so do the contract
 > - **Try it on any mainnet contract:** `npx https://prova-two-rho.vercel.app/prova-cli.tgz watch CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK`, or with another address
 > - **Proof on testnet:** [the pool upgraded alone, and its token fails](https://stellar.expert/explorer/testnet/tx/37d3964631f75532fbef07f8ea9cc0a267594cca5727d2c4fe416c7e13469c1e). [The same upgrade with Prova](https://stellar.expert/explorer/testnet/tx/3338517b03fec868d7181124cb6ca0147797c801391c9860f5e242434ec10cef). [An outdated upgrade, refused](https://stellar.expert/explorer/testnet/tx/2e59f2162197c9f14fc0f42660fe6649bcf86f3921c752b7b9bbc23689d725ed).
 
-## The problem, in one real story
+## The problem
 
-On 19 December 2026 at 05:10:02 UTC, a lending protocol on Stellar mainnet upgraded its pool. The new code no longer had a function that its ten token contracts still called. Two tokens were upgraded in the same ledger. The other eight followed 25 seconds later. Put back together as it was, `total_supply` fails in every token that still ran the old code.
+When code changes on Stellar, the data it wrote stays the same. So an upgrade can succeed, and still:
 
-Nothing on Stellar warns you about this. The upgrade succeeds, the pool works, and the tokens were never asked. Unit tests do not show it either, because they start from an empty ledger.
+- **lock people out.** Add one field to a struct, and the new code cannot read the savers who are already stored. [Their calls fail](docs/CATCHES.md) until somebody ships a fix.
+- **give wrong answers without an error.** Rename a storage key, and every balance reads as zero.
+- **break a contract that calls yours,** and nobody tells its owner.
 
-We worked this out from public upgrade events and code. We did not look for failed transactions, and we are not saying anyone lost money.
+Unit tests do not show this, because they start from an empty ledger. OpenZeppelin's Stellar library [says that it does not check](https://docs.openzeppelin.com/stellar-contracts/utils/upgradeable) whether stored data still fits. About 15 contracts a day changed code on mainnet last week. On other chains, [a 2025 study](https://arxiv.org/html/2508.02145v1) counted 37 upgrade incidents with more than $400 million involved. Those include attacks, and we do not say Prova would have stopped them.
+
+**It happens on mainnet too, to a careful team.** On 19 December 2026 a lending protocol removed a function from its pools that their tokens still called. Three pools changed together with their tokens, each in one transaction. The fourth took two, so for 25 seconds eight tokens called a function that was gone. We read every transaction of those seconds: nobody ran into it. Had one of those tokens belonged to somebody else, it would have stayed broken until its owner noticed.
 
 ## What you can do with it
 
 | You want to | Prova | What you are spared |
 |---|---|---|
-| **Upgrade your contract** | [Rehearses](https://prova-two-rho.vercel.app/) the new code on live data. Names the stored entry that no longer fits, and for some breaks writes the first Rust of the fix | Finding out from your users |
+| **Upgrade your contract** | [Rehearses](https://prova-two-rho.vercel.app/) the new code on live data. Names the stored entry that no longer fits, and for some breaks writes the first Rust of the fix | Locking your users out |
 | **Catch what does not fail** | Sees balances that would read as zero, prices with the wrong decimals, and calls that stop asking for a signature. [Examples](docs/CATCHES.md) | A quiet loss |
-| **Know when somebody else breaks you** | [Watch](https://prova-two-rho.vercel.app/watch.html) finds the contracts yours depends on, tests their upgrades against yours, and looks again every six hours in your GitHub | Being the eight tokens |
-| **Upgrade several contracts together** | Tries every state on the way, and says whether any order works | 25 seconds like the ones above |
+| **Know when somebody else breaks you** | [Watch](https://prova-two-rho.vercel.app/watch.html) finds the contracts yours depends on, tests their upgrades against yours, and looks again every six hours in your GitHub | Finding out from your users |
+| **Upgrade several contracts together** | Tries every state on the way, and says whether any order works | A gap like the one above |
 | **Ship exactly what was reviewed** | [The Gate](https://prova-two-rho.vercel.app/gate.html), a Soroban contract, applies every step in one transaction, or none. Reviewers approve with a fingerprint. On testnet, not audited | Approving one thing and shipping another |
 | **Not take our word for it** | Everyone repeats the rehearsal in their own browser. No wallet, no server of ours | Trusting a report somebody sent you |
 
@@ -139,6 +143,7 @@ Prova has no contract there, because the Gate is not audited. It reads mainnet, 
 | Those 78, each rehearsed alone, 578 calls | No break. 44 calls could not be compared |
 | The pool upgraded right after that, with its ten tokens, 157 calls | **20 calls break**, two in each token |
 | The order in which those eleven could be upgraded one by one | None works. They have to change together |
+| 400 contracts active that week: is one broken today by somebody else's upgrade? | We found none, with calls that need no arguments |
 
 The upgrades of 19 December on the ledger: [the pool with two tokens](https://stellar.expert/explorer/public/tx/0cbddd5f9c9fff1d79fe7e0cb92408f995dc94e7d2d436604b84c8c68c1b296a), and [the other eight](https://stellar.expert/explorer/public/tx/c72293357b6076fa60fbcf7f9dc3e41d8cb54adb4c7f411cf421f518c0e64512). [How we counted](docs/CATCHES.md#how-often-upgrades-happen).
 
