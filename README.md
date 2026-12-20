@@ -243,7 +243,20 @@ Calls come from functions without arguments, recent transactions with their real
 
 Every option is in [docs/COMMANDS.md](docs/COMMANDS.md), and the design in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## In CI
+## Use it in your project
+
+```sh
+npx https://prova-two-rho.vercel.app/prova-cli.tgz check --id C... --wasm new.wasm --keep total_supply
+```
+
+```js
+import { check } from "prova-cli";
+
+const r = await check({ id, code: wasmBytes, network: "mainnet", keep: ["total_supply", "price=2%"] });
+console.log(r.report.summary.verdict, r.exit); // 0 no break found, 1 something breaks, 2 nothing could be concluded
+```
+
+On every pull request:
 
 ```yaml
 - uses: Caneryy/prova@main
@@ -254,6 +267,17 @@ Every option is in [docs/COMMANDS.md](docs/COMMANDS.md), and the design in [ARCH
 ```
 
 The job fails when a call would break, and the summary lists the reasons. [Our own CI](.github/workflows/ci.yml) runs the good and the broken upgrade on every push.
+
+An AI assistant can rehearse too, with one settings entry. It cannot approve or sign. That entry, the Gate step by step and the types are in [docs/INTEGRATE.md](docs/INTEGRATE.md). [Three examples](examples) run in CI.
+
+**What it costs.** Rehearsing is free. Measured on testnet for one proposal with two upgrades:
+
+| Step | Fee in XLM |
+|---|---|
+| Propose, the first in a new Gate. Mostly rent for 90 days | 1.295 |
+| Approve | 0.042 |
+| Apply both upgrades | 0.005 |
+| For comparison: one upgrade without the Gate | 0.0004 |
 
 ## Check it yourself
 
