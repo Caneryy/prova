@@ -129,6 +129,19 @@ Prova starts the real Soroban host on your machine or in your browser, gives it 
 
 [SEP-49](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0049.md) is the reason for all of it: it recommends checking storage before an upgrade.
 
+## On Stellar's main network
+
+Prova has no contract there, because the Gate is not audited. It reads mainnet, and this is what it found:
+
+| What we looked at | What came out |
+|---|---|
+| Contracts that moved to different code from 14 December to 05:09 UTC on the 19th | **78**, about 15 a day |
+| Those 78, each rehearsed alone, 578 calls | No break. 44 calls could not be compared |
+| The pool upgraded right after that, with its ten tokens, 157 calls | **20 calls break**, two in each token |
+| The order in which those eleven could be upgraded one by one | None works. They have to change together |
+
+The upgrades of 19 December on the ledger: [the pool with two tokens](https://stellar.expert/explorer/public/tx/0cbddd5f9c9fff1d79fe7e0cb92408f995dc94e7d2d436604b84c8c68c1b296a), and [the other eight](https://stellar.expert/explorer/public/tx/c72293357b6076fa60fbcf7f9dc3e41d8cb54adb4c7f411cf421f518c0e64512). [How we counted](docs/CATCHES.md#how-often-upgrades-happen).
+
 ## Verify it yourself
 
 None of this needs an account, a key or money of yours.
