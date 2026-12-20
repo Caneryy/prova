@@ -36,35 +36,11 @@
  <p><a class="more flat" href="demo.html">Open the demo on its own page</a></p>
 </section>
 
-<section id="mainnet">
- <div class="words wide"><h2>On 19 December, eight tokens depended on a missing function for 25 seconds</h2>
- <p>A lending protocol on mainnet removed one function from its pool. Its ten tokens called that function to work out their total supply. Two were upgraded together with the pool. Eight followed five ledgers later.</p></div>
- <div class="seam"><div id="grid" role="img" aria-label="Ten tokens across eight ledgers. Eight of them call a missing function from ledger 66073128 to 66073132."></div>
-  <div class="scrub"><button type="button" class="btn small" id="play">Play it back</button><input type="range" id="led" min="0" max="7" step="1" value="3" aria-label="Ledger"><output id="clock"></output></div></div>
- <div class="proof"><p>We ran the new pool with each old token: <code>total_supply</code> failed in all ten. The timing comes from public upgrade events. We did not look for failed transactions, and we are not saying anyone lost money.</p>
- <ul><li><a href="https://stellar.expert/explorer/public/tx/0cbddd5f9c9fff1d79fe7e0cb92408f995dc94e7d2d436604b84c8c68c1b296a">The pool and two tokens, 05:10:02 UTC</a></li><li><a href="https://stellar.expert/explorer/public/tx/c72293357b6076fa60fbcf7f9dc3e41d8cb54adb4c7f411cf421f518c0e64512">The other eight, 05:10:27 UTC</a></li><li><button type="button" data-x="pool" class="link">Rehearse it yourself</button></li></ul></div>
-</section>
-
-<section id="depend">
- <div class="words wide"><h2>Nobody told the tokens. Prova would have.</h2><p>Your contract calls contracts that other people can change. Give Prova your address. It finds what you depend on, tests each of their upgrades against your contract, and can look again every six hours.</p></div>
- <div class="weave"><article class="patch mine"><h3>kUSDC</h3><p>A lending token on mainnet</p></article><div class="rows"><div class="row"><svg class="thread cut" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C28 30 52 30 66 34S84 50 78 60"/><path d="M200 30C172 30 148 30 134 27S118 40 124 54"/></svg><article class="patch cut"><h3>Pool</h3><p><b>Upgraded 19 December, 05:10 UTC</b></p><ul><li><code>total_supply</code> <mark>breaks</mark></li><li><code>get_liquidity_index</code> <mark>breaks</mark></li></ul></article></div></div></div>
- <p><a class="btn" href="watch.html">Check what you depend on</a> <span class="aside">Free, in your browser, without a wallet.</span></p>
-</section>
-
-<section id="gate">
- <div class="words wide"><h2>When it is your upgrade, ship it all together</h2><p>Prova tries every state your plan passes through. If calls break on the way, it tells you to ship the steps in one transaction. The Gate is a Soroban contract that does exactly that.</p></div>
- <ol class="path"><li><h3>Rehearse the plan</h3><p>All contracts at once, on live data. You see which calls break after each step.</p></li><li><h3>Let reviewers repeat it</h3><p>The proposal lives on the ledger and names exact code. Each reviewer runs it in their own browser before approving.</p></li><li><h3>Apply it in one go</h3><p>After the waiting time, every step runs in one transaction. If a contract's code has moved since, the Gate refuses.</p></li></ol>
- <div class="proofs"><div id="receipt"></div>
- <div class="words"><h3>Two contracts, one transaction</h3><p>A reviewer rehearsed this proposal in a browser and approved it with a fingerprint through Passkey Kit. Both contracts changed together.</p>
- <h3>The same pair without it</h3><p>We upgraded the pool of a second pair alone. The token's next call failed on the ledger, as the rehearsal says it would.</p>
- <h3>And one that was refused</h3><p>This upgrade had its approval. Then the contract moved to other code, so the Gate would not apply it.</p><p class="aside">All of it is on testnet, with demo contracts. A virtual fingerprint reader signed the recorded run.</p></div></div>
- <p><a class="btn" href="gate.html#plan">Try a plan</a> <a class="more" href="gate.html?gate=CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH&proposal=2">Open a live proposal</a></p>
-</section>
-
 <section id="why" class="field">
- <div class="words"><h2>Your tests never meet last month's data</h2>
+ <div class="words"><h2>Add one field, and the people already there are locked out</h2>
  <p>A unit test writes the new shape, then reads the new shape. It passes. People who saved last month are stored in the old one.</p>
- <p>Change the struct. The stored saver cannot change with it.</p>
+ <p>Change the struct. The stored saver cannot change with it. Until somebody ships a fix, that person cannot get in.</p>
+ <p>On other chains, <a href="https://arxiv.org/html/2508.02145v1">a 2025 study</a> counted 37 upgrade incidents with more than $400 million involved. Attacks are among them, and we do not say Prova would have stopped them.</p>
  <p class="aside">This panel is a model. The examples above run the real contracts.</p></div>
  <div class="board" id="fit">
   <div class="code"><code><i>pub struct</i> Saver {</code>
@@ -85,6 +61,31 @@
   <div class="tags" aria-hidden="true"><div class="tag" id="stored"><i></i><small>Stored on the ledger</small><b>Saver</b><em>650000000</em></div><svg viewBox="0 0 200 60" preserveAspectRatio="none"><path id="wire" d="M0 30H200"/></svg><div class="tag blank" id="asked"><i></i><small>Asked for</small><b>Member</b><em></em></div></div>
   <p class="reads"><code>balance()</code> answers <output id="zero">0</output><span id="alarm"></span></p>
  </div>
+</section>
+
+<section id="mainnet">
+ <div class="words wide"><h2>It breaks other contracts too, even for a careful team</h2>
+ <p>On 19 December a lending protocol on mainnet removed one function from its pools. Its tokens called that function to work out their total supply. Three pools changed together with their tokens, in one transaction each. The fourth needed two. For 25 seconds, eight tokens called a function that was gone.</p></div>
+ <div class="seam"><div id="grid" role="img" aria-label="Ten tokens across eight ledgers. Eight of them call a missing function from ledger 66073128 to 66073132."></div>
+  <div class="scrub"><button type="button" class="btn small" id="play">Play it back</button><input type="range" id="led" min="0" max="7" step="1" value="3" aria-label="Ledger"><output id="clock"></output></div></div>
+ <div class="proof"><p>We ran the new pool with each old token: <code>total_supply</code> failed in all ten. Then we read every transaction of those 25 seconds. Apart from the two upgrades, none touched these contracts, so nobody ran into it. Had one token belonged to somebody else, it would have stayed broken until its owner noticed.</p>
+ <ul><li><a href="https://stellar.expert/explorer/public/tx/0cbddd5f9c9fff1d79fe7e0cb92408f995dc94e7d2d436604b84c8c68c1b296a">The pool and two tokens, 05:10:02 UTC</a></li><li><a href="https://stellar.expert/explorer/public/tx/c72293357b6076fa60fbcf7f9dc3e41d8cb54adb4c7f411cf421f518c0e64512">The other eight, 05:10:27 UTC</a></li><li><button type="button" data-x="pool" class="link">Rehearse it yourself</button></li></ul></div>
+</section>
+
+<section id="depend">
+ <div class="words wide"><h2>Nobody told the tokens. Prova would have.</h2><p>Your contract calls contracts that other people can change. Give Prova your address. It finds what you depend on, tests each of their upgrades against your contract, and can look again every six hours.</p></div>
+ <div class="weave"><article class="patch mine"><h3>kUSDC</h3><p>A lending token on mainnet</p></article><div class="rows"><div class="row"><svg class="thread cut" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C28 30 52 30 66 34S84 50 78 60"/><path d="M200 30C172 30 148 30 134 27S118 40 124 54"/></svg><article class="patch cut"><h3>Pool</h3><p><b>Upgraded 19 December, 05:10 UTC</b></p><ul><li><code>total_supply</code> <mark>breaks</mark></li><li><code>get_liquidity_index</code> <mark>breaks</mark></li></ul></article></div></div></div>
+ <p><a class="btn" href="watch.html">Check what you depend on</a> <span class="aside">Free, in your browser, without a wallet.</span></p>
+</section>
+
+<section id="gate">
+ <div class="words wide"><h2>When it is your upgrade, ship it all together</h2><p>Prova tries every state your plan passes through. If calls break on the way, it tells you to ship the steps in one transaction. The Gate is a Soroban contract that does exactly that.</p></div>
+ <ol class="path"><li><h3>Rehearse the plan</h3><p>All contracts at once, on live data. You see which calls break after each step.</p></li><li><h3>Let reviewers repeat it</h3><p>The proposal lives on the ledger and names exact code. Each reviewer runs it in their own browser before approving.</p></li><li><h3>Apply it in one go</h3><p>After the waiting time, every step runs in one transaction. If a contract's code has moved since, the Gate refuses.</p></li></ol>
+ <div class="proofs"><div id="receipt"></div>
+ <div class="words"><h3>Two contracts, one transaction</h3><p>A reviewer rehearsed this proposal in a browser and approved it with a fingerprint through Passkey Kit. Both contracts changed together.</p>
+ <h3>The same pair without it</h3><p>We upgraded the pool of a second pair alone. The token's next call failed on the ledger, as the rehearsal says it would.</p>
+ <h3>And one that was refused</h3><p>This upgrade had its approval. Then the contract moved to other code, so the Gate would not apply it.</p><p class="aside">All of it is on testnet, with demo contracts. A virtual fingerprint reader signed the recorded run.</p></div></div>
+ <p><a class="btn" href="gate.html#plan">Try a plan</a> <a class="more" href="gate.html?gate=CAUXYBTKCM53VHDK5JGCKOXW3Z7KLNA5FOPY3AWRFK2BALJCSLEVTMYH&proposal=2">Open a live proposal</a></p>
 </section>
 
 <section id="week">
