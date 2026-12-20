@@ -158,3 +158,21 @@ fn a_rule_holds_or_says_it_was_not_tested() {
     let r = run("no_such_function=2%");
     assert_eq!((r.exit_code(), r.verdict().as_str()), (2, "A rule of yours was not tested"));
 }
+
+#[test]
+fn a_token_learns_that_the_pool_it_calls_broke_it() {
+    let fork = Fork::load(&std::fs::read_to_string("fixtures/state/mainnet-pool.json").unwrap()).unwrap();
+    let pool: serde_json::Value = serde_json::from_str(&std::fs::read_to_string("site/data/pool.json").unwrap()).unwrap();
+    let s = |v: &serde_json::Value| v.as_str().unwrap().to_string();
+    let token = &pool["tokens"][0];
+    let o = prova::watch::WatchOptions {
+        id: s(&token["id"]),
+        assume: vec![(s(&token["id"]), uploaded(&fork, &s(&token["old"])).unwrap())],
+        changes: vec![prova::watch::parse_change(&format!("{}={}..{}", s(&pool["id"]), s(&pool["old"]), s(&pool["new"]))).unwrap()],
+        ..Default::default()
+    };
+    let r = prova::watch::watch(&fork, &o, &|_| {}).unwrap();
+    assert_eq!(r.exit_code(), 1);
+    assert_eq!(r.changed[0].still, 2);
+    assert!(r.dependencies.iter().any(|d| d.contract == s(&pool["id"]) && d.reached_by.contains(&"total_supply".to_string())));
+}
