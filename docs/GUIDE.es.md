@@ -6,7 +6,9 @@
 
 **¿Qué veo en la página?** Cada hilo es una pregunta hecha a las dos versiones. Un hilo entero significa que ambas respondieron lo mismo. Un hilo cortado, que la nueva falló.
 
-**¿Qué pasó el 19 de diciembre?** Un pool de préstamos se sustituyó por una versión que ya no tenía una función que usaban otros diez programas. Dos de ellos cambiaron en el mismo momento. Los otros ocho, 25 segundos después. Después volvió a funcionar, y nadie se topó con el hueco. Si uno de esos programas hubiera sido de otra persona, habría seguido roto hasta que su dueño lo notara.
+**¿Ha pasado alguna vez?** Sí. En 2022 Compound, un servicio de préstamos en Ethereum, sustituyó un programa y [la gente no pudo retirar su ETH durante una semana](https://www.comp.xyz/t/ceth-price-feed-incident-post-mortem/3578). En 2023 [unos 110 millones de dólares quedaron bloqueados](https://cointelegraph.com/news/bug-in-aave-v2-polygon-causes-some-assets-to-become-stuck-in-contracts) en Aave de forma parecida. No fueron ataques y no se perdió dinero. El programa nuevo no encajaba con uno anterior. Prova busca eso en Stellar.
+
+**¿Qué pasó en Stellar el 19 de diciembre?** Un pool de préstamos se sustituyó por una versión que ya no tenía una función que usaban otros diez programas. Dos de ellos cambiaron en el mismo momento. Los otros ocho, 25 segundos después. Después volvió a funcionar, y nadie se topó con el hueco. Si uno de esos programas hubiera sido de otra persona, habría seguido roto hasta que su dueño lo notara.
 
 **¿Y si otro sustituye un programa que usa el mío?** Dale a Prova la dirección del tuyo en [la página Vigía](https://prova-two-rho.vercel.app/watch.html?lang=es). Encuentra de qué programas depende y prueba cada versión nueva con el tuyo. Puede volver a mirar cada seis horas.
 
@@ -14,6 +16,6 @@
 
 **¿Prova me dice que una actualización es segura?** No. Muestra qué probó, qué se rompió y qué no probó.
 
-**¿Por dónde empiezo?** [Mira la demo](https://prova-two-rho.vercel.app/demo.html?lang=es). Se reproduce sola y dura menos de dos minutos.
+**¿Por dónde empiezo?** [Mira la demo](https://prova-two-rho.vercel.app/demo.html?lang=es). Se reproduce sola y dura unos dos minutos y medio.
 
 [English](GUIDE.md) | [Türkçe](GUIDE.tr.md)

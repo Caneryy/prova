@@ -39,7 +39,9 @@ OPENS CA746...QYLI.upgrade
 
 Prova compares the signatures that real calls need. Functions nobody called lately are tried with made-up arguments, only to see who is asked to sign.
 
-**A contract that depends on yours.** On 19 December 2026 a lending protocol on mainnet upgraded its pool and removed a function that its ten token contracts still called. Two tokens were upgraded in the same ledger as the pool. The other eight followed 5 ledgers later, about 25 seconds. Prova shows that `total_supply` fails in all ten when the new pool meets their old code.
+**A contract that depends on yours.** This is how [Compound's ETH market froze for a week](https://www.comp.xyz/t/ceth-price-feed-incident-post-mortem/3578) in 2022, and how [four assets on Aave](https://governance.aave.com/t/arfc-aave-v2-interest-rate-curve-recommendations-from-gauntlet-2023-04-21/12846/11) got stuck on Polygon in 2023. Both were on other chains, where Prova does not run. [A 2025 study](https://arxiv.org/html/2508.02145v1) lists 37 upgrade incidents, the Aave one among them. In its table, 26 of the 37 were malicious code or faults in the new version's own logic. Prova does not look for those.
+
+On Stellar we found a short one. On 19 December 2026 a lending protocol on mainnet upgraded its pool and removed a function that its ten token contracts still called. Two tokens were upgraded in the same ledger as the pool. The other eight followed 5 ledgers later, about 25 seconds. Prova shows that `total_supply` fails in all ten when the new pool meets their old code.
 
 The same protocol changed three other pools that night, each together with its tokens in one transaction. This one took two.
 

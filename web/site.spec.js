@@ -70,13 +70,13 @@ test("a full report opens", async ({ page }) => {
 });
 
 test("the demo plays to the end by itself, on saved data", async ({ page }) => {
-  test.setTimeout(200_000);
+  test.setTimeout(240_000);
   await page.goto("demo.html");
   await fits(page);
-  for (const [name, says] of [["Locked out", "3 savers locked out"], ["Silent errors", "$59,106,312,977.03"], ["Who broke you", "broke 2 calls of yours"], ["Plan", "Together, everything holds"], ["Gate", "Both change in one transaction"]]) {
+  for (const [name, says] of [["It froze", "no withdrawals"], ["Locked out", "3 savers locked out"], ["Silent errors", "$59,106,312,977.03"], ["Who broke you", "broke 2 calls of yours"], ["Plan", "Together, everything holds"], ["Gate", "Both change in one transaction"]]) {
     await expect(page.locator(".parts [aria-current]")).toContainText(name, { timeout: 60_000 });
     await expect(page.locator(".screen")).toContainText(says, { timeout: 25_000 });
-    if (name !== "Gate") await expect(page.locator(".kind")).toHaveText("Live");
+    if (!["Gate", "It froze"].includes(name)) await expect(page.locator(".kind")).toHaveText("Live");
     await fits(page);
   }
   await expect(page.locator(".toggle")).toHaveText("Watch again", { timeout: 60_000 });

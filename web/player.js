@@ -61,8 +61,22 @@ const side = html => `<div class="side">${html}</div>`;
 
 const scenes = [
   {
+    id: "real", name: "It froze", kind: "", source: "Ethereum, 30 August to 7 September 2022",
+    links: [["Compound's report", "https://www.comp.xyz/t/ceth-price-feed-incident-post-mortem/3578"], ["Aave's report", "https://governance.aave.com/t/arfc-aave-v2-interest-rate-curve-recommendations-from-gauntlet-2023-04-21/12846/11"]],
+    cap: ["In August 2022, Compound replaced its price contract on Ethereum. Three auditors had checked the new code.", "It called a function that the ETH market did not have. For seven days, people could not withdraw their ETH.", "The tests had used stand-ins for the real contracts. The next year, a similar mistake on Aave locked about 110 million dollars.", "This is Prova. It looks for breaks like these on Stellar, before you upgrade."],
+    html: () => `<div class="weave"><article class="patch mine"><h3>Price contract</h3><p class="ver"></p></article><div class="rows"><div class="row"><svg class="thread" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path class="whole" d="M0 30C60 38 140 38 200 30"/><path class="torn" d="M0 30C28 30 52 30 66 34S84 50 78 60"/><path class="torn" d="M200 30C172 30 148 30 134 27S118 40 124 54"/></svg><article class="patch dep"><h3>Compound's ETH market</h3><p class="by"></p><ul></ul></article></div></div></div>` + side(`<p class="count"></p><p class="again">Aave on Polygon, May 2023: about $110 million stuck</p><p class="small">Neither was an attack, and no funds were lost. The new code did not fit a contract already in use.</p>`),
+    tick(el, t, at) {
+      if (t > at[2]) begin("saved");
+      const cut = t > at[1] + 1.2, day = Math.round(part(t, at[1] + 2.2, at[1] + 5.4) * 7), weave = el.querySelector(".weave"), ul = el.querySelector("ul"), n = el.querySelector(".count");
+      on(weave, "found", true); on(weave, "torn", cut); on(el.querySelector(".dep"), "cut", cut); on(el, "a", t > at[2] + 3.2);
+      put(el.querySelector(".ver"), t > 2 ? "New version, audited three times" : "Old version"); put(el.querySelector(".by"), cut ? "Frozen" : "Lends and holds ETH");
+      if (cut && !ul.firstChild) ul.innerHTML = `<li><code>underlying()</code> <mark>not there</mark></li>`;
+      on(n, "red", cut); put(n, !cut ? "Everything works" : day ? `Day ${day}: no withdrawals` : "No withdrawals");
+    },
+  },
+  {
     id: "saved", name: "Locked out", kind: "live", job: "saved", need: 5, source: "A demo savings contract on testnet with its stored data, run in this browser",
-    cap: ["This is Prova. It shows what breaks when a contract on Stellar is upgraded.", "This savings contract gets one new field. The code compiles, and its tests pass.", "But the balances saved before are in the old format. The new code cannot read them, and those people are locked out.", "Prova runs the new code on the stored data, so you see this before you upgrade."],
+    cap: ["It starts with the stored data. This savings contract gets one new field. The code compiles, and its tests pass.", "But the balances saved before are in the old format. The new code cannot read them, and those people are locked out.", "Prova runs the new code on the stored data, so you see this before you upgrade."],
     html: () => `<div class="ledger"><p class="q">What is my balance?</p><table><thead><tr><td></td><th>Old code</th><th>New code</th></tr></thead><tbody></tbody></table></div>` + side(`<p class="count"></p><p class="why"></p><p class="small">The old entries have no <code>tier</code>. A unit test writes new entries, so it never meets one.</p>`),
     tick(el, t, at) {
       const r = begin("saved"), rows = r.calls.filter(c => c.function === "balance"), body = el.querySelector("tbody"), xlm = v => (Number(v) / 1e7).toLocaleString("en-US");
@@ -85,9 +99,9 @@ const scenes = [
     },
   },
   {
-    id: "happened", name: "It happened", kind: "recorded", source: "Stellar mainnet, 19 December 2026",
+    id: "happened", name: "On Stellar", kind: "recorded", source: "Stellar mainnet, 19 December 2026",
     links: [["The pool and two tokens", tx("public", "0cbddd5f9c9fff1d79fe7e0cb92408f995dc94e7d2d436604b84c8c68c1b296a")], ["The other eight", tx("public", "c72293357b6076fa60fbcf7f9dc3e41d8cb54adb4c7f411cf421f518c0e64512")]],
-    cap: ["An upgrade can break other contracts too. On 19 December, a lending pool on mainnet was upgraded.", "The new code was missing one function, and ten token contracts still called it.", "Two tokens were upgraded together with the pool. The other eight followed 25 seconds later.", "No transaction ran into it, and the same team upgraded them all. Somebody else's token would have stayed broken until its owner noticed."],
+    cap: ["On Stellar, we found a short one. On 19 December, a lending pool on mainnet was upgraded.", "The new code was missing one function, and ten token contracts still called it.", "Two tokens were upgraded with the pool, and the other eight 25 seconds later. Nobody ran into it.", "One team upgraded them all. Somebody else's token would have stayed broken until its owner noticed."],
     html: w => loom(w) + side(`<p class="clock"></p><p class="count"></p><p class="small">We read every transaction of those 25 seconds. Apart from the two upgrades, none touched these contracts.</p>`),
     tick(el, t, at) {
       begin("watch"); // ready by the time its scene starts

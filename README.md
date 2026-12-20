@@ -10,22 +10,24 @@ Code on Stellar can be replaced. The data it wrote stays, and so do the contract
 
 > **For judges**
 >
-> - **Touch nothing:** [the demo plays by itself](https://prova-two-rho.vercel.app/demo.html), in about two minutes. Also as [a film](https://prova-two-rho.vercel.app/prova-demo.mp4).
+> - **Touch nothing:** [the demo plays by itself](https://prova-two-rho.vercel.app/demo.html), in about two and a half minutes. Also as [a film](https://prova-two-rho.vercel.app/prova-demo.mp4).
 > - **See who broke a mainnet token:** [the Watch page](https://prova-two-rho.vercel.app/watch.html) opens with the answer.
 > - **Try it on any mainnet contract:** `npx https://prova-two-rho.vercel.app/prova-cli.tgz watch CDHRPTO3NLGQ2CV75LFV6NF6ZMXIPGPID5GTAZTEICBYLMLKJICOMFZK`, or with another address
 > - **Proof on testnet:** [the pool upgraded alone, and its token fails](https://stellar.expert/explorer/testnet/tx/37d3964631f75532fbef07f8ea9cc0a267594cca5727d2c4fe416c7e13469c1e). [The same upgrade with Prova](https://stellar.expert/explorer/testnet/tx/3338517b03fec868d7181124cb6ca0147797c801391c9860f5e242434ec10cef). [An outdated upgrade, refused](https://stellar.expert/explorer/testnet/tx/2e59f2162197c9f14fc0f42660fe6649bcf86f3921c752b7b9bbc23689d725ed).
 
 ## The problem
 
-When code changes on Stellar, the data it wrote stays the same. So an upgrade can succeed, and still:
+On 30 August 2022, Compound replaced its price contract on Ethereum. The new code called a function that its ETH market did not have. Three audits had passed. [The market was frozen until 7 September](https://www.comp.xyz/t/ceth-price-feed-incident-post-mortem/3578), because the tests used stand-ins instead of the real contracts. In May 2023 a similar mismatch on Aave [stopped four assets on Polygon](https://governance.aave.com/t/arfc-aave-v2-interest-rate-curve-recommendations-from-gauntlet-2023-04-21/12846/11), [about $110 million](https://cointelegraph.com/news/bug-in-aave-v2-polygon-causes-some-assets-to-become-stuck-in-contracts). Neither was an attack, and no funds were lost.
+
+Stellar contracts can be upgraded in place, so the same mistakes are possible here. An upgrade can succeed, and still:
 
 - **lock people out.** Add one field to a struct, and the new code cannot read the savers who are already stored. [Their calls fail](docs/CATCHES.md) until somebody ships a fix.
 - **give wrong answers without an error.** Rename a storage key, and every balance reads as zero.
 - **break a contract that calls yours,** and nobody tells its owner.
 
-Unit tests do not show this, because they start from an empty ledger. OpenZeppelin's Stellar library [says that it does not check](https://docs.openzeppelin.com/stellar-contracts/utils/upgradeable) whether stored data still fits. About 15 contracts a day changed code on mainnet last week. On other chains, [a 2025 study](https://arxiv.org/html/2508.02145v1) counted 37 upgrade incidents with more than $400 million involved. Those include attacks, and we do not say Prova would have stopped them.
+Unit tests do not show this, because they start from an empty ledger. OpenZeppelin's Stellar library [says that it does not check](https://docs.openzeppelin.com/stellar-contracts/utils/upgradeable) whether stored data still fits. About 15 contracts a day changed code on mainnet last week.
 
-**It happens on mainnet too, to a careful team.** On 19 December 2026 a lending protocol removed a function from its pools that their tokens still called. Three pools changed together with their tokens, each in one transaction. The fourth took two, so for 25 seconds eight tokens called a function that was gone. We read every transaction of those seconds: nobody ran into it. Had one of those tokens belonged to somebody else, it would have stayed broken until its owner noticed.
+**We found one on Stellar too.** On 19 December 2026 a lending protocol removed a function from its pools that their tokens still called. Three pools changed together with their tokens, each in one transaction. The fourth took two, so for 25 seconds eight tokens called a function that was gone. We read every transaction of those seconds: nobody ran into it. Had one of those tokens belonged to somebody else, it would have stayed broken until its owner noticed.
 
 ## What you can do with it
 

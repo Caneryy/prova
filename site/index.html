@@ -31,16 +31,23 @@
 
 <main>
 <section id="watch">
- <div class="words wide"><h2>The whole thing in about two minutes</h2><p>It plays by itself. What says Live is computed in your browser as you watch. What says Recorded links to the transaction.</p></div>
+ <div class="words wide"><h2>The whole thing in about two and a half minutes</h2><p>It plays by itself. What says Live is computed in your browser as you watch. What says Recorded links to the transaction.</p></div>
  <div id="demo"></div>
  <p><a class="more flat" href="demo.html">Open the demo on its own page</a></p>
+</section>
+
+<section id="real">
+ <div class="words wide"><h2>Three audits passed. The market froze for a week.</h2>
+ <p>On 30 August 2022, Compound replaced its price contract on Ethereum. The new code called a function that one of its markets did not have. Until 7 September, nobody could withdraw the ETH they had put there.</p>
+ <p>The tests did not see it, because they used stand-ins for the real contracts. Prova runs the new code against the real ones, on Stellar.</p></div>
+ <ul class="cases"><li><b>7 days</b><h3>Compound, 2022</h3><p>The ETH market stopped. <a href="https://www.comp.xyz/t/ceth-price-feed-incident-post-mortem/3578">The report</a></p></li><li><b>$110 million</b><h3>Aave on Polygon, 2023</h3><p>New rate contracts did not fit the pool. Four assets were stuck. <a href="https://governance.aave.com/t/arfc-aave-v2-interest-rate-curve-recommendations-from-gauntlet-2023-04-21/12846/11">The team's post</a>, <a href="https://cointelegraph.com/news/bug-in-aave-v2-polygon-causes-some-assets-to-become-stuck-in-contracts">the amount</a></p></li><li><b>25 seconds</b><h3>A lending pool on Stellar, 2026</h3><p>Short, because one team upgraded both sides. <a href="#mainnet">What happened</a></p></li></ul>
+ <p class="aside">None of these was an attack, and no funds were lost. Prova works on Stellar only. The first two show the kind of mistake it looks for.</p>
 </section>
 
 <section id="why" class="field">
  <div class="words"><h2>Add one field, and the people already there are locked out</h2>
  <p>A unit test writes the new shape, then reads the new shape. It passes. People who saved last month are stored in the old one.</p>
  <p>Change the struct. The stored saver cannot change with it. Until somebody ships a fix, that person cannot get in.</p>
- <p>On other chains, <a href="https://arxiv.org/html/2508.02145v1">a 2025 study</a> counted 37 upgrade incidents with more than $400 million involved. Attacks are among them, and we do not say Prova would have stopped them.</p>
  <p class="aside">This panel is a model. The examples above run the real contracts.</p></div>
  <div class="board" id="fit">
   <div class="code"><code><i>pub struct</i> Saver {</code>
@@ -64,7 +71,7 @@
 </section>
 
 <section id="mainnet">
- <div class="words wide"><h2>It breaks other contracts too, even for a careful team</h2>
+ <div class="words wide"><h2>On Stellar, the gap we found lasted 25 seconds</h2>
  <p>On 19 December a lending protocol on mainnet removed one function from its pools. Its tokens called that function to work out their total supply. Three pools changed together with their tokens, in one transaction each. The fourth needed two. For 25 seconds, eight tokens called a function that was gone.</p></div>
  <div class="seam"><div id="grid" role="img" aria-label="Ten tokens across eight ledgers. Eight of them call a missing function from ledger 66073128 to 66073132."></div>
   <div class="scrub"><button type="button" class="btn small" id="play">Play it back</button><input type="range" id="led" min="0" max="7" step="1" value="3" aria-label="Ledger"><output id="clock"></output></div></div>
