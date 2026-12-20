@@ -16,6 +16,8 @@
 
 `prova last C...` finds a contract's most recent upgrade, within the week or so that RPC keeps, and rehearses it again.
 
+`prova watch C...` finds the contracts this one depends on: those its calls reach and those whose address it stores. It tests their upgrades of the last week, and upgrades that wait in a Gate, against your contract. `--call` adds calls, `--assume` looks back with older code, and `--changed ID=OLDHASH..NEWHASH` names an upgrade instead of looking for one.
+
 `prova plan --step ID=NEW --step ID=NEW` rehearses upgrades that belong together. Add `--atomic` when they go into one transaction.
 
 `prova proposal GATE NUMBER` rehearses a proposal that waits in a Gate, with its exact calls.
